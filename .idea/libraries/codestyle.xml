@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="codestyle">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/node_modules/ottoman/node_modules/couchbase/deps/couchbase-cxx-client/third_party/hdr_histogram_c/ide/codestyle.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
