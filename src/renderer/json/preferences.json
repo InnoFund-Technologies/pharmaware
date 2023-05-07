@@ -1,0 +1,13 @@
+{
+  "densePadding": false,
+  "textTranform": "text-capitalize",
+  "measurement": {
+    "weightUnits": "KG",
+    "heightUnits": "CM"
+  },
+  "roundFactor": true,
+  "font": {
+    "Rubik": "Rubik-VariableFont_wght.ttf",
+    "OpenSans": "OpenSans-Regular.ttf"
+  }
+}

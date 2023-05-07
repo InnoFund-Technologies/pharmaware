@@ -67,6 +67,9 @@ typings/
 # next.js build output
 .next
 
+# sentry properties
+sentry.properties
+
 # nuxt.js build output
 .nuxt
 

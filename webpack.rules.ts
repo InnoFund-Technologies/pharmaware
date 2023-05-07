@@ -1,81 +1,52 @@
-import type { ModuleOptions } from 'webpack';
+import type {ModuleOptions} from 'webpack';
 
 export const rules: Required<ModuleOptions>['rules'] = [
-  // Add support for native node modules
-  {
-    // We're specifying native_modules in the test because the asset relocator loader generates a
-    // "fake" .node file which is really a cjs file.
-    test: /native_modules[/\\].+\.node$/,
-    use: 'node-loader',
-  },
-  {
-    test: /[/\\]node_modules[/\\].+\.(m?js|node)$/,
-    parser: { amd: false },
-    use: {
-      loader: '@vercel/webpack-asset-relocator-loader',
-      options: {
-        outputAssetBase: 'native_modules',
-      },
+    // Add support for native node modules
+    {
+        // We're specifying native_modules in the test because the asset relocator loader generates a
+        // "fake" .node file which is really a cjs file.
+        test: /native_modules[/\\].+\.node$/,
+        use: 'node-loader',
     },
-  },
-  {
-    test: /\.tsx?$/,
-    exclude: /(node_modules|\.webpack)/,
-    use: {
-      loader: 'ts-loader',
-      options: {
-        transpileOnly: true,
-      },
-    },
-  },
-  {
-    test: /\.s?([ca])ss$/,
-    use: [
-        'style-loader',
-        {
-            loader: 'css-loader',
+    {
+        test: /[/\\]node_modules[/\\].+\.(m?js|node)$/,
+        parser: {amd: false},
+        use: {
+            loader: '@vercel/webpack-asset-relocator-loader',
             options: {
-                modules: true,
-                sourceMap: true,
-                importLoaders: 1,
+                outputAssetBase: 'native_modules',
             },
         },
-        'sass-loader',
-    ],
-    include: /\.module\.s?([ca])ss$/,
-  },
-  {
-      test: /\.s?css$/,
-      use: ['style-loader', 'css-loader', 'sass-loader'],
-      exclude: /\.module\.s?([ca])ss$/,
-  },
-  // Fonts
-  {
-      test: /\.(woff|woff2|eot|ttf|otf)$/i,
-      type: 'asset/resource',
-  },
-  // Images
-  {
-      test: /\.(png|jpg|jpeg|gif)$/i,
-      type: 'asset/resource',
-  },
-  // SVG
-  {
-      test: /\.svg$/,
-      use: [
-          {
-              loader: '@svgr/webpack',
-              options: {
-                  prettier: false,
-                  svgo: false,
-                  svgoConfig: {
-                      plugins: [{removeViewBox: false}],
-                  },
-                  titleProp: true,
-                  ref: true,
-              },
-          },
-          'file-loader',
-      ],
-  },
+    },
+    {
+        test: /\.(ts|tsx)$/,
+        exclude: /(node_modules|\.webpack)/,
+        use: {
+            loader: 'ts-loader',
+            options: {
+                transpileOnly: true,
+            },
+        },
+    },
+    {
+        test: /\.(js|jsx)$/,
+        exclude: /(node_modules|\.webpack)/,
+        use: ['babel-loader']
+    },
+    {
+        test: /\.(png|svg|jpg|jpeg|gif)$/i,
+        type: 'asset/resource',
+    },
+    {
+        test: /\.(woff|woff2|eot|ttf|otf)$/i,
+        type: 'asset/resource',
+    },
+    {
+        test: /\.(csv|tsv)$/i,
+        use: ['csv-loader'],
+    },
+    {
+        test: /\.xml$/i,
+        use: ['xml-loader'],
+    },
 ];

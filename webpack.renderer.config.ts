@@ -1,20 +1,20 @@
-import type { Configuration } from 'webpack';
+import type {Configuration} from 'webpack';
 
-import { rules } from './webpack.rules';
-import { plugins } from './webpack.plugins';
+import {rules} from './webpack.rules';
+import {plugins} from './webpack.plugins';
 
 rules.push({
-  test: /\.css$/,
-  use: [{ loader: 'style-loader' }, { loader: 'css-loader' }],
+    test: /\.css$/,
+    use: [{loader: 'style-loader'}, {loader: 'css-loader'}],
 });
 
 export const rendererConfig: Configuration = {
-  devtool: 'inline-source-map',
-  module: {
-    rules,
-  },
-  plugins,
-  resolve: {
-    extensions: ['.js', '.ts', '.jsx', '.tsx', '.css'],
-  },
+    devtool: 'inline-source-map',
+    module: {
+        rules,
+    },
+    plugins,
+    resolve: {
+        extensions: ['.js', '.ts', '.jsx', '.tsx', '.css'],
+    },
 };
