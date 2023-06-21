@@ -1,7 +1,7 @@
 import type {Configuration} from 'webpack';
-
 import {rules} from './webpack.rules';
 import {plugins} from './webpack.plugins';
+import webpackPaths from "./webpackPaths";
 
 rules.push({
     test: /\.css$/,
@@ -15,6 +15,9 @@ export const rendererConfig: Configuration = {
     },
     plugins,
     resolve: {
+        alias: {
+            '@renderer': webpackPaths.srcRendererPath,
+        },
         extensions: ['.js', '.ts', '.jsx', '.tsx', '.css'],
     },
 };

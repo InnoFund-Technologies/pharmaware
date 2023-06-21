@@ -12,5 +12,18 @@
     "plugin:import/electron",
     "plugin:import/typescript"
   ],
+  "settings": {
+    "import/resolver": {
+      "alias": {
+        "map": [
+          [
+            "@renderer",
+            "./src/renderer"
+          ]
+        ],
+        "extensions": [".js", ".ts", ".jsx", ".tsx", ".css"]
+      }
+    }
+  },
   "parser": "@typescript-eslint/parser"
 }
