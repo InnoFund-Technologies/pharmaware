@@ -1,51 +1,48 @@
 import * as React from 'react';
-import { Grid } from '@mui/material';
-import PatientSearch from '../components/patients/PatientSearch';
-import Section from '../containers/Section';
+import {Container, Grid} from '@mui/material';
 import Header from '../components/header/Header';
 import ProfileContent from '../components/patients/ProfileContent';
 import ProfileTabs from '../components/patients/ProfileTabs';
-import { Patient } from '../redux/patientsReducer';
-import { IDrug } from '../redux/drugsReducer';
-import { useDispense } from '../context/DispenseProvider';
+import {IDrug, IPatient} from "../interface";
+import {useAppSelector} from "../util/reduxHooks";
+import {useAction} from "../util/hooks";
+import PatientSearch from "../components/patients/PatientSearch";
 
 const PatientProfile = () => {
-  const [value, setValue] = React.useState<string>('0');
-  const [selected, setSelected] = React.useState<Drug[]>([]);
-  const [srchWidth, setSrchWidth] = React.useState<boolean>(false);
-  const { patient, setFieldValues } = useDispense();
+    const [value, setValue] = React.useState<string>('0');
+    const [selected, setSelected] = React.useState<IDrug[]>([]);
+    const [searchWidth, setSearchWidth] = React.useState<boolean>(false);
+    const patient = useAppSelector((state) => state.patient);
+    const {setPatient} = useAction();
 
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: string) => {
-    setValue(newValue);
-  };
+    const handleTabChange = (_event: React.SyntheticEvent, newValue: string) => {
+        setValue(newValue);
+    };
 
-  const handleSelected = (p: Patient): void => {
-    setFieldValues.Patient({ ...patient, ...p });
-  };
+    const handleSelected = (selectedPatient: IPatient) => setPatient(selectedPatient);
 
-  return (
-    <Section>
-      <Header header="Patient Profile">
-        <PatientSearch
-          noAddNew
-          datalistProps={{ fullWidth: true }}
-          handleSelected={handleSelected}
-        />
-      </Header>
+    return (
+        <Container>
+            <Header header="Patient Profile">
+                <PatientSearch
+                    noAddNew
+                    handleSelected={handleSelected}
+                />
+            </Header>
 
-      <Grid container spacing={2}>
-        <ProfileContent patient={patient} />
-        <ProfileTabs
-          handleTabChange={handleTabChange}
-          setSelected={setSelected}
-          setSrchWidth={setSrchWidth}
-          srchWidth={srchWidth}
-          value={value}
-          selected={selected}
-        />
-      </Grid>
-    </Section>
-  );
+            <Grid container spacing={2}>
+                <ProfileContent patient={patient}/>
+                <ProfileTabs
+                    handleTabChange={handleTabChange}
+                    setSelected={setSelected}
+                    setSearchWidth={setSearchWidth}
+                    searchWidth={searchWidth}
+                    value={value}
+                    selected={selected}
+                />
+            </Grid>
+        </Container>
+    );
 };
 
 export default PatientProfile;

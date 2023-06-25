@@ -8,11 +8,11 @@ import {
     Autocomplete,
     capitalize,
     Box,
+    Link as MuiLink,
     Divider,
 } from '@mui/material';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {PassWord} from '../common/CustomInput';
-import Section from '../containers/Section';
 import {useAuth} from '../context/AuthProvider';
 import {useAppSelector} from '../util/reduxHooks';
 
@@ -143,14 +143,9 @@ const Login = () => {
                 >
                     {isLocum ? 'Register' : 'Log in'}
                 </Button>
-                <Typography
-                    component={Link}
-                    to="/dispensing/quotation"
-                    color="text.secondary"
-                    sx={{textTransform: 'initial'}}
-                >
-                    <i>Make a quotation!</i>
-                </Typography>
+                <MuiLink component={Link} to="/dispensing/quotation">
+                    Make a quotation!
+                </MuiLink>
             </Stack>
         </Paper>
     );

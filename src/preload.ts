@@ -1,5 +1,3 @@
-// See the Electron documentation for details on how to use preload scripts:
-// https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {contextBridge, ipcRenderer, IpcRendererEvent} from 'electron';
 
@@ -21,9 +19,16 @@ contextBridge.exposeInMainWorld('electron', {
 
 window.addEventListener('DOMContentLoaded', () => {
     const el = document.querySelector('#minimize-splash');
+    const versionEl = document.querySelector('.versionEl');
+    ipcRenderer.send('get-app-version')
     if (el) {
         el.addEventListener('click', () => {
-            return ipcRenderer.send('minimize-splash')
+            ipcRenderer.send('minimize-splash')
+        })
+    }
+    if (versionEl) {
+        ipcRenderer.on('set-app-version', (_event, appVersion) => {
+            versionEl.innerHTML = appVersion;
         })
     }
 })

@@ -1,12 +1,11 @@
-import { Button, Toolbar } from '@mui/material';
+import {Button, Container, Toolbar} from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PatientsList from '../components/patients/PatientsList';
 import Header from '../components/header/Header';
 import { handleTableSearchFunc } from '../common/Methods';
-import Section from '../containers/Section';
 
 const Patients = () => (
-  <Section>
+  <Container>
     <Header
       searchFunc={handleTableSearchFunc('patient_list_table')}
       header="Patients (Manage Patients)"
@@ -22,7 +21,7 @@ const Patients = () => (
       </Button>
     </Toolbar>
     <PatientsList />
-  </Section>
+  </Container>
 );
 
 export default Patients;

@@ -5,19 +5,18 @@ import {
     AccordionDetails,
     AccordionSummary,
     Box,
-    Button,
+    Button, Container,
     Divider,
     FormHelperText,
     Typography,
 } from '@mui/material';
 import {ExpandMore, Stars} from '@mui/icons-material';
-import Section from '../containers/Section';
 import {useDisplay} from '../context/DisplayProvider';
 
 const License = () => {
     const {handleModal} = useDisplay();
     return (
-        <Section>
+        <Container>
             <Box sx={{paddingBottom: 3}}>
                 <Typography variant="h5" sx={{paddingBottom: 3}}>
                     Subscriptions
@@ -83,7 +82,7 @@ const License = () => {
                     </AccordionActions>
                 </Accordion>
             </div>
-        </Section>
+        </Container>
     );
 };
 

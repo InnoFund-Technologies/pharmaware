@@ -2,14 +2,14 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = false;
 
-export const globalSerachReducer = createSlice({
+export const globalSearchReducer = createSlice({
   name: 'global-search',
   initialState,
   reducers: {
-    handleGlobalSearch: (state, { payload }) => !state === payload,
+    handleGlobalSearch: (state) => !state,
   },
 });
 
-export const { handleGlobalSearch } = globalSerachReducer.actions;
+export const { handleGlobalSearch } = globalSearchReducer.actions;
 
-export default globalSerachReducer.reducer;
+export default globalSearchReducer.reducer;

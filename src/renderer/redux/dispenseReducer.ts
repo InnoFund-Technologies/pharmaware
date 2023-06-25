@@ -12,7 +12,7 @@ export const dispenseReducer = createSlice({
     name: 'dispense',
     initialState,
     reducers: {
-        setDispenseDrug: (state, action) => state.dispenseDrug = action.payload,
+        setDispenseDrug: (state, action) => ({...state, dispenseDrug: action.payload}),
     },
 });
 

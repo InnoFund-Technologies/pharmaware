@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Container,
   IconButton,
   Paper,
   Table,
@@ -11,7 +12,6 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import PettyCashRow from '../components/pettyCash/PettyCashRow';
-import Section from '../containers/Section';
 import { array } from '../common/Methods';
 import Header from '../components/header/Header';
 import { useDisplay } from '../context/DisplayProvider';
@@ -22,7 +22,7 @@ const PettyCash = () => {
   const addNewRow = () => setRows([...rows, rows.push(rows.length + 1)]);
 
   return (
-    <Section>
+    <Container>
       <Header header="Petty Cash" />
       <Paper sx={{ pb: 3, boxShadow: 5, borderRadius: 3, px: 2 }}>
         <Table>
@@ -70,7 +70,7 @@ const PettyCash = () => {
           </TableBody>
         </Table>
       </Paper>
-    </Section>
+    </Container>
   );
 };
 

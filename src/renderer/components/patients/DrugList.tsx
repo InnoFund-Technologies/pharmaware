@@ -7,36 +7,35 @@ import {
   TableRow,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { IDrug } from '../../redux/drugsReducer';
-import { usePrefs } from '../../context/PrefsProvider';
 import { useAppSelector } from '../../util/reduxHooks';
-import { useSort } from '../../util/hooks';
-import { useDispense } from '../../context/DispenseProvider';
+import {useAction} from '../../util/hooks';
 import ListRow from './ListRow';
 import ListToolbar from './ListToolbar';
 import DrugListTableHead from './DrugListTableHead';
+import {IDrug} from "../../interface";
+import {usePreferences, useStableSort} from "@renderer/context/UtilityProvider";
 
 interface Props {
   filters: {
     columns: string[] | string;
   };
-  setSelected: React.Dispatch<React.SetStateAction<Partial<Drug>[]>>;
-  selected: Drug[];
+  setSelected: React.Dispatch<React.SetStateAction<Partial<IDrug>[]>>;
+  selected: IDrug[];
 }
 
 const DrugList = ({ filters, selected, setSelected }: Props) => {
   const [order, setOrder] = React.useState<'asc' | 'desc'>('asc');
-  const [orderBy, setOrderBy] = React.useState<keyof Drug>('tradeName');
+  const [orderBy, setOrderBy] = React.useState<keyof IDrug>('tradeName');
   const [popoverEl, setPopoverEl] = React.useState<
     Element | ((element: Element) => Element) | null
   >(null);
-  const { dense } = usePrefs();
+  const { dense } = usePreferences();
   const drugs = useAppSelector((state) => state.drugs);
   const navigate = useNavigate();
-  const sort = useSort();
-  const { setFieldValues } = useDispense();
+  const {stableSort} = useStableSort();
+  const { setDrug } = useAction();
 
-  const handleRequestSort = (property: keyof Drug) => {
+  const handleRequestSort = (property: keyof IDrug) => {
     const isAsc = orderBy === property && order === 'asc';
     setOrder(isAsc ? 'desc' : 'asc');
     setOrderBy(property);
@@ -55,16 +54,16 @@ const DrugList = ({ filters, selected, setSelected }: Props) => {
     return setSelected([]);
   };
 
-  const handleDBClick = (drug: Drug) => () => {
+  const handleDBClick = (drug: IDrug) => () => {
     navigate('/dispensing/quotation');
-    setFieldValues.Drug(drug);
+    setDrug(drug);
   };
 
-  const handleClick = (drug: Drug) => () => {
+  const handleClick = (drug: IDrug) => () => {
     console.log(drug);
   };
 
-  const isSelected = (code: Drug['code'] | undefined) => {
+  const isSelected = (code: IDrug['code'] | undefined) => {
     if (selected.length > 0)
       return selected.filter((n) => n.code === code).length > 0;
     return false;
@@ -96,7 +95,7 @@ const DrugList = ({ filters, selected, setSelected }: Props) => {
             columns={filters.columns}
           />
           <TableBody>
-            {sort(drugs, order, orderBy).map((drug, index) => {
+            {stableSort(drugs, order, orderBy).map((drug, index) => {
               const isItemSelected = isSelected(drug.code);
               const labelId = `drugList-checkbox-${index}`;
               return (

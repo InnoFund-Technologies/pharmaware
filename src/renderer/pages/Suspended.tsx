@@ -1,6 +1,8 @@
 import * as React from 'react';
+import {Container} from "@mui/material";
+
 export const Suspended = () => {
-  return <div>Suspended</div>;
+    return <Container>Suspended</Container>;
 };
 
 export default Suspended;

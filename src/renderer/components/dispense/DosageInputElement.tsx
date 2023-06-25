@@ -28,9 +28,9 @@ const Label = styled('label', {
 });
 
 const DosageInputElement = () => {
-    const {addToRefs, dosage, handleDosageChange} = useDispense();
+    const {addToRefs, handleDosageChange} = useDispense();
     const [isFocused, setIsFocused] = React.useState(false);
-    const dispense = useAppSelector(({dispense}) => dispense);
+    const {dosageType, dosageInitials} = useAppSelector(({dispense}) => dispense.dispenseDrug);
 
     return (
         <Box sx={{display: 'flex', alignItems: 'center'}}>
@@ -42,7 +42,7 @@ const DosageInputElement = () => {
                 <QuoteInput
                     // onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
-                    value={dispense.dispenseDrug.dosageType}
+                    value={dosageType}
                     id="dosageType"
                     type="text"
                     style={{
@@ -69,7 +69,7 @@ const DosageInputElement = () => {
                     onFocus={() => setIsFocused(true)}
                     // onBlur={() => setIsFocused(false)}
                     id="dosageInitials"
-                    value={dosage.dosageInitials}
+                    value={dosageInitials}
                     inputProps={{
                         ref: addToRefs,
                     }}

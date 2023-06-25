@@ -61,9 +61,9 @@ const QuoteInput = (props: Props) => {
     id,
     value,
     onKeyDown,
-    onChange = () => {},
-    onFocus = () => {},
-    onBlur = () => {},
+    onChange = () => undefined,
+    onFocus = () => undefined,
+    onBlur = () => undefined,
     ...other
   } = props;
   const [inputValue, setInputValue] = React.useState(value);
@@ -101,7 +101,6 @@ const QuoteInput = (props: Props) => {
       <Divider orientation="vertical" flexItem sx={{ height: 0 }} />
       <InputEl
         label={label}
-        // eslint-disable-next-line react/jsx-props-no-spreading
         {...other}
         onKeyDown={onKeyDown}
         id={id}

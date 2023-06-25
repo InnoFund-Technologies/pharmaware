@@ -7,9 +7,8 @@ import {init} from '@sentry/electron/renderer';
 import {init as reactInit} from '@sentry/react'
 
 init({
-    // dsn: process.env.ELECTRON_REACT_APP_SENTRY_DNS,
+    tracesSampleRate: 1.0
 }, reactInit);
-
 
 const root = createRoot(document.getElementById('root') as HTMLElement)
 const App = (

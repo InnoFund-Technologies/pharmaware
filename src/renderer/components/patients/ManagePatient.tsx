@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Box,
   Button,
-  ButtonGroup,
+  ButtonGroup, Container,
   Grid,
   InputAdornment,
   Paper,
@@ -11,20 +11,19 @@ import {
   Typography,
 } from '@mui/material';
 import { Delete, Save } from '@mui/icons-material';
-import { DateInput } from '../../common/CustomInput';
-import constants from '../../redux/constants';
-import { Patient } from '../../redux/patientsReducer';
-import { useDisplay } from '../../context/DisplayProvider';
+import constants from '@renderer/redux/constants';
+import { useDisplay } from '@renderer/context/DisplayProvider';
 import { useParams } from 'react-router-dom';
-import Section from '../../containers/Section';
 import Datalist from './Datalist';
+import {IPatient} from "@renderer/interface";
+import DatePickerInput from "@renderer/common/DatePickerInput";
 
 const ManagePatient = () => {
   const { action } = useParams<{ action: string }>();
   const [editMode, setEditMode] = React.useState(true);
   const inputElRefs = React.useRef([]);
   inputElRefs.current = [];
-  const [patient, setPatient] = React.useState<Patient | any>({});
+  const [patient, setPatient] = React.useState<IPatient | any>({});
   const { handleModal } = useDisplay();
 
   const handleChange = (event: React.SyntheticEvent<Element, Event>) => {
@@ -47,11 +46,11 @@ const ManagePatient = () => {
   };
 
   return (
-    <Section>
+    <Container>
       <Grid item xs={12}>
         <Paper sx={{ p: 3 }}>
           <Stack direction="row" justifyContent="space-between">
-            <Typography variant="h6">Patient Infomation</Typography>
+            <Typography variant="h6">Patient Information</Typography>
             <ButtonGroup sx={{ pl: 1, pb: 2 }} variant="text">
               {action === 'add' ? (
                 <Button
@@ -126,9 +125,9 @@ const ManagePatient = () => {
               </Grid>
               <Grid item xs={4}>
                 <TextField
-                  name="sufix"
+                  name="suffix"
                   size="small"
-                  value={patient.sufix}
+                  value={patient.suffix}
                   label="Sufix"
                   variant="outlined"
                   onChange={handleChange}
@@ -150,7 +149,7 @@ const ManagePatient = () => {
                 />
               </Grid>
               <Grid item xs={6} lg={4}>
-                <DateInput
+                <DatePickerInput
                   name="dob"
                   size="small"
                   value={patient.dob}
@@ -437,7 +436,7 @@ const ManagePatient = () => {
                 name="kinTel"
                 size="small"
                 value={patient.kinTel}
-                label="Kin Tel"
+                label="NextOfKin Tel"
                 variant="outlined"
                 onChange={handleChange}
                 fullWidth
@@ -501,7 +500,7 @@ const ManagePatient = () => {
           </Grid>
         </Paper>
       </Grid>
-    </Section>
+    </Container>
   );
 };
 

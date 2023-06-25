@@ -1,18 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit';
 import database from '../../database/database';
-import { IDrug } from './drugsReducer';
+import {IDrug} from "../interface";
 
 export interface Sale {
   id: number;
   date: string;
   rx: number;
   patientID: number;
-  rpts: number;
+  repeats: number;
   name: string;
   operator: string;
   status: string;
   tender: string;
-  drugs: Drug[];
+  drugs: IDrug[];
 }
 
 const initialState = database.sales;

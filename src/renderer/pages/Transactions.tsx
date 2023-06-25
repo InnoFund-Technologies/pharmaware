@@ -1,17 +1,16 @@
 import * as React from 'react';
-import { Box, Button, ButtonGroup } from '@mui/material';
+import {Box, Button, ButtonGroup, Container} from '@mui/material';
 import { Print } from '@mui/icons-material';
 import TransactionsTable from '../components/transactions/TransactionsTable';
 import Header from '../components/header/Header';
 import { handleTableSearchFunc } from '../common/Methods';
-import Section from '../containers/Section';
 import { DataList } from '../common/CustomInput';
 
 const Transactions = () => {
   const [transStatus, setTransStatus] = React.useState('all');
 
   return (
-    <Section className="transactions">
+    <Container className="transactions">
       <Header
         searchFunc={() => handleTableSearchFunc('transactions-table')}
         header="Sales History"
@@ -44,7 +43,7 @@ const Transactions = () => {
         </Box>
       </Box>
       <TransactionsTable transStatus={transStatus.toLowerCase()} />
-    </Section>
+    </Container>
   );
 };
 

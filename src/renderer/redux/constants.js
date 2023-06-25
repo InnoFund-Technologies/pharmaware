@@ -17,35 +17,35 @@ export default {
       options: [
         {
           name: 'POS',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/general/pos',
         },
         {
           name: 'Sales History',
-          cmmd: 'ctrl + S',
+          command: 'ctrl + S',
           href: '/general/sales-hist',
         },
-        { name: 'Patients', cmmd: 'ctrl + P', href: '/dispensing/patients' },
+        { name: 'Patients', command: 'ctrl + P', href: '/dispensing/patients' },
         {
           name: 'Merge Patients',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/general/merge-patients',
         },
-        { name: 'Labels', cmmd: 'ctrl + P', href: '/general/labels' },
-        { name: 'Dispense', cmmd: 'ctrl + P', href: '/dispensing/dispense/n' },
+        { name: 'Labels', command: 'ctrl + P', href: '/general/labels' },
+        { name: 'Dispense', command: 'ctrl + P', href: '/dispensing/dispense/n' },
         {
           name: 'Script Mnt',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/dispensing/scriptmaint',
         },
         {
           name: 'Suspended RX',
-          cmmd: 'ctrl + P + S',
+          command: 'ctrl + P + S',
           href: '/general/suspended',
         },
         {
           name: 'Quotation',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/dispensing/quotation/all',
         },
       ],
@@ -55,23 +55,23 @@ export default {
       options: [
         {
           name: 'Petty Cash',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/transactions/pettycash',
         },
-        { name: 'Payments', cmmd: 'ctrl + P', href: '/transactions/payments' },
+        { name: 'Payments', command: 'ctrl + P', href: '/transactions/payments' },
         {
           name: 'Trans Enquiry',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/transactions/trans-enquiry',
         },
         {
           name: 'Invoicing',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/transactions/invoicing',
         },
         {
           name: 'Batch Invoicing',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/transactions/batch-invoicing',
         },
       ],
@@ -79,15 +79,15 @@ export default {
     {
       title: 'Purchases',
       options: [
-        { name: 'Orders', cmmd: 'ctrl + O', href: '/purchases/order' },
+        { name: 'Orders', command: 'ctrl + O', href: '/purchases/order' },
         {
           name: 'Stock In',
-          cmmd: 'ctrl + s',
+          command: 'ctrl + s',
           href: '/purchases/stock',
         },
         {
           name: 'Invoices',
-          cmmd: 'ctrl + i',
+          command: 'ctrl + i',
           href: '/purchases/inv/n',
         },
       ],
@@ -95,39 +95,39 @@ export default {
     {
       title: 'Inventory',
       options: [
-        { name: 'Inventory', cmmd: 'ctrl + P', href: '/inventory' },
-        { name: 'Suppliers', cmmd: 'ctrl + P', href: '/inventory/suppliers' },
+        { name: 'Inventory', command: 'ctrl + P', href: '/inventory' },
+        { name: 'Suppliers', command: 'ctrl + P', href: '/inventory/suppliers' },
         {
           name: 'Manufacturers',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/inventory/manufacturers',
         },
         {
           name: 'Inv Write Off',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/inventory/write-off',
         },
         {
           name: 'I.B.T',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/inventory/ibt',
         },
-        { name: 'Near Expiry', cmmd: 'ctrl + P', href: '/inventory/nearexp' },
+        { name: 'Near Expiry', command: 'ctrl + P', href: '/inventory/nearexp' },
         {
           name: 'Transfere Stock',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/inventory/transfereStock',
         },
         {
           name: 'Receive Stock',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/inventory/receive-stock',
         },
-        { name: 'Stock Out', cmmd: 'ctrl + P', href: '/inventory/stockout' },
-        { name: 'Inventory Count', cmmd: 'ctrl + P', href: '/inventory/count' },
+        { name: 'Stock Out', command: 'ctrl + P', href: '/inventory/stockout' },
+        { name: 'Inventory Count', command: 'ctrl + P', href: '/inventory/count' },
         {
           name: 'Price Changes',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/inventory/price-change',
         },
       ],
@@ -135,14 +135,14 @@ export default {
     {
       title: 'Reports',
       options: [
-        { name: 'Stocks', cmmd: 'ctrl + P', href: '/reports/stocks' },
-        { name: 'Mediacal Aid', cmmd: 'ctrl + P', href: '/reports/med-aid' },
+        { name: 'Stocks', command: 'ctrl + P', href: '/reports/stocks' },
+        { name: 'Mediacal Aid', command: 'ctrl + P', href: '/reports/med-aid' },
         {
           name: 'Product History',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/reports/prod-hist',
         },
-        { name: 'System Logs', cmmd: 'ctrl + P', href: '/reports/sys-logs' },
+        { name: 'System Logs', command: 'ctrl + P', href: '/reports/sys-logs' },
       ],
     },
     {
@@ -158,18 +158,18 @@ export default {
   ],
   navAdmin: [
     {
-      title: 'Administation',
+      title: 'Administration',
       options: [
         {
           name: 'Change Pswd',
-          cmmd: 'ctrl + P',
+          command: 'ctrl + P',
           href: '/admin/change-pasword',
         },
-        { name: 'Users', cmmd: 'ctrl + P', href: '/admin/users' },
-        { name: 'Brunches', cmmd: 'ctrl + P', href: '/admin/brunches' },
-        { name: 'V.A.T codes', cmmd: 'ctrl + P', href: '/admin/vat-codes' },
-        { name: 'Control Panel', cmmd: 'ctrl + P', href: '/admin/panel' },
-        { name: 'Locumn', cmmd: 'ctrl + P', href: '/admin/locumn' },
+        { name: 'Users', command: 'ctrl + P', href: '/admin/users' },
+        { name: 'Brunches', command: 'ctrl + P', href: '/admin/brunches' },
+        { name: 'V.A.T codes', command: 'ctrl + P', href: '/admin/vat-codes' },
+        { name: 'Control Panel', command: 'ctrl + P', href: '/admin/panel' },
+        { name: 'Locumn', command: 'ctrl + P', href: '/admin/locumn' },
       ],
       methods: [
         { name: 'Open Drawer', method: 'pass' },

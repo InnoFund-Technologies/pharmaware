@@ -1,12 +1,11 @@
-import {Box, Button} from '@mui/material';
-import {Link} from 'react-router-dom';
+import {Box, Button, Container} from '@mui/material';
 import {styled} from '@mui/system';
 import DrugDetails from '../components/dispense/DrugDetails';
 import DispenseList from '../components/dispense/DispenseList';
-import Section from '../containers/Section';
 import {useAppSelector} from '../util/reduxHooks';
 import {useAuth} from '../context/AuthProvider';
 import {useDispense} from '../context/DispenseProvider';
+import {useNavigate} from "react-router-dom";
 
 const StyledButton = styled(Button)(({theme}) => ({
     width: 'fit-content',
@@ -14,6 +13,7 @@ const StyledButton = styled(Button)(({theme}) => ({
     margin: theme.spacing(0, 2),
     height: '4rem',
     font: '18px bold',
+    textTransform: 'initial',
     whiteSpace: 'nowrap',
     fontFamily: 'inherit',
 }));
@@ -23,9 +23,10 @@ const Quotation = () => {
     const {user} = useAuth();
     const isSuccess = user && activation.status;
     const {dispenseList} = useDispense();
+    const navigate = useNavigate()
 
     return (
-        <Section position="relative" noScroll>
+        <Container>
             <DispenseList/>
             <Box
                 sx={{
@@ -55,12 +56,13 @@ const Quotation = () => {
                     <StyledButton variant="outlined">
                         Clear
                     </StyledButton>
-                    <Link to="/">
-                        <StyledButton variant="outlined">Exit</StyledButton>
-                    </Link>
+                    <StyledButton variant="outlined" onClick={() => navigate('/')}>
+                        Exit
+                    </StyledButton>
+
                 </Box>
             </Box>
-        </Section>
+        </Container>
     );
 };
 

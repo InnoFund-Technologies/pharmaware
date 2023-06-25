@@ -1,11 +1,11 @@
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 import { useAuth } from '../../context/AuthProvider';
-import { formatDistanceToNowStrict } from 'date-fns';
-import {Patient} from "../../redux/patientsReducer";
+import {IPatient} from "../../interface";
+import {patientState} from "../../redux/patient";
 
 export default function DispenseDetails() {
-  const  patient: Patient = [];
+  const  patient: IPatient = patientState;
   const { user } = useAuth();
 
   return (
@@ -23,11 +23,11 @@ export default function DispenseDetails() {
           Age:
         </Typography>
         <Typography id="email" variant="body2" sx={{ ml: 1 }}>
-          {formatDistanceToNowStrict(new Date(patient.dob), {
-            addSuffix: false,
-            unit: 'year',
-            roundingMethod: 'ceil',
-          })}
+          {/*{formatDistanceToNowStrict(new Date(patient.dob), {*/}
+          {/*  addSuffix: false,*/}
+          {/*  unit: 'year',*/}
+          {/*  roundingMethod: 'ceil',*/}
+          {/*})}*/}
         </Typography>
       </Grid>
       <Grid item sx={{ display: 'flex', ali: 'flex-end' }} xs={3}>

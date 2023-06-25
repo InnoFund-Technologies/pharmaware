@@ -5,21 +5,23 @@ import {useAction} from '../../util/hooks';
 import MainSearchTile from './MainSearchTile';
 
 const GlobalSearch = () => {
-    const {activation} = useAppSelector((state) => state);
+    const globalSearch: boolean = useAppSelector((state) => state.globalSearch);
     const {handleGlobalSearch} = useAction();
     return (
         <Modal
-            open={activation.status}
+            open={globalSearch}
             sx={{
                 top: 34,
-                [`& .${backdropClasses.root}`]: {},
+                [`& .${backdropClasses.root}`]: {
+                    top: 34
+                },
             }}
-            onClose={() => handleGlobalSearch(true)}
+            onClose={() => handleGlobalSearch()}
         >
             <Box
                 sx={{
                     position: 'absolute',
-                    top: '53%',
+                    top: '40%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
                     minWidth: 720,
@@ -32,7 +34,7 @@ const GlobalSearch = () => {
             >
                 <MainSearchTile/>
                 <IconButton
-                    onClick={() => handleGlobalSearch(false)}
+                    onClick={() => handleGlobalSearch()}
                     sx={{position: 'absolute', right: 10, top: 9}}
                 >
                     <Close/>

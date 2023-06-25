@@ -19,7 +19,7 @@ import Switch from '@mui/material/Switch';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { visuallyHidden } from '@mui/utils';
-import { useSort } from '../../util/hooks';
+import {useStableSort} from "@renderer/context/UtilityProvider";
 
 interface Data {
   calories: number;
@@ -238,7 +238,7 @@ export default function PatientHistory({ id }: PatientHistoryProps) {
   const [page, setPage] = React.useState(0);
   const [dense, setDense] = React.useState(false);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
-  const { sort } = useSort();
+  const { stableSort } = useStableSort();
 
   console.log(id);
   const handleRequestSort = (
@@ -319,7 +319,7 @@ export default function PatientHistory({ id }: PatientHistoryProps) {
               rowCount={rows.length}
             />
             <TableBody>
-              {sort(rows, order, orderBy).map((row, index) => {
+              {stableSort(rows, order, orderBy).map((row, index) => {
                 const isItemSelected = isSelected(row.name);
                 const labelId = `enhanced-table-checkbox-${index}`;
 

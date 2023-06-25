@@ -4,13 +4,12 @@ import { Add, Print, SaveAlt } from '@mui/icons-material';
 import {
   Box,
   Button,
-  ButtonGroup,
+  ButtonGroup, Container,
   List,
   ListItem,
   ListItemText,
   Typography,
 } from '@mui/material';
-import Section from '../containers/Section';
 import preferences from '../json/preferences.json';
 import AppPopover from '../components/elements/AppPopOver';
 import Header from '../components/header/Header';
@@ -69,7 +68,7 @@ export const Labels = () => {
   };
 
   return (
-    <Section>
+    <Container>
       <Header
         searchFunc={handleTableSearchFunc('labels_table')}
         header="Labels"
@@ -118,7 +117,7 @@ export const Labels = () => {
         setSelected={setSelected}
         drugs={drugs}
       />
-    </Section>
+    </Container>
   );
 };
 

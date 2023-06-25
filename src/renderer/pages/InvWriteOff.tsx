@@ -1,10 +1,10 @@
-import Section from '../containers/Section';
 import Header from '../components/header/Header';
+import {Container} from "@mui/material";
 
 export const InvWriteOff = () => (
-  <Section>
+  <Container>
     <Header header="New Inventory Write Off" />
-  </Section>
+  </Container>
 );
 
 export default InvWriteOff;

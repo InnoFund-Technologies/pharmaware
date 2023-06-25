@@ -19,8 +19,8 @@ const inputElems: readonly InputElem[] = [
     {
         id: 'quantity',
         type: 'number',
-        name: 'qty',
-        label: 'Qty',
+        name: 'quantity',
+        label: 'Quantity',
         xs: 2,
     },
     {
@@ -73,10 +73,7 @@ const handleKeyDown = (event: React.KeyboardEvent): void => {
 };
 
 const DrugDetails = () => {
-    const dispense = useAppSelector((state) => state.dispense);
-    const {dosage} = useDispense();
-
-    const drug = dispense.dispenseDrug;
+    const drug = useAppSelector((state) => state.drug);
 
     const handleChange = (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -111,7 +108,7 @@ const DrugDetails = () => {
                     <Grid container spacing={1}>
                         <Grid item xs={12}>
                             <QuoteInput
-                                value={dosage.dosageStatement}
+                                value={drug.dosageStatement}
                                 // onChange={handleOverride}
                                 onKeyDown={handleKeyDown}
                                 name="dosageStatement"

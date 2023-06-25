@@ -93,3 +93,6 @@ sentry.properties
 
 # Electron-Forge
 out/
+
+# IDE
+.idea/

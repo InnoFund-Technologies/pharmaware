@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  Container,
   IconButton,
   Paper,
   Table,
@@ -13,7 +14,6 @@ import AddIcon from '@mui/icons-material/Add';
 import { array } from '../common/Methods';
 import BatchInvRow from '../components/invoicing/BatchInvRow';
 import Header from '../components/header/Header';
-import Section from '../containers/Section';
 
 const columns = [
   'Customer',
@@ -39,7 +39,7 @@ const BatchInvoicing = () => {
   const addNewRow = () => setRows(rows.concat(rows.length + 1));
 
   return (
-    <Section noScroll>
+    <Container>
       <Header header="Batch Invoicing" />
       <Paper
         sx={{
@@ -95,7 +95,7 @@ const BatchInvoicing = () => {
           </TableBody>
         </Table>
       </Paper>
-    </Section>
+    </Container>
   );
 };
 

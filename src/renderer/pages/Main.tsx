@@ -1,55 +1,51 @@
 import * as React from 'react';
-import { Box, Grid, Typography } from '@mui/material';
+import {Box, Container, Grid, Typography} from '@mui/material';
 import QuickLinks from '../components/main/QuickLinks';
 import MainSearchTile from '../components/main/MainSearchTile';
+import {useDateFormatter} from "../context/UtilityProvider";
+import StatusBarSpinner from "@renderer/components/main/StatusBarSpinner";
+// import useKeyboardShortcuts from "../common/hooks/useKeyboardShortcuts";
 
 const ActivationStatus = React.lazy(
-  () => import('../components/main/ActivationStatus')
+    () => import('../components/main/ActivationStatus')
 );
 
 const Main = () => {
-  const [dateString, setDateString] = React.useState<string>('');
+    // useKeyboardShortcuts([
+    //     {key: 's', action: () => console.log('s presses')},
+    // ]);
 
-  React.useEffect(
-    () =>
-      setDateString(
-        `${Date().split(' ')[0]}, ${Date().split(' ')[1]} ${
-          Date().split(' ')[2]
-        }, ${Date().split(' ')[3]} | ${Date().split(' ')[4].slice(0, 5)}`
-      ),
-    []
-  );
+    const {textFormat} = useDateFormatter();
 
-  const getDateTime = React.useCallback(() => {
-    const date = Date().split(' ');
-    setDateString(
-      `${date[0]}, ${date[1]} ${date[2]}, ${date[3]} | ${date[4].slice(0, 5)}`
+
+    return (
+        <Container sx={{overflow: 'auto'}}>
+            <ActivationStatus/>
+            <Grid container spacing={2}>
+                <Grid item xs={5} lg={6}>
+                    <MainSearchTile/>
+                </Grid>
+                <Grid item xs={7} lg={6}>
+                    <QuickLinks/>
+                </Grid>
+                <StatusBarSpinner/>
+            </Grid>
+            <Box sx={{
+                position: 'fixed',
+                width: '100%',
+                height: 25,
+                bottom: 0,
+                right: 0,
+                px: 1,
+                bgcolor: '#0056b3'
+            }}>
+                <Typography color="text.secondary" variant="subtitle2" sx={{lineHeight: '25px'}}>
+                    {textFormat.format(new Date()).replace('at', '|')}
+                </Typography>
+
+            </Box>
+        </Container>
     );
-  }, []);
-
-  React.useEffect(() => {
-    const timer = setInterval(getDateTime, 1000);
-    return () => clearInterval(timer);
-  }, [getDateTime]);
-
-  return (
-    <Box p={2}>
-      <ActivationStatus />
-      <Grid container spacing={2}>
-        <Grid item xs={5} lg={6}>
-          <MainSearchTile />
-        </Grid>
-        <Grid item xs={7} lg={6}>
-          <QuickLinks />
-        </Grid>
-        <Grid item xs={12}>
-          <Typography color="text.secondary" variant="subtitle2">
-            {dateString}
-          </Typography>
-        </Grid>
-      </Grid>
-    </Box>
-  );
 };
 
 export default Main;

@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Box,
-  Button,
+  Button, Container,
   Divider,
   Grid,
   Table,
@@ -21,13 +21,12 @@ import {
   RadioButtons,
 } from '../common/CustomInput';
 import StyledTextArea from '../common/StyledTextArea';
-import Section from '../containers/Section';
 import { useDisplay } from '../context/DisplayProvider';
 
 const AddProduct = () => {
   const { handleModal } = useDisplay();
 
-  const handleSubmint = (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     handleModal({
       show: 'noty.alert',
@@ -39,7 +38,7 @@ const AddProduct = () => {
   };
 
   return (
-    <Section component="form" onSubmit={handleSubmint}>
+    <Container component="form" onSubmit={handleSubmit}>
       <Grid container justifyContent="space-between" alignItems="center">
         <Grid item xs={7}>
           <Typography variant="h5" component="div">
@@ -316,7 +315,7 @@ const AddProduct = () => {
           </TableBody>
         </Table>
       </Box>
-    </Section>
+    </Container>
   );
 };
 

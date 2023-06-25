@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {
   Box,
-  Button,
+  Button, Container,
   Grid,
   Radio,
   Table,
@@ -12,7 +12,6 @@ import {
   Typography,
 } from '@mui/material';
 import { CompareArrows } from '@mui/icons-material';
-import Section from '../containers/Section';
 import { isObjEmpty } from '../common/Methods';
 import PatientSearch from '../components/patients/PatientSearch';
 import { useDisplay } from '../context/DisplayProvider';
@@ -136,7 +135,7 @@ export const MergePatients = () => {
   };
 
   return (
-    <Section>
+    <Container>
       <Grid container sx={{ bgcolor: 'background.paper', pb: 2 }}>
         <Grid item container alignItems="center" pr={3} xs={2}>
           <Typography variant="h6">Merge Patient Files</Typography>
@@ -263,7 +262,7 @@ export const MergePatients = () => {
           </Table>
         </Grid>
       </Grid>
-    </Section>
+    </Container>
   );
 };
 

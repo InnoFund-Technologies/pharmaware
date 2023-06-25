@@ -11,7 +11,6 @@ import {
     PaletteMode,
     useMediaQuery,
 } from '@mui/material';
-import RadioCanada from "../assets/fonts/Radio_Canada/static/RadioCanada-Regular.ttf"
 
 const LinkBehavior = React.forwardRef<
     HTMLAnchorElement,
@@ -104,24 +103,13 @@ const Theme = ({children}: { children: React.ReactNode }) => {
         () =>
             createTheme({
                 ...getDesignTokens({mode: prefersDarkMode ? 'dark' : 'light'}),
-                typography: {
-                    fontFamily: [
-                        'Radio Canada',
-                        'sans-serif'
-                    ].join()
-                },
                 components: {
-                    MuiCssBaseline: {
-                        styleOverrides: `
-                            @font-face {
-                              font-family: 'Radio Canada';
-                              font-style: normal;
-                              font-display: swap;
-                              font-weight: 400;
-                              src: local('Radio Canada'), local('Radio Canada-Regular'), url(${RadioCanada}) format('woff2');
-                              unicodeRange: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF;
+                    MuiTypography: {
+                        styleOverrides: {
+                            root: {
+                                textTransform: 'capitalize'
                             }
-                          `,
+                        }
                     },
                     MuiLink: {
                         defaultProps: {
@@ -133,6 +121,58 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                             LinkComponent: LinkBehavior,
                         },
                     },
+                    MuiButton: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 6,
+                                textTransform: 'inherit'
+                            },
+                        },
+                    },
+                    MuiTab: {
+                        styleOverrides: {
+                            root: {
+                                textTransform: 'inherit',
+
+                            }
+                        }
+                    },
+                    MuiAutocomplete: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 6,
+                            }
+                        }
+                    },
+                    MuiOutlinedInput: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 6,
+                            },
+                            input: {
+                                padding: '13px'
+                            }
+                        }
+                    },
+                    MuiContainer: {
+                        styleOverrides: {
+                            root: {
+                                overflowY: 'scroll',
+                                position: 'fixed',
+                                overflowX: 'hidden',
+                                top: 84,
+                                backgroundColor: 'transparent',
+                                padding: '16px',
+                                bottom: 0,
+                                right: 0,
+                                left: 0
+                            },
+                        },
+                        defaultProps: {
+                            disableGutters: true,
+                            maxWidth: false,
+                        }
+                    }
                 },
             }),
         [prefersDarkMode]

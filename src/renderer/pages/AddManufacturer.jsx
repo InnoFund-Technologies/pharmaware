@@ -2,7 +2,7 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import {
   Box,
-  Button,
+  Button, Container,
   DialogActions,
   Divider,
   Grid,
@@ -70,8 +70,8 @@ const MfrTable = ({ manufacturer }) => (
 MfrTable.propTypes = {
   manufacturer: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
 };
-const Form = ({ handleSubmint }) => (
-  <Box component="form" p={2} onSubmit={handleSubmint}>
+const Form = ({ handleSubmit }) => (
+  <Box component="form" p={2} onSubmit={handleSubmit}>
     <Grid container alignItems="center" spacing={3}>
       <Grid item xs={6}>
         <TextField
@@ -223,7 +223,7 @@ const Form = ({ handleSubmint }) => (
   </Box>
 );
 Form.propTypes = {
-  handleSubmint: PropTypes.func.isRequired,
+  handleSubmit: PropTypes.func.isRequired,
 };
 const AddManufacturer = () => {
   const [value, setValue] = React.useState(0);
@@ -235,7 +235,7 @@ const AddManufacturer = () => {
   };
 
   return (
-    <>
+    <Container>
       <Box p={2} alignItems="center">
         <Typography variant="h5" component="div">
           {value === 0 ? 'Add New Manufacturer' : 'Manufacturer List'}
@@ -273,14 +273,14 @@ const AddManufacturer = () => {
       <Paper>
         <AppTabPanel index={0} tabValue={value}>
           {' '}
-          <Form handleSubmint={handleSubmint} />
+          <Form handleSubmit={handleSubmint} />
         </AppTabPanel>
         <AppTabPanel index={1} tabValue={value}>
           {' '}
           <MfrTable manufacturer={rows} />
         </AppTabPanel>
       </Paper>
-    </>
+    </Container>
   );
 };
 export default AddManufacturer;

@@ -13,30 +13,8 @@ import {
   TextField,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { DesktopDatePicker } from '@mui/x-date-pickers';
-import DateProvider from "../containers/DateProvider";
 
 const CustomInput = {
-  Date: function Date(props) {
-    const { value, label, inputProps, ...other } = props;
-    return (
-      <DateProvider>
-        <DesktopDatePicker
-          {...other}
-          views={['year', 'month', 'day']}
-          value={value}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              {...inputProps}
-              label={label}
-              helperText={null}
-            />
-          )}
-        />
-      </DateProvider>
-    );
-  },
   DataList: function Data_List(props) {
     const { label, style, rootStyles, variant, ...other } = props;
     return (
@@ -140,19 +118,6 @@ const CustomInput = {
       />
     );
   },
-};
-
-export const DateInput = (props) => {
-  const { value, onChange } = props;
-  const [selectedDate, setSelectedDate] = React.useState(value || new Date());
-
-  const handleChange = (newStateValue) => {
-    console.log(newStateValue);
-    setSelectedDate(newStateValue);
-    // return onChange(newStateValue);
-  };
-  const newprops = { ...props, value: selectedDate, onChange: handleChange };
-  return <CustomInput.Date {...newprops} />;
 };
 
 export const DataList = (props) => <CustomInput.DataList {...props} />;

@@ -61,8 +61,8 @@ p {
 
 .minimize-btn {
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 10px;
+    right: 15px;
     app-region: no-drag;
 }
 
@@ -74,10 +74,6 @@ button {
     background-color: transparent;
 }
 
-button:hover {
-    background: #e3e3e3;
-    color: #000;
-}
 
 .indeterminate-progress-bar {
     /* Color */

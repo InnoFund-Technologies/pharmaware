@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
   Box,
-  CircularProgress,
+  CircularProgress, Container,
   Divider,
   Grid,
   IconButton,
@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { DataList, PassWord } from '../common/CustomInput';
-import Section from '../containers/Section';
 import StyledTooltip from '../common/StyledTooltip';
 import { useAppSelector } from '../util/reduxHooks';
 import { LoadingButton } from '@mui/lab';
@@ -79,7 +78,7 @@ const ChangePassword = () => {
   };
 
   return (
-    <Section>
+    <Container>
       <Paper
         onSubmit={handleSubmit}
         component="form"
@@ -180,7 +179,7 @@ const ChangePassword = () => {
           </Grid>
         </Grid>
       </Paper>
-    </Section>
+    </Container>
   );
 };
 

@@ -14,7 +14,7 @@ import { visuallyHidden } from '@mui/utils';
 import {
   Box,
   Button,
-  ButtonGroup,
+  ButtonGroup, Container,
   Grid,
   List,
   ListItem,
@@ -27,7 +27,6 @@ import {
   Print,
 } from '@mui/icons-material';
 import NearExpRow from '../components/nearexp/NearExpRow';
-import Section from '../containers/Section';
 import { sortFunc } from '../common/Methods';
 import Header from '../components/header/Header';
 import AppPopover from '../components/elements/AppPopOver';
@@ -154,7 +153,7 @@ const ExpiringProducts = () => {
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
   return (
-    <Section>
+    <Container>
       <Header header="Near Expiry/Expired" searchFunc={() => undefined} />
       <Grid container spacing={2} py={2}>
         <Grid item xs={3} lg={2}>
@@ -242,7 +241,7 @@ const ExpiringProducts = () => {
           </TableBody>
         </Table>
       </TableContainer>
-    </Section>
+    </Container>
   );
 };
 

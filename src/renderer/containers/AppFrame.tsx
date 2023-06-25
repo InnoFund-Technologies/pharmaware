@@ -1,5 +1,4 @@
 import * as React from 'react';
-import PropTypes from 'prop-types';
 import {
   ButtonGroup,
   Button,
@@ -47,18 +46,18 @@ const AppFrame = ({ sysActStatus }: { sysActStatus: boolean }) => {
   };
 
   const maximize = () => {
-    window.electron.ipcRenderer.sendMessage('maximize');
+    window.electron.sendMessage('maximize');
   };
 
   const minimize = () => {
-    window.electron.ipcRenderer.sendMessage('minimize');
+    window.electron.sendMessage('minimize');
   };
 
   const closeApp = () => {
-    window.electron.ipcRenderer.sendMessage('close');
+    window.electron.sendMessage('close');
   };
 
-  window.electron.ipcRenderer.once('maximized', (data: boolean) => {
+  window.electron.once('maximized', (data: boolean) => {
     setWinMax(data);
   });
 
@@ -151,6 +150,4 @@ const AppFrame = ({ sysActStatus }: { sysActStatus: boolean }) => {
   );
 };
 export default AppFrame;
-AppFrame.propTypes = {
-  sysActStatus: PropTypes.bool.isRequired,
-};
+

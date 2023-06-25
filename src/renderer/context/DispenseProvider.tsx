@@ -11,6 +11,7 @@ interface AuthContextType {
     // functions
     addToRefs: (el: HTMLInputElement) => void;
     handleDosageChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    setFieldValues: (drug: IDrug) => void;
 }
 
 export const drugInitialState = {
@@ -35,9 +36,9 @@ export const drugInitialState = {
     supplierPhone: '',
     manufacturer: '',
     orderDate: '',
-    quantity: '',
+    quantity: 0,
     supplyQuantity: '',
-    costPrice: '',
+    costPrice: 0,
     sellPrice: 0,
     packSize: '',
     dosageStatement: '',
@@ -55,6 +56,7 @@ const DispenseContext = React.createContext<AuthContextType>({
     // functions
     addToRefs: () => undefined,
     handleDosageChange: () => undefined,
+    setFieldValues: () => undefined
 });
 
 export const useDispense = () => {
@@ -81,10 +83,6 @@ export default function DispenseProvider({children}: {
         (state) => state.drug.directions
     );
 
-    function getDrugIndex(drugCode: IDrug['code'], array: IDrug[]): number {
-        return array.findIndex(({code}) => code === drugCode);
-    }
-
     const getDosageStatement = (dsgInitials: string): string => {
         if (dsgInitials) {
             return dsgInitials
@@ -105,6 +103,11 @@ export default function DispenseProvider({children}: {
         return '';
     }
 
+    const setFieldValues = (drug: IDrug) => setDispenseDrug({
+        ...drug,
+        dosageStatement: getDosageStatement(drug.dosageInitials)
+    });
+
     const handleDosageChange = (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
@@ -117,7 +120,7 @@ export default function DispenseProvider({children}: {
     }
 
 
-    const value = {...dispense, addToRefs, dosage, handleDosageChange};
+    const value = {...dispense, addToRefs, dosage, setFieldValues, handleDosageChange};
 
     return <DispenseContext.Provider value={value}>{children}</DispenseContext.Provider>;
 }

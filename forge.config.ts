@@ -16,6 +16,10 @@ const config: ForgeConfig = {
     makers: [new MakerSquirrel({}), new MakerZIP({}, ['darwin']), new MakerRpm({}), new MakerDeb({})],
     plugins: [
         new WebpackPlugin({
+            devServer: {
+                hot: true,
+                liveReload: false
+            },
             mainConfig,
             renderer: {
                 config: rendererConfig,

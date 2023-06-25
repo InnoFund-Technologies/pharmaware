@@ -1,88 +1,92 @@
-import { initialState } from '../../context/DispenseProvider';
-import { IDrug } from '../../redux/drugsReducer';
-import { Patient } from '../../redux/patientsReducer';
-import { Data, SearchBy } from './mainTypes';
+import React from "react";
+import {Data, SearchBy} from './mainTypes';
+import {IDrug, IPage, IPatient} from "../../interface";
+import {drugInitialState} from "../../context/DispenseProvider";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-interface Props {
-  navigate: (url: string) => void;
-  newValue: any;
+type Value = Partial<IPatient> & Partial<IDrug> & Partial<IPage>;
+
+interface GetDefaultProps {
+    navigate: (url: string) => void;
+    newValue: Value;
+    setFieldValues: (drug: IDrug) => void
 }
 
 const isKey = (object: Data, key: string): boolean =>
-  Object.prototype.hasOwnProperty.call(object, key);
+    Object.prototype.hasOwnProperty.call(object, key);
 
-const getDefault = (params: Props) => {
-  if (params) {
-    const { navigate, newValue } = params;
-    if (isKey(newValue, 'code')) {
-      return navigate(`dispensing/quotation`);
+const getDefault = (params: GetDefaultProps) => {
+    if (params) {
+        const {navigate, newValue} = params;
+        if (isKey(newValue, 'code')) {
+            params.setFieldValues({...drugInitialState, ...newValue});
+            return navigate(`dispensing/quotation`);
+        }
+        if (isKey(newValue, 'pageName')) {
+            return navigate(newValue.url);
+        }
+        if (isKey(newValue, 'gender')) {
+            return navigate(`/dispensing/patients/${newValue.id}`);
+        }
     }
-    if (isKey(newValue, 'pageName')) {
-      return navigate(newValue.url);
-    }
-    if (isKey(newValue, 'gender')) {
-      return navigate(`/dispensing/patients/${newValue.id}`);
-    }
-  }
-  return undefined;
+    return undefined;
 };
 
 interface MainSearchChange {
-  newValue: string | Data;
-  setInputVal: (val: string) => void;
-  setValue: (val: any) => void;
-  navigate: (url: string) => void;
-  by: SearchBy;
-  handleModal: (params: { show: string }) => void;
-  createPatient: (params: Partial<Patient>) => void;
-  setFieldValues: { Drug: (params: Drug) => void };
+    newValue: string | Data;
+    setInputVal: (val: string) => void;
+    setValue: React.Dispatch<React.SetStateAction<string>>;
+    navigate: (url: string) => void;
+    by: SearchBy;
+    handleModal: (params: { show: string }) => void;
+    setPatient: (params: Partial<IPatient>) => void;
+    setFieldValues: (params: IDrug) => void
 }
 
-const handleMainSearchChange = ({
-  newValue,
-  setInputVal,
-  setValue,
-  navigate,
-  by,
-  handleModal,
-  createPatient,
-  setFieldValues,
-}: MainSearchChange) => {
-  if (!(typeof newValue === 'string')) {
-    setValue(newValue);
-    switch (by) {
-      case 'page':
-        if (newValue.url) {
-          return navigate(newValue.url);
+const handleMainSearchChange = (
+    {
+        newValue,
+        setInputVal,
+        setValue,
+        navigate,
+        by,
+        handleModal,
+        setPatient,
+        setFieldValues,
+    }: MainSearchChange) => {
+    if (!(typeof newValue === 'string')) {
+        setValue(newValue);
+        switch (by) {
+            case 'page':
+                if (newValue.url) {
+                    return navigate(newValue.url);
+                }
+                return (
+                    !!newValue.action &&
+                    handleModal({
+                        show: newValue.action,
+                    })
+                );
+            case 'patient':
+                if (isKey(newValue, 'dob')) {
+                    setPatient(newValue);
+                    if (newValue.id) {
+                        return navigate(`/dispensing/patients/${newValue.id}`);
+                    }
+                    return navigate(`/dispensing/patients/manage/new`);
+                }
+                break;
+            case 'drug':
+                if (isKey(newValue, 'code')) {
+                    setFieldValues({...drugInitialState, ...newValue});
+                    return navigate(`dispensing/quotation`);
+                }
+                break;
+            default:
+                return getDefault({navigate, newValue, setFieldValues});
         }
-        return (
-          !!newValue.action &&
-          handleModal({
-            show: newValue.action,
-          })
-        );
-      case 'patient':
-        if (isKey(newValue, 'dob')) {
-          createPatient(newValue);
-          if (newValue.id) {
-            return navigate(`/dispensing/patients/${newValue.id}`);
-          }
-          return navigate(`/dispensing/patients/manage/new`);
-        }
-        break;
-      case 'drug':
-        if (isKey(newValue, 'code')) {
-          setFieldValues.Drug({ ...initialState.drug, ...newValue });
-          return navigate(`dispensing/quotation`);
-        }
-        break;
-      default:
-        return getDefault({ navigate, newValue });
     }
-  }
-  setInputVal('');
-  return setValue('');
+    setInputVal('');
+    return setValue('');
 };
 
 export default handleMainSearchChange;

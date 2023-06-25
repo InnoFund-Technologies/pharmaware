@@ -1,11 +1,10 @@
 import * as React from 'react';
-import { Box, Button, Divider, Grid, Typography } from '@mui/material';
+import {Box, Button, Container, Divider, Grid, Typography} from '@mui/material';
 import Add from '@mui/icons-material/Add';
 import { DateInput } from '../common/CustomInput';
-import Section from '../containers/Section';
 
 const Invoicing = () => (
-  <Section>
+  <Container>
     <Grid container alignItems="center">
       <Grid item container xs={6} alignItems="center">
         <Typography variant="h5">Invoicing</Typography>
@@ -21,6 +20,6 @@ const Invoicing = () => (
       <DateInput label="From" variant="inline" inputVariant="outlined" />
       <DateInput label="To" variant="inline" inputVariant="outlined" />
     </Box>
-  </Section>
+  </Container>
 );
 export default Invoicing;

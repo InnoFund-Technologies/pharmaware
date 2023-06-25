@@ -8,20 +8,19 @@ import Paper from '@mui/material/Paper';
 import {
   Avatar,
   Box,
-  Button,
+  Button, Container,
   Grid,
   IconButton,
   Typography,
 } from '@mui/material';
 import { Add, DeleteOutline } from '@mui/icons-material';
-import Section from '../containers/Section';
 import { useAppSelector } from '../util/reduxHooks';
 
 export const Locum = () => {
   const locums = useAppSelector((state) => state.locumns);
 
   return (
-    <Section>
+    <Container>
       <Box mb={3} mt={1}>
         <Grid container spacing={2}>
           <Grid container item xs={7} lg={8}>
@@ -79,7 +78,7 @@ export const Locum = () => {
           </TableBody>
         </Table>
       </TableContainer>
-    </Section>
+    </Container>
   );
 };
 

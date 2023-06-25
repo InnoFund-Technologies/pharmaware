@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {
   alpha,
   Button,
-  ButtonGroup,
+  ButtonGroup, Container,
   Grid,
   IconButton,
   iconButtonClasses,
@@ -20,7 +20,6 @@ import {
 } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { Add, DeleteOutlined, PublishedWithChanges } from '@mui/icons-material';
-import Section from '../containers/Section';
 import Header from '../components/header/Header';
 import { useAction } from '../util/hooks';
 
@@ -155,7 +154,7 @@ const Directions = () => {
   const handleDirChange = () => changeDirection({ direction, statement });
 
   return (
-    <Section>
+    <Container>
       <Header header="Directions" divider />
       <Grid container spacing={2}>
         <Grid item xs={5}>
@@ -244,7 +243,7 @@ const Directions = () => {
           </Paper>
         </Grid>
       </Grid>
-    </Section>
+    </Container>
   );
 };
 

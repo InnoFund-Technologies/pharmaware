@@ -9,13 +9,12 @@ import {
   TableRow,
   TableSortLabel,
 } from '@mui/material';
-import { formatAsMoney, sortFunc } from '../../common/Methods';
-import { IDrug } from '../../redux/drugsReducer';
-import { usePrefs } from '../../context/PrefsProvider';
-import { useSort } from '../../util/hooks';
+import { formatAsMoney } from '../../common/Methods';
+import {IDrug} from "@renderer/interface";
+import {usePreferences, useStableSort} from "@renderer/context/UtilityProvider";
 
 interface HeadCell {
-  id: keyof Drug;
+  id: keyof IDrug;
   align: 'left' | 'center' | 'right';
   label: string;
   pad: boolean;
@@ -33,12 +32,12 @@ const headCells: readonly HeadCell[] = [
   {
     id: 'tradeName',
     align: 'left',
-    label: 'Tradename',
+    label: 'Trade name',
     pad: false,
     sort: true,
   },
   {
-    id: 'str',
+    id: 'strength',
     align: 'right',
     label: 'Strength',
     pad: true,
@@ -46,7 +45,7 @@ const headCells: readonly HeadCell[] = [
   },
 
   {
-    id: 'cat',
+    id: 'category',
     align: 'right',
     label: 'Cate',
     pad: false,
@@ -60,21 +59,21 @@ const headCells: readonly HeadCell[] = [
     sort: false,
   },
   {
-    id: 'batNum',
+    id: 'batchNumber',
     align: 'right',
     label: 'BatchNum',
     pad: false,
     sort: false,
   },
   {
-    id: 'qty',
+    id: 'quantity',
     align: 'center',
     label: 'Qty',
     pad: true,
     sort: true,
   },
   {
-    id: 'expDt',
+    id: 'expiryDate',
     align: 'right',
     label: 'ExpDate',
     pad: true,
@@ -92,18 +91,18 @@ const headCells: readonly HeadCell[] = [
 interface Props {
   selected: number[];
   setSelected: React.Dispatch<React.SetStateAction<number>>;
-  drugs: Drug[];
+  drugs: IDrug[];
 }
 
 const LabelTable = ({ drugs, selected, setSelected }: Props) => {
   const [order, setOrder] = React.useState('asc');
   const [orderBy, setOrderBy] = React.useState('calories');
-  const { dense } = usePrefs();
-  const sort = useSort();
+  const { dense } = usePreferences();
+  const sort = useStableSort();
 
   const handleRequestSort = (
     _event: React.MouseEvent<unknown>,
-    property: keyof Drug
+    property: keyof IDrug
   ) => {
     const isAsc = orderBy === property && order === 'asc';
     setOrder(isAsc ? 'desc' : 'asc');
@@ -165,7 +164,7 @@ const LabelTable = ({ drugs, selected, setSelected }: Props) => {
         </TableHead>
 
         <TableBody>
-          {sort(drugs, order, orderBy).map((drug, index) => {
+          {useStableSort(drugs, order, orderBy).map((drug, index) => {
             const isItemSelected = isSelected(drug.code);
             const labelId = `label-tr-${index}`;
             return (
@@ -192,18 +191,18 @@ const LabelTable = ({ drugs, selected, setSelected }: Props) => {
                   </Box>
                 </TableCell>
                 <TableCell align="right" padding="none">
-                  {drug.str}
+                  {drug.strength}
                 </TableCell>
                 <TableCell align="right" sx={{ textTransform: 'uppercase' }}>
-                  {drug.cat}
+                  {drug.category}
                 </TableCell>
                 <TableCell align="right">{drug.form}</TableCell>
-                <TableCell align="right">{drug.batNum}</TableCell>
+                <TableCell align="right">{drug.batchNumber}</TableCell>
                 <TableCell align="center" padding="none">
-                  {drug.qty}
+                  {drug.quantity}
                 </TableCell>
                 <TableCell padding="none" align="right">
-                  {drug.expDt}
+                  {drug.expiryDate}
                 </TableCell>
                 <TableCell align="right">
                   {formatAsMoney(drug.sellPrice)}

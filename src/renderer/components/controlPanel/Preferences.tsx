@@ -11,7 +11,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material';
-import { usePrefs } from '../../context/PrefsProvider';
+import {usePreferences} from "@renderer/context/UtilityProvider";
 
 const Preferences = () => {
   const {
@@ -21,7 +21,7 @@ const Preferences = () => {
     handleColorMode,
     handleChangeDense,
     handleTextCase,
-  } = usePrefs();
+  } = usePreferences();
 
   return (
     <div>
@@ -125,12 +125,12 @@ const Preferences = () => {
                   exclusive
                   onChange={(
                     _event: unknown,
-                    value: 'sentencecase' | 'uppercase'
+                    value: 'initial' | 'uppercase'
                   ) => handleTextCase(value)}
                   aria-label="text alignment"
                 >
-                  <ToggleButton value="sentencecase" aria-label="centered">
-                    Sentencecase
+                  <ToggleButton value="initial" aria-label="centered">
+                    Initial
                   </ToggleButton>
                   <ToggleButton value="uppercase" aria-label="left aligned">
                     Uppercase

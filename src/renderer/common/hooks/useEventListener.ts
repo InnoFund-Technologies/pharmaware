@@ -4,8 +4,8 @@ import { RefObject, useEffect, useRef } from 'react';
 import useIsomorphicLayoutEffect from './useIsomorphicLayoutEffect';
 
 function useEventListener<K extends keyof WindowEventMap>(
-  eventName: K,
-  handler: (event: WindowEventMap[K]) => void
+    eventName: K | string,
+    handler: (event: WindowEventMap[K]) => void
 ): void;
 function useEventListener<
   K extends keyof HTMLElementEventMap,

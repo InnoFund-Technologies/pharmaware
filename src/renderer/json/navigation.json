@@ -299,6 +299,10 @@
         {
           "pageName": "Lock Drawer",
           "action": "pass.lock-drawer"
+        },
+        {
+          "pageName": "Engineer",
+          "url": "/admin/engineer"
         }
       ]
     }

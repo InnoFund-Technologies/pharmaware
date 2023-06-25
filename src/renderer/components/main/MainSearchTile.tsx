@@ -13,17 +13,19 @@ import {
 import { Close, History, PushPinOutlined } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../../util/reduxHooks';
-import { useSort } from '../../util/hooks';
 import MainSearch from './MainSearch';
 import pages from './pages.json';
+import {useStableSort} from "@renderer/context/UtilityProvider";
 
 const MainSearchTile = () => {
   const navigate = useNavigate();
   const { drugs, patients } = useAppSelector((state) => state);
-  const sort = useSort();
+  const {stableSort} = useStableSort();
 
   //* handle deletion of pinned drugs
-  const handlePinDelete = () => {};
+  const handlePinDelete = () => {
+      // empty
+  };
 
   return (
     <Paper
@@ -36,7 +38,7 @@ const MainSearchTile = () => {
       }}
     >
       <MainSearch
-        data={[...drugs, ...patients, ...sort(pages, 'asc', 'pageName')]}
+        data={[...drugs, ...patients, ...stableSort(pages, 'asc', 'pageName')]}
       />
       <Box
         sx={{

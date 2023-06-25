@@ -19,7 +19,6 @@ import {
   RadioButtons,
 } from '../../common/CustomInput';
 import StyledTextArea from '../../common/StyledTextArea';
-import { Patient } from '../../redux/patientsReducer';
 import { useAction } from '../../util/hooks';
 
 interface PatientDataProps {
@@ -242,7 +241,7 @@ const PatientData = (props: PatientDataProps) => {
             variant="outlined"
             id="next_of_kin"
             disabled={!editMode}
-            label="Next of Kin"
+            label="Next of NextOfKin"
             onChange={handleChange}
           />
         </Grid>
@@ -278,7 +277,7 @@ const PatientData = (props: PatientDataProps) => {
             disabled={!editMode}
             onChange={handleChange}
             type="number"
-            label="Kin Tel"
+            label="NextOfKin Tel"
           />
         </Grid>
 

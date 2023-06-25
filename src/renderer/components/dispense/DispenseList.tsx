@@ -14,9 +14,9 @@ import {green, grey} from '@mui/material/colors';
 import Delete from '@mui/icons-material/Delete';
 import Edit from '@mui/icons-material/Edit';
 import {formatAsMoney, totalFunc} from '../../common/Methods';
-import {IDrug} from '../../redux/drugsReducer';
 import {useDispense} from "../../context/DispenseProvider";
 import React from "react";
+import {IDrug} from "../../interface";
 
 interface HeadCell {
     id: string;
@@ -97,7 +97,7 @@ const DispenseList = () => {
     };
 
     // * add drugs to edit on row dbclick
-    function handleDoubleClick(drug: Drug): void {
+    function handleDoubleClick(drug: IDrug): void {
         const newList = dispenseList.filter(({code}) => code !== drug.code);
         appendToEdit(drug);
     }

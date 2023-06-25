@@ -47,7 +47,7 @@ const CrashPage = () => {
                         </ul>
                     </div>
                     <Box sx={{textAlign: 'right'}}>
-                        <Button href="/" variant="contained">
+                        <Button href={'/'} variant="contained">
                             Home
                         </Button>
                         <Button

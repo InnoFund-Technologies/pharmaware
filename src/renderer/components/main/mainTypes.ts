@@ -1,5 +1,5 @@
 import { IDrug } from '../../redux/drugsReducer';
-import { Patient } from '../../redux/patientsReducer';
+import { Patient } from '../../redux/patient';
 
 export interface Page {
   pageName: string;

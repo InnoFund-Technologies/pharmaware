@@ -8,6 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { FilterList } from '@mui/icons-material';
 import {
+  Container,
   IconButton,
   TablePagination,
   Toolbar,
@@ -15,7 +16,6 @@ import {
   Typography,
 } from '@mui/material';
 import { formartAMPM } from '../common/Methods';
-import Section from '../containers/Section';
 import { useAppSelector } from '../util/reduxHooks';
 
 interface Data {
@@ -71,7 +71,7 @@ export const SysActivityLog = () => {
     rowsPerPage - Math.min(rowsPerPage, rows.length - page * rowsPerPage);
 
   return (
-    <Section>
+    <Container>
       <Paper>
         <Toolbar className="navbar">
           <Typography variant="h6" id="tableTitle" component="div">
@@ -126,7 +126,7 @@ export const SysActivityLog = () => {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-    </Section>
+    </Container>
   );
 };
 

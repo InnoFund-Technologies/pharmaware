@@ -1,13 +1,12 @@
 import * as React from 'react';
-import { Typography } from '@mui/material';
-import Section from '../../containers/Section';
+import {Container, Typography} from '@mui/material';
 
 export default function ReceiveStock() {
   return (
-    <Section>
+    <Container>
       <Typography variant="h6" component="div">
         Receive Stock
       </Typography>
-    </Section>
+    </Container>
   );
 }
