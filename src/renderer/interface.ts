@@ -31,7 +31,7 @@ export interface IDrug {
     packSize?: string;
     dosageStatement?: string;
     prePackSize?: string;
-    daysSupply?: string;
+    daysSupply?: number;
 }
 
 export interface IPatient {
@@ -64,12 +64,26 @@ export interface IPatient {
     weight: number;
 }
 
-export interface ISale extends Partial<IDrug>, Partial<IPatient> {
-    total: number;
-    discount: number;
+export interface ISale {
+    id: string,
+    date: string,
+    rx: number,
+    patientID: IPatient['id'],
+    repeats: string,
+    operator: string,
+    status: string,
+    tender: string,
+    drugs: Partial<IDrug>[]
 }
 
 export interface IPage {
     pageName: string;
-    url: string
+    url?: string;
+    action?: string;
+    command?: boolean;
+    page?: string;
 }
+
+export type SearchBy = 'page' | 'all' | 'drug' | 'patient';
+
+export type SearchData = Partial<IPage> & Partial<IDrug> & Partial<IPatient>;

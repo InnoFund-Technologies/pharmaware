@@ -20,5 +20,9 @@ export const mainConfig: Configuration = {
     ],
     resolve: {
         extensions: ['.js', '.ts', '.jsx', '.tsx', '.css', '.json'],
+        // alias: {
+        //     // Add an alias for Prisma to point to the generated client
+        //     '@prisma/client': path.resolve(__dirname, './node_modules/@prisma/client'),
+        // },
     },
 };

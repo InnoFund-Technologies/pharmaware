@@ -11,8 +11,13 @@ const CrashPage = () => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                width: '100%',
-                pt: 20,
+                position: 'fixed',
+                backgroundColor: '#121212',
+                color: '#fff',
+                top: 0,
+                bottom: 0,
+                right: 0,
+                left: 0,
             }}
         >
             <div>
@@ -47,8 +52,8 @@ const CrashPage = () => {
                         </ul>
                     </div>
                     <Box sx={{textAlign: 'right'}}>
-                        <Button href={'/'} variant="contained">
-                            Home
+                        <Button variant="contained">
+                            Report error
                         </Button>
                         <Button
                             onClick={handleReload}

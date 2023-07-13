@@ -3,8 +3,7 @@ import Box from '@mui/material/Box';
 import {grey} from '@mui/material/colors';
 import {Button, Divider, styled} from '@mui/material';
 import QuoteInput from './QuoteInput';
-import {useDispense} from '../../context/DispenseProvider';
-import {useAppSelector} from "../../util/reduxHooks";
+import {IDrug} from "@renderer/interface";
 
 const Label = styled('label', {
     shouldForwardProp: (prop) => prop !== 'focus',
@@ -27,10 +26,15 @@ const Label = styled('label', {
     };
 });
 
-const DosageInputElement = () => {
-    const {addToRefs, handleDosageChange} = useDispense();
+interface DosageInputProps {
+    value: IDrug;
+    getDosageStatement: (dsgInitials: string) => string;
+    setValue: React.Dispatch<React.SetStateAction<IDrug>>;
+}
+
+const DosageInput = ({value, setValue, getDosageStatement}: DosageInputProps) => {
     const [isFocused, setIsFocused] = React.useState(false);
-    const {dosageType, dosageInitials} = useAppSelector(({dispense}) => dispense.dispenseDrug);
+    const {dosageType, dosageInitials} = value;
 
     return (
         <Box sx={{display: 'flex', alignItems: 'center'}}>
@@ -40,7 +44,6 @@ const DosageInputElement = () => {
             <Divider orientation="vertical" flexItem sx={{height: 0}}/>
             <Box sx={{width: 50}}>
                 <QuoteInput
-                    // onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     value={dosageType}
                     id="dosageType"
@@ -49,7 +52,6 @@ const DosageInputElement = () => {
                         borderRadius: 0,
                     }}
                     inputProps={{
-                        ref: addToRefs,
                         maxLength: '1',
                         style: {
                             textAlign: 'center',
@@ -57,7 +59,7 @@ const DosageInputElement = () => {
                         },
                     }}
                     fullWidth
-                    onChange={handleDosageChange}
+                    onChange={(event) => setValue({...value, dosageType: event.target.value})}
                     onFocus={(
                         e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
                     ) => e.currentTarget.select()}
@@ -67,12 +69,8 @@ const DosageInputElement = () => {
             <Box sx={{width: '100%'}}>
                 <QuoteInput
                     onFocus={() => setIsFocused(true)}
-                    // onBlur={() => setIsFocused(false)}
                     id="dosageInitials"
                     value={dosageInitials}
-                    inputProps={{
-                        ref: addToRefs,
-                    }}
                     style={{
                         borderRadius: '0 4px 4px 0',
                     }}
@@ -80,20 +78,25 @@ const DosageInputElement = () => {
                     sx={{flex: '80%'}}
                     spellCheck="false"
                     fullWidth
-                    onChange={handleDosageChange}
-                    onBlur={handleDosageChange}
+                    onChange={
+                        (event) => setValue({
+                            ...value,
+                            dosageInitials: event.target.value,
+                            dosageStatement: getDosageStatement(event.target.value)
+                        })
+                    }
+                    // onBlur={handleChange}
                 />
             </Box>
             <Box sx={{width: 124, ml: 1}}>
                 <Button
                     id="submitDrug"
-                    ref={addToRefs}
                     type="submit"
                     variant="contained"
                     disableElevation
                     color="primary"
                     sx={{whiteSpace: 'nowrap'}}
-                    name="submitDrug"
+                    name="submit-drug"
                 >
                     Add Drug
                 </Button>
@@ -102,4 +105,4 @@ const DosageInputElement = () => {
     );
 };
 
-export default DosageInputElement;
+export default DosageInput;

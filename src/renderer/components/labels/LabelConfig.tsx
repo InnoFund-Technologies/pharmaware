@@ -12,10 +12,10 @@ import {
   TextField,
 } from '@mui/material';
 import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
-import { array, formatAsMoney } from '../../common/Methods';
-import { IDrug } from '../../redux/drugsReducer';
+import { array, formatAsMoney } from '@renderer/common/Methods';
+import {IDrug} from "@renderer/interface";
 
-export default function Row(props: { drug: Drug }) {
+export default function Row(props: { drug: IDrug }) {
   const { drug } = props;
   const [open, setOpen] = React.useState(false);
 
@@ -27,12 +27,12 @@ export default function Row(props: { drug: Drug }) {
       >
         <TableCell>{drug.code}</TableCell>
         <TableCell>{drug.tradeName}</TableCell>
-        <TableCell align="right">{drug.str}</TableCell>
+        <TableCell align="right">{drug.strength}</TableCell>
         <TableCell align="center" sx={{ textTransform: 'uppercase' }}>
-          {drug.cat}
+          {drug.category}
         </TableCell>
-        <TableCell align="right">{drug.expDt}</TableCell>
-        <TableCell>{drug.prePckSize}</TableCell>
+        <TableCell align="right">{drug.expiryDate}</TableCell>
+        <TableCell>{drug.prePackSize}</TableCell>
         <TableCell align="right">{formatAsMoney(drug.sellPrice)}</TableCell>
         <TableCell>
           <Box>
@@ -74,7 +74,7 @@ export default function Row(props: { drug: Drug }) {
   );
 }
 
-function LabelConfig({ drugs }: { drugs: Drug[] }): JSX.Element {
+function LabelConfig({ drugs }: { drugs: IDrug[] }): JSX.Element {
   return (
     <TableContainer>
       <Table

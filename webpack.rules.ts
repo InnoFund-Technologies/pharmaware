@@ -49,4 +49,8 @@ export const rules: Required<ModuleOptions>['rules'] = [
         test: /\.xml$/i,
         use: ['xml-loader'],
     },
+    {
+        test: /\.prisma$/,
+        loader: 'raw-loader',
+    },
 ];

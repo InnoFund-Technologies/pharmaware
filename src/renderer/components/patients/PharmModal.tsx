@@ -6,7 +6,6 @@ import ZXRead from '../printOuts/ZXRead';
 import Receipts from '../printOuts/Receipts';
 import AddNewUser from '../users/AddNewUser';
 import BackupRestore from '../../pages/BackupRestore';
-import PatientHistory from './PatientHistory';
 
 const style = {
   position: 'absolute',
@@ -33,7 +32,7 @@ const getModalContent = (component: string, data: { id: string }) => {
     case 'backup':
       return <BackupRestore />;
     case 'patient-history':
-      return <PatientHistory id={data.id} />;
+      // return <PatientHistory id={data.id} />;
 
     default:
       return <Box sx={{ visuallyHidden }} />;

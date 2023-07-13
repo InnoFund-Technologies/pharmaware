@@ -9,8 +9,9 @@ import {
     createTheme,
     ThemeProvider,
     PaletteMode,
-    useMediaQuery,
+    useMediaQuery, tooltipClasses,
 } from '@mui/material';
+import {grey} from "@mui/material/colors";
 
 const LinkBehavior = React.forwardRef<
     HTMLAnchorElement,
@@ -172,7 +173,17 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                             disableGutters: true,
                             maxWidth: false,
                         }
-                    }
+                    },
+                    MuiTooltip: {
+                        styleOverrides: {
+                            tooltip: {
+                                maxWidth: 220,
+                                fontSize: 14,
+                                color: 'rgba(0, 0, 0, 0.9)',
+                                backgroundColor: '#ffffffab',
+                            }
+                        }
+                    },
                 },
             }),
         [prefersDarkMode]

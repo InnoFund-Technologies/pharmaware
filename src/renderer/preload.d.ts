@@ -1,12 +1,9 @@
 declare global {
     interface Window {
         electron: {
-            sendMessage(channel: string, args?: string): void;
-            on(
-                channel: string,
-                func: (...args: unknown[]) => void
-            ): (() => void) | undefined;
-            once(channel: string, func: (...args: unknown) => void): void;
+            minimize: () => void;
+            maximize: () => void;
+            close: () => void;
         };
     }
 }

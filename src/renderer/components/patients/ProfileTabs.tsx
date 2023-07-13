@@ -10,19 +10,20 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import constants from '../../redux//constants';
-import preferences from '../../json/preferences.json';
-import {handleTableSearchFunc} from '../../common/Methods';
 import {TabContext, TabList, TabPanel} from '@mui/lab';
-import General from './General';
-import Physician from './Physician';
-import NextOfKin from './NextOfKin';
-import DrugList from './DrugList';
-import ProfileSearch from './ProfileSearch';
-import {IDrug} from "../../interface";
-import {useAppSelector} from "../../util/reduxHooks";
-import {useAction} from "../../util/hooks";
-import EnhancedTable from "@renderer/components/drugstable/DrugsTable";
+import DataTable from "@renderer/components/drugstable/DataTable";
+import {IDrug, ISale} from "@renderer/interface";
+import General from "@renderer/components/patients/General";
+import NextOfKin from "@renderer/components/patients/NextOfKin";
+import Physician from "@renderer/components/patients/Physician";
+import constants from "@renderer/redux/constants";
+import {useAppSelector} from "@renderer/util/reduxHooks";
+import {useAction} from "@renderer/util/hooks";
+import ProfileSearch from "@renderer/components/patients/ProfileSearch";
+import {handleTableSearchFunc} from "@renderer/common/Methods";
+import preferences from '@renderer/json/preferences.json';
+import {GridColDef} from "@mui/x-data-grid";
+import {useParams} from 'react-router-dom';
 
 interface Props {
     value: string;
@@ -37,17 +38,59 @@ const StyledTab = styled(Tab)(() => ({
     textTransform: 'inherit'
 }))
 
+const columns: GridColDef<ISale>[] = [{
+    field: 'code',
+    headerName: 'Code',
+    type: 'number'
+}, {
+    field: 'tradeName',
+    headerName: 'Trade name',
+    width: 150
+}, {
+    field: 'form',
+    headerName: 'Form',
+}, {
+    field: 'strength',
+    headerName: 'Strength',
+    type: 'number'
+}, {
+    field: 'quantity',
+    headerName: 'Quantity',
+    type: 'number'
+}, {
+    field: 'daysSupply',
+    headerName: 'Supply',
+    type: 'number'
+}, {
+    field: 'dosage',
+    headerName: 'Dosage'
+}, {
+    field: 'sellPrice',
+    headerName: 'Price',
+    type: 'number'
+}]
+
 const ProfileTabs = (
     {
         value,
         handleTabChange,
-        selected,
-        setSelected,
         searchWidth,
         setSearchWidth,
     }: Props) => {
     const patient = useAppSelector((state) => state.patient);
+    const patientHistory = useAppSelector((state) => state.patientHistory);
+    const {id} = useParams();
     const {setPatient} = useAction();
+
+    const data = React.useMemo(
+        () => {
+            return patientHistory.filter(
+                (sale) => patient.id === patient.name ? sale.patientID === id : sale.patientID === patient.id
+            ).map((sale) => sale.drugs).flat()
+        },
+        [patientHistory, patient],
+    );
+
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         let editedPatient;
@@ -160,8 +203,10 @@ const ProfileTabs = (
                             />
                         </Box>
                     )}
-                    <TabPanel sx={{px: 0}} value="0">
-                        <EnhancedTable/>
+                    <TabPanel sx={{px: 0, pb: 0}} value="0">
+                        <DataTable data={data}
+                                   columns={columns}
+                                   pageSize={12}/>
                     </TabPanel>
                     <TabPanel value="1">
                         <General

@@ -3,19 +3,18 @@ import Autocomplete from '@mui/material/Autocomplete';
 import {TextField, Box, IconButton, capitalize} from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import {useNavigate} from 'react-router-dom';
-import {useAppSelector} from '../../util/reduxHooks';
-import useReadLocalStorage from '../../common/hooks/useReadLocalStorage';
-import {useAction} from '../../util/hooks';
-import {useDisplay} from '../../context/DisplayProvider';
-import {useDispense} from '../../context/DispenseProvider';
+import {useAppSelector} from '@renderer/util/reduxHooks';
+import useReadLocalStorage from '@renderer/common/hooks/useReadLocalStorage';
+import {useAction} from '@renderer/util/hooks';
+import {useDisplay} from '@renderer/context/DisplayProvider';
 import renderOption from './mainSeach/renderOption';
 import handleMainSearchChange from './handleMainSearchChange';
 import requestSearch from './mainSeach/requestSearch';
 import Chips from './mainSeach/Chips';
-import {Data, SearchBy} from './mainTypes';
+import {SearchBy, SearchData} from "@renderer/interface";
 
 interface Props {
-    data: Data[];
+    data: SearchData[];
 }
 
 function MainSearch({data}: Props) {
@@ -27,11 +26,10 @@ function MainSearch({data}: Props) {
     const mainSearch = React.useRef<HTMLInputElement>(null);
     const [searchBy, setSearchBy] = React.useState<SearchBy>('all');
     const activation = useAppSelector((state) => state.activation).status;
-    const {setPatient} = useAction();
+    const {setPatient, setDrug} = useAction();
     const {handleModal} = useDisplay();
-    const {setFieldValues} = useDispense();
 
-    const getOptionLabel = (option: string | Data): string => {
+    const getOptionLabel = (option: string | SearchData): string => {
         if (typeof option === 'string') {
             return option;
         }
@@ -84,7 +82,7 @@ function MainSearch({data}: Props) {
                 selectOnFocus
                 clearOnBlur
                 handleHomeEndKeys
-                id="main_search"
+                id="main-search"
                 filterOptions={(options, params) =>
                     requestSearch({options, params, searchBy})
                 }
@@ -102,7 +100,7 @@ function MainSearch({data}: Props) {
                         handleModal,
                         setInputVal,
                         setPatient,
-                        setFieldValues,
+                        setDrug,
                     })
                 }
                 onInputChange={(_event, newInputValue) => {

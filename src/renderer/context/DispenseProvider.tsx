@@ -37,13 +37,13 @@ export const drugInitialState = {
     manufacturer: '',
     orderDate: '',
     quantity: 0,
-    supplyQuantity: '',
+    supplyQuantity: 0,
     costPrice: 0,
     sellPrice: 0,
     packSize: '',
     dosageStatement: '',
     prePackSize: '',
-    daysSupply: ''
+    daysSupply: 0
 }
 
 
@@ -80,7 +80,7 @@ export default function DispenseProvider({children}: {
         }
     };
     const drugDirections: IDrugDirections = useAppSelector(
-        (state) => state.drug.directions
+        (state) => state.directions
     );
 
     const getDosageStatement = (dsgInitials: string): string => {

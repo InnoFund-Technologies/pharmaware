@@ -2,20 +2,20 @@ import * as React from 'react';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import { IconButton, TextField, Typography, Box, styled } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import { IDrug } from '../redux/drugsReducer';
+import Drug from "@renderer/redux/drugSlice";
 
 interface Props {
-  options: Drug[];
-  handleSelected: (drug: string | Drug) => void;
-  value: string | Drug;
-  setValue: React.Dispatch<React.SetStateAction<Drug | string>>;
+  options: IDrug[];
+  handleSelected: (drug: string | IDrug) => void;
+  value: string | IDrug;
+  setValue: React.Dispatch<React.SetStateAction<IDrug | string>>;
 }
 
 interface WithRefProps {
-  options: Drug[];
-  handleSelected: (drug: string | Drug) => void;
-  value: Drug;
-  setValue: React.Dispatch<React.SetStateAction<Drug | string>>;
+  options: IDrug[];
+  handleSelected: (drug: string | IDrug) => void;
+  value: IDrug;
+  setValue: React.Dispatch<React.SetStateAction<IDrug | string>>;
 }
 
 const DataList = styled(Autocomplete)(() => ({
@@ -73,7 +73,7 @@ const withRef = (props: WithRefProps, ref: React.Ref<HTMLElement>) => {
         }}
         autoHighlight
         clearOnEscape
-        getOptionLabel={(params) => `${params.tradeName} ${params.str} `}
+        getOptionLabel={(params) => `${params.tradeName} ${params.strength} `}
         renderOption={(renderProps, params) => (
           <Box
             component="li"
@@ -86,7 +86,7 @@ const withRef = (props: WithRefProps, ref: React.Ref<HTMLElement>) => {
                 color="text.secondary"
                 sx={{ textTransform: 'uppercase' }}
               >
-                {`${params.str} `}
+                {`${params.strength} `}
               </Typography>
             </Box>
             <Box>

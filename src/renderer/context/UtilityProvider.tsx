@@ -12,6 +12,7 @@ const Utility = React.createContext<{
     handleTextFormatChange: (newTextFormat: Intl.DateTimeFormat) => void;
     subtractDates: (from: Date, to?: Date) => string;
     handleColorMode: (mode: string) => void;
+    formatAsMoney: (mode: number) => string;
     handleChangeDense: (event: React.ChangeEvent<HTMLInputElement>) => void;
     handleTextCase: (dense: string) => void;
     stableSort: <T>(array: readonly T[], order: Order, orderBy: keyof T) => T[],
@@ -26,6 +27,7 @@ const Utility = React.createContext<{
     textFormat: null,
     subtractDates: () => null,
     handleLocaleChange: () => null,
+    formatAsMoney: () => null,
     handleNumberFormatChange: () => null,
     handleTextFormatChange: () => null,
     stableSort: () => null,
@@ -56,6 +58,11 @@ function UtilityProvider(props: {
         colorMode: 'system',
         textCase: 'initial',
     });
+
+    const formatAsMoney = (value: number) => {
+        const rounded = Math.round(value * 2) / 2;
+        return numberFormat.format(rounded);
+    }
 
     const handleLocaleChange = (newLocale: string) => {
         setLocale(newLocale);
@@ -136,7 +143,7 @@ function UtilityProvider(props: {
 
     const handleColorMode = (colorMode: string) => {
         setPreferences((prevState) => ({...prevState, colorMode}));
-        window.electron.sendMessage('set-themeMode', colorMode);
+        // window.electron.sendMessage('set-themeMode', colorMode);
     };
 
     const handleTextCase = (textCase: string) => {
@@ -151,6 +158,7 @@ function UtilityProvider(props: {
                 numberFormat,
                 textFormat,
                 preferences,
+                formatAsMoney,
                 handleLocaleChange,
                 handleNumberFormatChange,
                 handleTextFormatChange,
@@ -173,6 +181,7 @@ export const useMoneyFormatter = () => {
         textFormat,
         handleLocaleChange,
         handleNumberFormatChange,
+        formatAsMoney,
         handleTextFormatChange
     } = useContext(Utility);
 
@@ -180,6 +189,7 @@ export const useMoneyFormatter = () => {
         locale,
         numberFormat,
         textFormat,
+        formatAsMoney,
         handleLocaleChange,
         handleNumberFormatChange,
         handleTextFormatChange,
@@ -221,7 +231,7 @@ export const useStableSort = () => {
 export const usePreferences = () => {
     const {preferences, handleColorMode, handleTextCase, handleChangeDense} = React.useContext(Utility);
 
-    return {preferences, handleColorMode, handleTextCase, handleChangeDense}
+    return {...preferences, handleColorMode, handleTextCase, handleChangeDense}
 };
 
 export default UtilityProvider

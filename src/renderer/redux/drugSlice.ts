@@ -29,7 +29,7 @@ export const drugState: IDrug = {
     sellPrice: 0,
 }
 
-export const drug = createSlice({
+export const drugSlice = createSlice({
     name: 'drug',
     initialState: drugState,
     reducers: {
@@ -37,6 +37,6 @@ export const drug = createSlice({
     },
 });
 
-export const {setDrug} = drug.actions;
+export const {setDrug} = drugSlice.actions;
 
-export default drug.reducer;
+export default drugSlice.reducer;

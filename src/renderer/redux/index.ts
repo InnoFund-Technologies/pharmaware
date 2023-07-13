@@ -2,7 +2,7 @@ import {combineReducers} from '@reduxjs/toolkit';
 import services from './servicesReducer';
 import operators from './operatorsReducer';
 import patients from './patients';
-import patient from './patient';
+import patientSlice from './patientSlice';
 import designations from './desigReducer';
 import users from './usersReducer';
 import locum from './locumnsReducer';
@@ -12,20 +12,24 @@ import purchases from './purchasesInvSlice';
 import drugs from './drugsReducer';
 import suspendedRx from './suspendedRx';
 import activation from './sysActReducer';
-import drug from './drug';
+import drugSlice from './drugSlice';
 import physicians from './physicianReducer';
-import dispense from './dispenseReducer';
+import dispenseList from './dispenseSlice';
+import directions from "@renderer/redux/directions";
+import patientHistory from "@renderer/redux/patientHistory";
 
 const rootReducer = combineReducers({
     sales,
     drugs,
     users,
-    patient,
+    patient: patientSlice,
     patients,
     locum,
-    drug,
+    drug: drugSlice,
+    directions,
+    patientHistory,
     globalSearch,
-    dispense,
+    dispenseList,
     physicians,
     purchases,
     operators,

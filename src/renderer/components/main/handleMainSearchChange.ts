@@ -1,24 +1,22 @@
 import React from "react";
-import {Data, SearchBy} from './mainTypes';
-import {IDrug, IPage, IPatient} from "../../interface";
-import {drugInitialState} from "../../context/DispenseProvider";
-
-type Value = Partial<IPatient> & Partial<IDrug> & Partial<IPage>;
+import {IDrug, IPatient, SearchData} from "@renderer/interface";
+import {drugInitialState} from "@renderer/context/DispenseProvider";
+import {drugState} from "@renderer/redux/drugSlice";
 
 interface GetDefaultProps {
     navigate: (url: string) => void;
-    newValue: Value;
-    setFieldValues: (drug: IDrug) => void
+    newValue: SearchData;
+    setDrug: (drug: IDrug) => void
 }
 
-const isKey = (object: Data, key: string): boolean =>
+const isKey = (object: SearchData, key: string): boolean =>
     Object.prototype.hasOwnProperty.call(object, key);
 
 const getDefault = (params: GetDefaultProps) => {
     if (params) {
         const {navigate, newValue} = params;
         if (isKey(newValue, 'code')) {
-            params.setFieldValues({...drugInitialState, ...newValue});
+            params.setDrug({...drugInitialState, ...newValue});
             return navigate(`dispensing/quotation`);
         }
         if (isKey(newValue, 'pageName')) {
@@ -32,14 +30,14 @@ const getDefault = (params: GetDefaultProps) => {
 };
 
 interface MainSearchChange {
-    newValue: string | Data;
+    newValue: string | SearchData;
     setInputVal: (val: string) => void;
-    setValue: React.Dispatch<React.SetStateAction<string>>;
+    setValue: React.Dispatch<React.SetStateAction<string | SearchData>>;
     navigate: (url: string) => void;
-    by: SearchBy;
+    by: 'page' | 'all' | 'drug' | 'patient';
     handleModal: (params: { show: string }) => void;
     setPatient: (params: Partial<IPatient>) => void;
-    setFieldValues: (params: IDrug) => void
+    setDrug: (params: IDrug) => void
 }
 
 const handleMainSearchChange = (
@@ -51,7 +49,7 @@ const handleMainSearchChange = (
         by,
         handleModal,
         setPatient,
-        setFieldValues,
+        setDrug,
     }: MainSearchChange) => {
     if (!(typeof newValue === 'string')) {
         setValue(newValue);
@@ -77,12 +75,12 @@ const handleMainSearchChange = (
                 break;
             case 'drug':
                 if (isKey(newValue, 'code')) {
-                    setFieldValues({...drugInitialState, ...newValue});
+                    setDrug({...drugState, ...newValue});
                     return navigate(`dispensing/quotation`);
                 }
                 break;
             default:
-                return getDefault({navigate, newValue, setFieldValues});
+                return getDefault({navigate, newValue, setDrug});
         }
     }
     setInputVal('');

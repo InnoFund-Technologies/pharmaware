@@ -1,12 +1,14 @@
+import React from "react";
 import Autocomplete, {createFilterOptions} from '@mui/material/Autocomplete';
 import {Box, Divider, styled, TextField, Typography} from '@mui/material';
 import {grey} from '@mui/material/colors';
 import {useAppSelector} from '../../util/reduxHooks';
 import {useParams} from 'react-router-dom';
-import {useDispense} from '../../context/DispenseProvider';
-import {IDrug} from "../../interface";
+import {IDrug} from "@renderer/interface";
+import {drugState} from "@renderer/redux/drugSlice";
 
 const Search = styled(Autocomplete)(({theme}) => ({
+    borderRadius: '0 0.5rem 0.5rem 0',
     backgroundColor:
         theme.palette.mode === 'light' ? grey[200] : 'rgb(0 0 0 / 26%)',
     paddingRight: 8,
@@ -26,22 +28,39 @@ const Search = styled(Autocomplete)(({theme}) => ({
     },
 }));
 
-const Label = styled('label')(({theme}) => ({
-    margin: 0,
-    height: theme.spacing(4.5),
-    whiteSpace: 'nowrap',
-    padding: '0.375rem 0.75rem',
-    userSelect: 'none',
-    flex: 1,
-    backgroundColor:
-        theme.palette.mode === 'light' ? grey[200] : 'rgb(0 0 0 / 26%)',
-}));
+const Label = styled('label', {
+    shouldForwardProp: (prop) => prop !== 'focus',
+})<{ focus: boolean; htmlFor?: string }>(({theme, focus}) => {
+    const bgColor = () => {
+        if (theme.palette.mode === 'light') {
+            return grey[300];
+        }
+        return focus ? 'rgb(50 50 50)' : 'rgb(0 0 0 / 26%)';
+    }
+    return {
+        margin: 0,
+        height: theme.spacing(4.5),
+        whiteSpace: 'nowrap',
+        padding: '0.375rem 0.75rem',
+        userSelect: 'none',
+        borderRadius: '0.5rem 0 0 0.5rem',
+        flex: 1,
+        backgroundColor: bgColor()
+    }
+});
 
-export default function DrugSearch() {
-    const drugs: readonly IDrug[] = useAppSelector((state) => state.drugs);
+interface DrugSearchProps {
+    value: IDrug;
+    inputValue: string;
+    setValue: React.Dispatch<React.SetStateAction<IDrug>>;
+    setInputValue: React.Dispatch<React.SetStateAction<string>>;
+    getDosageStatement: (dsgInitials: string) => string
+}
+
+export default function DrugSearch({value, inputValue, setValue, setInputValue, getDosageStatement}: DrugSearchProps) {
+    const {drugs} = useAppSelector((state) => state);
     const {drugID} = useParams<{ drugID: string }>();
-    const {setFieldValues, addToRefs} = useDispense();
-    const {dispenseDrug} = useAppSelector((state) => state.dispense);
+    const [isFocused, setIsFocused] = React.useState(false);
 
     const filterOptions = createFilterOptions({
         matchFrom: 'any',
@@ -49,14 +68,6 @@ export default function DrugSearch() {
         limit: 4,
         ignoreCase: true,
     });
-
-    const handleChange = (_event: unknown, newValue: IDrug) => {
-        if (newValue !== null) {
-            setFieldValues(newValue);
-        } else {
-            setFieldValues(newValue);
-        }
-    };
 
     return (
         <Box
@@ -67,8 +78,8 @@ export default function DrugSearch() {
                 alignItems: 'flex-start',
             }}
         >
-            <Label htmlFor="tradeName">Product</Label>
-            <Divider orientation="vertical" flexItem sx={{height: 36}}/>
+            <Label htmlFor="tradeName" focus={isFocused}>Product</Label>
+            <Divider orientation="vertical" flexItem sx={{height: 36, borderColor: 'rgb(255 255 255 / 1%)'}}/>
             <Search
                 id="tradeName"
                 freeSolo
@@ -76,12 +87,28 @@ export default function DrugSearch() {
                 options={drugs}
                 autoComplete
                 autoHighlight
-                value={dispenseDrug}
-                inputValue={dispenseDrug.tradeName}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                value={value}
+                inputValue={inputValue}
                 filterOptions={filterOptions}
-                onChange={handleChange}
-                onInputChange={(_event: unknown, newInputValue: string) => {
-                    setFieldValues({...dispenseDrug, tradeName: newInputValue});
+                onChange={(event: unknown, newValue: IDrug | string) => {
+                    if (typeof newValue === 'string') {
+                        setValue({
+                            ...drugState,
+                            tradeName: newValue,
+                        });
+                    } else if (newValue === null) {
+                        setValue(drugState);
+                    } else {
+                        setValue({
+                            ...newValue,
+                            dosageStatement: getDosageStatement(newValue.dosageInitials)
+                        } as IDrug);
+                    }
+                }}
+                onInputChange={(event, newInputValue) => {
+                    setInputValue(newInputValue);
                 }}
                 clearOnEscape
                 getOptionLabel={(option: IDrug) =>
@@ -119,8 +146,8 @@ export default function DrugSearch() {
                 renderInput={(params) => (
                     <TextField
                         {...params}
+                        // sx={{}}
                         margin="none"
-                        inputRef={addToRefs}
                         {...(drugID === 'drug' ? {autoFocus: true} : {})}
                         variant="standard"
                         InputProps={{...params.InputProps, disableUnderline: true}}

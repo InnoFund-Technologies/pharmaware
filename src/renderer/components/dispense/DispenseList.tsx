@@ -1,229 +1,105 @@
-import {
-    Box,
-    Button,
-    ButtonGroup,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableRow,
-    Typography,
-} from '@mui/material';
-import {green, grey} from '@mui/material/colors';
-import Delete from '@mui/icons-material/Delete';
-import Edit from '@mui/icons-material/Edit';
-import {formatAsMoney, totalFunc} from '../../common/Methods';
-import {useDispense} from "../../context/DispenseProvider";
-import React from "react";
-import {IDrug} from "../../interface";
+import * as React from 'react';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell, {tableCellClasses} from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableRow from '@mui/material/TableRow';
+import Paper from '@mui/material/Paper';
+import {Chip, Divider, Stack, styled} from "@mui/material";
+import TableHead from "@mui/material/TableHead";
+import {useAppSelector} from "@renderer/util/reduxHooks";
+
+const StyledTableCell = styled(TableCell)(({theme}) => ({
+    [`&.${tableCellClasses.head}`]: {
+        backgroundColor: theme.palette.common.black,
+        color: theme.palette.common.white,
+    },
+    [`&.${tableCellClasses.body}`]: {
+        fontSize: 14,
+        padding: '10px 16px'
+    },
+}));
+
+const StyledTableRow = styled(TableRow)(({}) => ({
+    '&:last-child td, &:last-child th': {
+        border: 0,
+    },
+}));
 
 interface HeadCell {
     id: string;
     numeric: boolean;
     disablePadding: boolean;
-    label: string;
+    headerName: string;
 }
 
 const headCells: readonly HeadCell[] = [
-    {
-        id: 'code',
-        numeric: false,
-        disablePadding: false,
-        label: 'Code',
-    },
-    {id: 'descr', numeric: false, disablePadding: false, label: 'Description'},
-    {id: 'strength', numeric: false, disablePadding: false, label: 'Strength'},
-    {
-        id: 'form',
-        numeric: false,
-        disablePadding: false,
-        label: 'Form',
-    },
-    {id: 'dosage', numeric: false, disablePadding: false, label: 'Dosage'},
-    {id: 'packSize', numeric: true, disablePadding: false, label: 'Pack Size'},
-    {
-        id: 'qty',
-        numeric: true,
-        disablePadding: false,
-        label: 'Quantity',
-    },
-    {id: 'price', numeric: true, disablePadding: false, label: 'Price'},
+    {id: 'tradeName', numeric: false, disablePadding: false, headerName: 'Description'},
+    {id: 'code', numeric: false, disablePadding: false, headerName: 'Code'},
+    {id: 'strength', numeric: false, disablePadding: false, headerName: 'Strength'},
+    {id: 'dosageInitials', numeric: false, disablePadding: false, headerName: 'Dosage'},
+    {id: 'packSize', numeric: true, disablePadding: false, headerName: 'Pack Size'},
+    {id: 'quantity', numeric: true, disablePadding: false, headerName: 'Quantity'},
+    {id: 'price', numeric: true, disablePadding: false, headerName: 'Price'},
 ];
 
-const EnhancedTableHead = () => (
-    <TableHead>
-        <TableRow>
-            {headCells.map((headCell) => (
-                <TableCell
-                    key={headCell.label}
-                    sx={{fontWeight: 'bold'}}
-                    align={headCell.numeric ? 'right' : 'left'}
-                    padding={headCell.disablePadding ? 'none' : 'normal'}
-                >
-                    {headCell.label}
-                </TableCell>
-            ))}
-        </TableRow>
-    </TableHead>
-);
+export default function CustomPaginationActionsTable() {
+    const {dispenseList} = useAppSelector((state) => state);
+    const rows = React.useMemo(() => dispenseList, [dispenseList])
 
-const DispenseList = () => {
+    // Avoid a layout jump when reaching the last page with empty rows.
+    const emptyRows = 6 - Math.min(6, dispenseList.length);
 
-    const {dispenseList} = useDispense();
-
-
-    function isSelected(code: number): boolean {
-        return dispenseList.indexOf(code) !== -1;
-    }
-
-    // * deletes drug on button click
-    function handleDeleteDrugs() {
-        handleDelete(dispenseList.length - 1);
-    }
-
-    // * adds empty rows to keep table shape
-    const emptyRows = 8 - Math.min(8, dispenseList.length);
-
-    // * adds drugs to edit on button click
-    const handleDrugEdit = () => {
-        const toEdit = dispenseList.filter(
-            (drug) => dispenseList.indexOf(drug.code) !== -1
-        )[0];
-        const newList = dispenseList.filter(
-            (drug) => dispenseList.indexOf(drug.code) === -1
-        );
-        appendToEdit(toEdit);
-    };
-
-    // * add drugs to edit on row dbclick
-    function handleDoubleClick(drug: IDrug): void {
-        const newList = dispenseList.filter(({code}) => code !== drug.code);
-        appendToEdit(drug);
-    }
-
-    const handleKeyDown = (event: React.KeyboardEvent) => {
-        if (event.key === 'Delete') {
-            handleDeleteDrugs();
-        }
-    };
 
     return (
-        <Paper
-            elevation={2}
-            sx={{
-                overflow: 'hidden',
-                height: 343,
-                position: 'relative',
-                overflowY: 'scroll',
-                '& > ::-webkit-scrollbar': {
-                    backgroundColor: 'background.paper',
-                    float: 'right',
-                },
-                '& > ::-webkit-scrollbar-thumb': {
-                    backgroundColor: 'background.paper',
-                },
-                '&:hover ::-webkit-scrollbar-thumb': {
-                    backgroundColor: ({palette}) =>
-                        palette.mode === 'light' ? grey[400] : '#555',
-                },
-            }}
-        >
-            <Table size="small" stickyHeader>
-                <EnhancedTableHead/>
-                <Paper
-                    component="caption"
-                    sx={{
-                        position: 'sticky',
-                        bottom: 0,
-                        padding: '5px!important',
-                    }}
-                >
-                    <Box sx={{display: 'flex', px: 2, justifyContent: 'space-between'}}>
-                        <Box sx={{display: 'inherit'}}>
-                            <Typography variant="h5" sx={{mr: 2}}>
-                                Total:
-                            </Typography>
-                            <Typography variant="h5" sx={{color: green[300]}}>
-                                {formatAsMoney(
-                                    totalFunc(dispenseList.map((drug) => drug.sellPrice))
-                                )}
-                            </Typography>
-                        </Box>
-                        <Box>
-                            <ButtonGroup variant="text">
-                                <Button
-                                    sx={{px: 1.5}}
-                                    size="small"
-                                    disabled={dispenseList.length === 0}
-                                    startIcon={<Delete/>}
-                                    onClick={() => handleDeleteDrugs()}
-                                >
-                                    Delete
-                                </Button>
-                                <Button
-                                    sx={{px: 1.5}}
-                                    size="small"
-                                    disabled={!(dispenseList.length === 1)}
-                                    onClick={() => handleDrugEdit()}
-                                    startIcon={<Edit/>}
-                                >
-                                    Edit
-                                </Button>
-                            </ButtonGroup>
-                        </Box>
-                    </Box>
-                </Paper>
+        <TableContainer component={Paper} sx={{height: 338}}>
+            <Table sx={{minWidth: 500}} size={'small'} stickyHeader>
+                <TableHead>
+                    <TableRow>
+                        {headCells.map((headerCell) => (
+                            <StyledTableCell key={headerCell.id}>
+                                {headerCell.headerName}
+                            </StyledTableCell>
+                        ))}
+                    </TableRow>
+                </TableHead>
                 <TableBody>
-                    {dispenseList.map((drug) => {
-                        const rowKey = `dispensed-drug-${drug.code}`;
-                        const isItemSelected = isSelected(+drug.code);
-                        return (
-                            <TableRow
-                                key={rowKey}
-                                hover
-                                onClick={() => handleTableClick(drug)}
-                                onDoubleClick={() => handleDoubleClick(drug)}
-                                // sx={{ userSelect: 'none' }}
-                                selected={isItemSelected}
-                                onKeyDown={handleKeyDown}
-                            >
-                                <TableCell align="left">{drug.code}</TableCell>
-                                <TableCell
-                                    component="th"
-                                    scope="row"
-                                    sx={{textTransform: 'capitalize'}}
-                                >
-                                    {drug.tradeName}
-                                </TableCell>
-                                <TableCell sx={{textTransform: 'uppercase'}}>
-                                    {drug.strength}{' '}
-                                </TableCell>
-                                <TableCell sx={{textTransform: 'uppercase'}}>
-                                    {drug.form}
-                                </TableCell>
-                                <TableCell sx={{textTransform: 'uppercase'}}>
-                                    {drug.dosageInitials}
-                                </TableCell>
-                                <TableCell align="center">{drug.packSize}</TableCell>
-                                <TableCell align="right">{drug.quantity}</TableCell>
-                                <TableCell align="right">{drug.sellPrice}</TableCell>
-                            </TableRow>
-                        );
-                    })}
+                    {rows.map((row) => (
+                        <StyledTableRow key={row.code}>
+                            <StyledTableCell component="th" scope="row">
+                                <Stack direction={'row'} alignItems={'center'}>
+                                    <Chip label={row.form || 'form'}/>
+                                    <Divider flexItem orientation={'vertical'} sx={{mx: 2}}/>
+                                    {row.tradeName}
+                                </Stack>
+                            </StyledTableCell>
+                            <StyledTableCell component="th" scope="row">
+                                {row.code}
+                            </StyledTableCell>
+                            <StyledTableCell style={{width: 160}} align="right">
+                                {row.strength}
+                            </StyledTableCell>
+                            <StyledTableCell style={{width: 160}} align="right">
+                                {row.dosageInitials}
+                            </StyledTableCell>
+                            <StyledTableCell style={{width: 160}} align="right">
+                                {row.packSize}
+                            </StyledTableCell>
+                            <StyledTableCell style={{width: 160}} align="right">
+                                {row.quantity}
+                            </StyledTableCell>
+                            <StyledTableCell style={{width: 160}} align="right">
+                                {row.sellPrice}
+                            </StyledTableCell>
+                        </StyledTableRow>
+                    ))}
                     {emptyRows > 0 && (
-                        <TableRow
-                            style={{
-                                height: 33 * emptyRows,
-                            }}
-                        >
-                            <TableCell colSpan={8}/>
-                        </TableRow>
+                        <StyledTableRow style={{height: 53 * emptyRows}}>
+                            <StyledTableCell colSpan={6}/>
+                        </StyledTableRow>
                     )}
                 </TableBody>
             </Table>
-        </Paper>
+        </TableContainer>
     );
-};
-
-export default DispenseList;
+}

@@ -1,6 +1,6 @@
 import {handleGlobalSearch} from '../redux/globalSearchReducer';
 import {activateSystem} from '../redux/sysActReducer';
-import {setDispenseDrug} from '../redux/dispenseReducer';
+import {setDispenseDrug} from '../redux/dispenseSlice';
 import {
     addDirection,
     changeDirection,
@@ -8,8 +8,8 @@ import {
 } from '../redux/drugReducer';
 import {useAppDispatch} from './reduxHooks';
 import {IDrug, IPatient} from "../interface";
-import {setPatient} from "../redux/patient";
-import {setDrug} from "../redux/drug";
+import {setPatient} from "../redux/patientSlice";
+import {setDrug} from "../redux/drugSlice";
 
 export const useAction = () => {
     const dispatch = useAppDispatch();

@@ -31,7 +31,7 @@ export const patientState: IPatient = {
     weight: 0,
 }
 
-export const patient = createSlice({
+export const patientSlice = createSlice({
     name: 'patient',
     initialState: patientState,
     reducers: {
@@ -39,6 +39,6 @@ export const patient = createSlice({
     },
 });
 
-export const {setPatient} = patient.actions;
+export const {setPatient} = patientSlice.actions;
 
-export default patient.reducer;
+export default patientSlice.reducer;

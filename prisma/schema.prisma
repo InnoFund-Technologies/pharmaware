@@ -18,9 +18,77 @@ enum Gender {
 
 // end enum
 
+model Address {
+  id       Int        @id @default(autoincrement())
+  city     String
+  state    String
+  house    String
+  Supplier Supplier[]
+}
+
+model Physician {
+  id       Int        @id @default(autoincrement())
+  Customer Customer[]
+}
+
+model Supplier {
+  id        Int     @id @default(autoincrement())
+  name      String
+  addressId Int
+  address   Address @relation(fields: [addressId], references: [id])
+  Drug      Drug?
+}
+
+model MedicalAid {
+  id        Int        @id @default(autoincrement())
+  insurer   String
+  number    String
+  customers Customer[]
+}
+
+model NextOfKin {
+  id        Int        @id @default(autoincrement())
+  firstName String
+  lastName  String
+  customers Customer[]
+}
+
+model Customer {
+  id              Int         @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  age             Int
+  email           String
+  gender          Gender
+  dateOfBirth     DateTime
+  nextOfKinId     Int?
+  nextOfKin       NextOfKin?  @relation(fields: [nextOfKinId], references: [id])
+  maritalStatus   String
+  medicalAidId    Int?
+  medicalAid      MedicalAid? @relation(fields: [medicalAidId], references: [id])
+  notes           String
+  physicianId     Int?
+  physician       Physician?  @relation(fields: [physicianId], references: [id])
+  religion        String
+  prefix          String
+  primaryLanguage String
+  suffix          String
+  weight          Float
+  height          Float
+  scripts         Script[]
+}
+
+model Script {
+  id        Int      @id @default(autoincrement())
+  rx        Int
+  drugs     Drug[]
+  patient   Customer @relation(fields: [patientId], references: [id])
+  patientId Int
+}
+
 model Drug {
-  id               Int    @id @default(autoincrement())
-  code             String @unique
+  id               Int       @id @default(autoincrement())
+  code             String    @unique
   tradeName        String
   genericName      String
   form             String
@@ -28,94 +96,23 @@ model Drug {
   category         String
   shortfall        String
   dosageId         String
-  supplierId       String
-  supplier         String
+  supplierId       Int       @unique
+  supplier         Supplier? @relation(fields: [supplierId], references: [id])
   negativeDispense String
   quantity         String
   priceId          String
   contact          String
-  scriptId         Int    @unique
-  // Script           Script? @relation(fields: [scriptId], references: [id])
+  scriptId         Int       @unique
+  script           Script?   @relation(fields: [scriptId], references: [id])
 }
 
-//
-// model Supplier {
-//   id        Int     @id @default(autoincrement())
-//   name      String
-//   addressId Int
-//   address   Address @relation(fields: [addressId], references: [id])
-// }
-//
-// model Address {
-//   id          Int        @id @default(autoincrement())
-//   city        String
-//   state       String
-//   house       String
-//   supplierId  Int
-//   supplier    Supplier   @relation(fields: [supplierId], references: [id])
-//   physicianId Int?
-//   physician   Physician? @relation(fields: [physicianId], references: [id])
-// }
-//
-// model NextOfKin {
-//   id        Int        @id @default(autoincrement())
-//   firstName String
-//   lastName  String
-//   customers Customer[]
-// }
-//
-// model MedicalAid {
-//   id        Int        @id @default(autoincrement())
-//   insurer   String
-//   number    String
-//   customers Customer[]
-// }
 //
 // model Qualification {
 //   id         Int         @id @default(autoincrement())
 //   school     String
 //   physicians Physician[]
 // }
-//
-// model Physician {
-//   id              Int           @id @default(autoincrement())
-//   firstName       String
-//   lastName        String
-//   email           String
-//   title           String
-//   mobile          Int
-//   qualificationId Int
-//   qualification   Qualification @relation(fields: [qualificationId], references: [id])
-//   telephone       String
-//   addressId       Int           @unique
-//   address         Address?      @relation(fields: [addressId], references: [id])
-//   Customer        Customer[]
-// }
-//
-// model Customer {
-//   id              Int         @id @default(autoincrement())
-//   firstName       String
-//   lastName        String
-//   age             Int
-//   email           String
-//   gender          Gender
-//   dateOfBirth     DateTime
-//   nextOfKinId     Int?
-//   nextOfKin       NextOfKin?  @relation(fields: [nextOfKinId], references: [id])
-//   maritalStatus   String
-//   medicalAidId    Int?
-//   medicalAid      MedicalAid? @relation(fields: [medicalAidId], references: [id])
-//   notes           String
-//   physicianId     Int?
-//   physician       Physician?  @relation(fields: [physicianId], references: [id])
-//   religion        String
-//   prefix          String
-//   primaryLanguage String
-//   suffix          String
-//   weight          Float
-//   height          Float
-//   scripts         Script[]
-// }
+
 //
 // model Locum {
 //   id            Int    @id @default(autoincrement())
@@ -126,13 +123,6 @@ model Drug {
 //   hoursWorked   Int
 // }
 
-// model Script {
-//   id        Int      @id @default(autoincrement())
-//   rx        Int
-//   drugs     Drug[]
-//   patient   Customer @relation(fields: [patientId], references: [id])
-//   patientId Int
-// }
 // //
 // model Transaction {
 //   id        Int      @id @default(autoincrement())

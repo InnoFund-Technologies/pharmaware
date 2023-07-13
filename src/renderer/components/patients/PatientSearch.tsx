@@ -1,10 +1,10 @@
 import React from 'react';
 import Autocomplete, {createFilterOptions} from '@mui/material/Autocomplete';
-import {Divider, inputBaseClasses, TextField, textFieldClasses, Typography} from '@mui/material';
+import {Divider, inputBaseClasses, TextField, Typography} from '@mui/material';
 import {Box} from '@mui/system';
 import {IPatient} from "../../interface";
-import {patientState} from "../../redux/patient";
-import {useAppSelector} from "../../util/reduxHooks";
+import {patientState} from "@renderer/redux/patientSlice";
+import {useAppSelector} from "@renderer/util/reduxHooks";
 
 interface PatientSearchProps {
     handleSelected: (selectedValue: IPatient) => void;

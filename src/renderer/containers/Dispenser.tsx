@@ -33,10 +33,8 @@ const Dispenser = () => {
         if (activation.status && location.pathname.split('/')[1] !== 'login') {
             if (event.shiftKey && event.code === 'KeyK') {
                 if (globalSearch) {
-                    console.log(false)
                     return handleGlobalSearch();
                 }
-                console.log(true)
                 return handleGlobalSearch();
             }
         }
@@ -48,34 +46,36 @@ const Dispenser = () => {
         <MemoryRouter>
             <ErrorBoundary fallback={<CrashPage/>}>
                 <AuthProvider>
-                        <UtilityProvider
-                            locale="en-US"
-                            numberFormat={
-                                new Intl.NumberFormat("en-US", {
-                                    style: "currency",
-                                    currency: "USD",
-                                })
-                            }
-                            textFormat={
-                                new Intl.DateTimeFormat("en-US", {
-                                    dateStyle: "full",
-                                    timeStyle: "short",
-                                })
-                            }>
-                            <Theme>
-                                <AppFrame sysActStatus={activation.status}/>
-                                <DisplayProvider>
-                                    <Navigation sysActStatus={activation.status}/>
-                                    <React.Suspense fallback={<Spinner/>}>
-                                        <DispenseProvider>
-                                            <Router/>
-                                            <DisplayUtil/>
-                                            <GlobalSearch/>
-                                        </DispenseProvider>
-                                    </React.Suspense>
-                                </DisplayProvider>
-                            </Theme>
-                        </UtilityProvider>
+                    <UtilityProvider
+                        locale="en-US"
+                        numberFormat={
+                            new Intl.NumberFormat("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                                maximumFractionDigits: 2,
+                                minimumFractionDigits: 2
+                            })
+                        }
+                        textFormat={
+                            new Intl.DateTimeFormat("en-US", {
+                                dateStyle: "full",
+                                timeStyle: "short",
+                            })
+                        }>
+                        <Theme>
+                            <AppFrame sysActStatus={activation.status}/>
+                            <DisplayProvider>
+                                <Navigation sysActStatus={activation.status}/>
+                                <React.Suspense fallback={<Spinner/>}>
+                                    <DispenseProvider>
+                                        <Router/>
+                                        <DisplayUtil/>
+                                        <GlobalSearch/>
+                                    </DispenseProvider>
+                                </React.Suspense>
+                            </DisplayProvider>
+                        </Theme>
+                    </UtilityProvider>
                 </AuthProvider>
             </ErrorBoundary>
         </MemoryRouter>

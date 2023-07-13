@@ -1,7 +1,6 @@
 import React from 'react';
 import {Box, Chip, Divider, Stack, Typography} from '@mui/material';
-import {Data, Page, SearchBy} from '../mainTypes';
-import {IDrug, IPatient} from "../../../interface";
+import {IDrug, IPage, IPatient, SearchBy, SearchData} from "@renderer/interface";
 
 function PatientRow(params: Partial<IPatient>) {
     const {address, name, gender} = params;
@@ -38,27 +37,35 @@ function PatientRow(params: Partial<IPatient>) {
     );
 }
 
-function PageRow(params: Partial<Page>) {
+function PageRow(params: Partial<IPage>) {
     const {pageName, command} = params;
     return pageName ? (
-        <Stack direction="row" sx={{py: 1, px: 2,}}>
-            <div>
-                <Chip label="Page"/>
-                <Divider flexItem orientation="vertical" sx={{mx: 1}}/>
-            </div>
-            <Typography variant="body2">{pageName}</Typography>
+        <Box
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                height: '100%',
+                width: '100%',
+                px: 2,
+                py: 1,
+            }}
+        >
+            <Chip label="Page"/>
+            <Divider flexItem orientation="vertical" sx={{mx: 1}}/>
             <Typography
+                variant="body2"
+                noWrap
                 sx={{
-                    textTransform: 'uppercase',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    width: '100%',
                     fontWeight: 'inherit',
                 }}
-                variant="caption"
-                component="code"
-                color="text.secondary"
             >
+                {pageName}
                 {command}
             </Typography>
-        </Stack>
+        </Box>
     ) : (
         <></>
     );
@@ -95,7 +102,7 @@ function DrugRow(params: Partial<IDrug>) {
                 sx={{
                     display: 'block',
                     width: '100%',
-                    ml: 2,
+                    ml: 1,
                     fontWeight: 'inherit',
                 }}
             >
@@ -107,7 +114,7 @@ function DrugRow(params: Partial<IDrug>) {
     );
 }
 
-const getRenderOption = (searchBy: SearchBy, params: Data) => {
+const getRenderOption = (searchBy: SearchBy, params: SearchData) => {
     switch (searchBy) {
         case 'drug':
             return <DrugRow {...params} />;
@@ -128,7 +135,7 @@ const getRenderOption = (searchBy: SearchBy, params: Data) => {
 
 const renderOption =
     (searchBy: SearchBy) =>
-        (props: React.HTMLAttributes<HTMLLIElement>, params: Data) => {
+        (props: React.HTMLAttributes<HTMLLIElement>, params: SearchData) => {
             const {code, pageName, id} = params;
             const key = `renderOption-${(!!code && 'drug-') || (!!pageName && 'page-') || (!!id && 'patient-')
             }${code || id || pageName}`;

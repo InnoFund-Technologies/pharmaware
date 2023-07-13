@@ -4,11 +4,12 @@ import TableRow from '@mui/material/TableRow';
 import Checkbox from '@mui/material/Checkbox';
 import TableSortLabel from '@mui/material/TableSortLabel';
 import { visuallyHidden } from '@mui/utils';
-import { IDrug } from '../../redux/drugsReducer';
 import { Box } from '@mui/material';
+import {IDrug} from "@renderer/interface";
+import React from "react";
 
 interface HeadCells {
-  id: keyof Drug;
+  id: keyof IDrug;
   label: string;
   align?: 'left' | 'center' | 'right';
   hasSort?: boolean;
@@ -28,14 +29,14 @@ const headCells: readonly HeadCells[] = [
     hasSort: false,
   },
   {
-    id: 'dsgInitials',
+    id: 'dosageInitials',
     align: 'left',
     label: 'Dosage',
     hasSort: false,
   },
 
   {
-    id: 'qty',
+    id: 'quantity',
     align: 'center',
     label: 'Qty',
     hasSort: true,
@@ -49,7 +50,7 @@ const headCells: readonly HeadCells[] = [
 ];
 
 interface ListTableHeadProps {
-  handleRequestSort: (property: keyof Drug) => void;
+  handleRequestSort: (property: keyof IDrug) => void;
   handleSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
   maxLength: number;
   order: 'asc' | 'desc';
@@ -65,7 +66,6 @@ const ListTableHead = ({
   selectedLen,
   handleSelectAllClick,
   maxLength,
-  columns,
 }: ListTableHeadProps) => {
   return (
     <TableHead>

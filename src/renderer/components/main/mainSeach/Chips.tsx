@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Chip, Stack, styled, Typography } from '@mui/material';
-import { SearchBy } from '../mainTypes';
+import {SearchBy} from "@renderer/interface";
 
 const StyledChip = styled(Chip, {
   shouldForwardProp: (prop) => prop !== 'searchBy',
