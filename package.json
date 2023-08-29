@@ -76,7 +76,7 @@
     "@reduxjs/toolkit": "^1.9.5",
     "@sentry/electron": "^4.5.0",
     "@sentry/react": "^7.50.0",
-    "@sentry/tracing": "^7.50.0",
+    "@sentry/tracing": "^7.61.1",
     "couchbase": "^4.2.2",
     "dayjs": "^1.11.8",
     "electron-squirrel-startup": "^1.0.0",
