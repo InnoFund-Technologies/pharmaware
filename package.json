@@ -81,7 +81,7 @@
     "dayjs": "^1.11.8",
     "electron-squirrel-startup": "^1.0.0",
     "intl": "^1.2.5",
-    "ottoman": "^2.3.3",
+    "ottoman": "^2.4.0",
     "pg": "^8.10.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
