@@ -74,7 +74,7 @@
     "@mui/x-date-pickers": "^6.8.0",
     "@prisma/client": "^4.16.1",
     "@reduxjs/toolkit": "^1.9.5",
-    "@sentry/electron": "^4.5.0",
+    "@sentry/electron": "^4.15.0",
     "@sentry/react": "^7.50.0",
     "@sentry/tracing": "^7.50.0",
     "couchbase": "^4.2.5",
