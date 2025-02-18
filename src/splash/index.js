@@ -1,0 +1,1 @@
+console.log('Splash index.js loaded!')

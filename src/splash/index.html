@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'">
+    <title>Pharmaware Dispense</title>
+    <style>
+        @font-face {
+            font-family: 'Inter';
+            src: url('src/renderer/assets/fonts/Radio_Canada/static/RadioCanada-Regular.ttf') format('ttf');
+        }
+
+        html {
+            -webkit-app-region: drag;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+        }
+
+        .app-name {
+            padding-left: 1rem;
+        }
+
+        .logo {
+            height: auto;
+            width: 400px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        h1 {
+            white-space: nowrap;
+            padding-left: 10px;
+        }
+
+        .divider {
+            border-left: 1px solid #EDEBE9;
+            height: 400px;
+            padding: 0 2rem;
+        }
+
+        .app-details {
+            width: 50%;
+        }
+
+        .app-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 50%;
+        }
+
+        .app-logo img {
+            width: 100%;
+            height: auto;
+        }
+
+        small {
+            color: #808080;
+        }
+
+        p {
+            padding-top: 1rem;
+        }
+
+        .minimize-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            app-region: no-drag;
+        }
+
+        button {
+            border: none;
+            padding: 7px 10px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: transparent;
+        }
+
+
+        .indeterminate-progress-bar {
+            /* Color */
+            background-color: #EDEBE9;
+
+            /* Rounded border */
+            border-radius: 9999px;
+
+            /* Size */
+            height: 0.3rem;
+
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+            width: 90%;
+        }
+
+        .indeterminate-progress-bar__progress {
+            /* Color */
+            background-color: #3b82f6;
+
+            /* Rounded border */
+            border-radius: 9999px;
+
+            /* Absolute position */
+            position: absolute;
+            bottom: 0;
+            top: 0;
+            width: 50%;
+
+            /* Move the bar infinitely */
+            animation-duration: 2.2s;
+            animation-iteration-count: infinite;
+            animation-name: indeterminate-progress-bar;
+        }
+
+        @keyframes indeterminate-progress-bar {
+            0% {
+                left: -35%;
+            }
+            50% {
+                left: 90%;
+            }
+            100% {
+                left: -35%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+<div class="app-name"><h2>Pharmaware Dispenser</h2></div>
+<button class="minimize-btn" id="minimize-splash">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-dash-lg"
+         viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8Z"/>
+    </svg>
+</button>
+<div class="container">
+    <div class="app-logo">
+        <div class="logo">
+            <img src="./logo.png" alt="pharmaware logo">
+        </div>
+    </div>
+    <div class="divider"></div>
+    <div class="app-details">
+        <h3>Please wait while Pharmaware starts</h3>
+        <p>Starting app...</p>
+        <div class="indeterminate-progress-bar">
+            <div class="indeterminate-progress-bar__progress"></div>
+        </div>
+        <small>Version <span class="versionEl"></span></small>
+    </div>
+</div>
+</body>
+</html>

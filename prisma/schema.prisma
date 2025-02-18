@@ -1,0 +1,206 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../node_modules/.prisma/client"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Drug {
+  id                        String             @id @default(uuid())
+  tradeName                 String
+  genericName               String
+  registrationNo            String             @unique
+  qrCode                    String?
+  dateRegistered            DateTime
+  expiryDate                DateTime
+  form                      String
+  categoriesForDistribution String
+  strength                  String
+  manufacturer              String
+  applicantName             String
+  principalName             String
+  prescriptions             PrescriptionDrug[]
+  sales                     SaleDrug[]
+  drugDosage                DrugDosage[]
+}
+
+model Dosage {
+  id     String       @id @default(uuid())
+  dosage String       @unique // Example: "2 BD" (Twice a day)
+  drugs  DrugDosage[]
+}
+
+model DrugDosage {
+  id       String @id @default(uuid())
+  drugId   String
+  drug     Drug   @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  dosageId String
+  dosage   Dosage @relation(fields: [dosageId], references: [id], onDelete: Cascade)
+}
+
+model Role {
+  id         String  @id @default(uuid())
+  name       String
+  desciption String?
+  user       User[]
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  firstName      String
+  lastName       String
+  roleId         String
+  password       String
+  role           Role            @relation(fields: [roleId], references: [id])
+  salt           String
+  sessions       UserSession[]
+  passwordResets PasswordReset[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model UserSession {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceInfo   String?
+  lastActiveAt DateTime
+  isValid      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Patient {
+  id              String         @id @default(uuid())
+  prefix          String
+  name            String
+  dateOfBirth     DateTime
+  gender          String
+  maritalStatus   String
+  primaryLanguage String
+  religion        String
+  suffix          Int?
+  mobile          String
+  email           String         @unique
+  healthTelephone String
+  medicalRecord   MedicalRecord?
+  addresses       Address[]
+  nextOfKin       NextOfKin?
+  account         Account?
+  prescription    Prescription[]
+  sale            Sale[]
+}
+
+model Address {
+  id       String  @id @default(uuid())
+  house    String
+  city     String
+  state    String?
+  personId String
+  person   Patient @relation(fields: [personId], references: [id], onDelete: Cascade)
+}
+
+model NextOfKin {
+  id        String  @id @default(uuid())
+  name      String
+  telephone String
+  personId  String  @unique
+  person    Patient @relation(fields: [personId], references: [id], onDelete: Cascade)
+}
+
+model Physician {
+  id             String          @id @default(uuid())
+  name           String          @unique
+  medicalRecords MedicalRecord[]
+}
+
+model MedicalRecord {
+  id               String    @id @default(uuid())
+  weight           Int
+  height           Int
+  medicalAidNumber String    @unique
+  notes            String?
+  personId         String    @unique
+  person           Patient   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  physicianId      String
+  physician        Physician @relation(fields: [physicianId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id       String  @id @default(uuid())
+  balance  Decimal
+  status   String
+  personId String  @unique
+  person   Patient @relation(fields: [personId], references: [id], onDelete: Cascade)
+}
+
+model Prescription {
+  id        String             @id @default(uuid())
+  date      DateTime
+  rx        Int
+  patientId String
+  patient   Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  repeats   Int
+  operator  String
+  status    String // pending, approved, rejected, completed
+  tender    String // Currency
+  drugs     PrescriptionDrug[]
+  sales     Sale[] // Link to sales when drugs are dispensed
+}
+
+model PrescriptionDrug {
+  id             String       @id @default(uuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  drugId         String
+  drug           Drug         @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  daysSupply     Int
+  dosage         String
+  quantity       Int
+  sellPrice      Decimal
+  discount       Decimal
+}
+
+model Sale {
+  id             String        @id @default(uuid())
+  date           DateTime
+  prescriptionId String? // Optional, in case of over-the-counter sales
+  prescription   Prescription? @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  customerId     String
+  customer       Patient       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  totalAmount    Decimal
+  paymentMethod  String
+  status         String // pending, completed, refunded
+  saleDrugs      SaleDrug[]
+}
+
+model SaleDrug {
+  id       String  @id @default(uuid())
+  saleId   String
+  sale     Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  drugId   String
+  drug     Drug    @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  quantity Int
+  price    Decimal
+  discount Decimal
+}

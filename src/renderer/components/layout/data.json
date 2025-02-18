@@ -1,0 +1,310 @@
+{
+  "user": [
+    {
+      "pageName": "Dispensing",
+      "options": [
+        {
+          "pageName": "New Script",
+          "url": "/dispensing/dispense/n"
+        },
+        {
+          "pageName": "Patients",
+          "options": [
+            {
+              "pageName": "Patients List",
+              "url": "/dispensing/patients"
+            },
+            {
+              "pageName": "Add Patient",
+              "url": "/dispensing/patients/manage/add"
+            },
+            {
+              "pageName": "Merge Patients",
+              "url": "/dispensing/merge-patients"
+            }
+          ]
+        },
+        {
+          "pageName": "Quotation",
+          "url": "/dispensing/quotation"
+        },
+        {
+          "pageName": "Alter Script",
+          "url": "/dispensing/script-maintenance"
+        },
+        {
+          "pageName": "Reprint Script",
+          "action": "dialog.reprint-script"
+        },
+        {
+          "pageName": "Labels",
+          "url": "/general/labels"
+        },
+        {
+          "pageName": "Quick Pricing",
+          "url": "/dispensing/suspended"
+        },
+        {
+          "pageName": "Suspended Scripts",
+          "url": "/dispensing/suspended"
+        },
+        {
+          "pageName": "Future dated Scripts",
+          "url": "/dispensing/suspended"
+        }
+      ]
+    },
+    {
+      "pageName": "Transactions",
+      "options": [
+        {
+          "pageName": "POS",
+          "options": [
+            {
+              "pageName": "Sales History",
+              "url": "/transactions/history"
+            },
+            {
+              "pageName": "Reprint Receipt",
+              "action": "modal.receipts"
+            },
+            {
+              "pageName": "Tender",
+              "url": "/transactions/pos/tender"
+            },
+            {
+              "pageName": "Discounts",
+              "url": "/transactions/pos/discounts"
+            }
+          ]
+        },
+        {
+          "pageName": "Petty Cash",
+          "url": "/transactions/petty-cash"
+        },
+        {
+          "pageName": "Payments",
+          "url": "/transactions/payments"
+        },
+        {
+          "pageName": "Trans Enquiry",
+          "url": "/transactions/trans-enquiry"
+        },
+        {
+          "pageName": "Invoicing",
+          "url": "/transactions/invoicing"
+        },
+        {
+          "pageName": "Batch Invoicing",
+          "url": "/transactions/batch-invoicing"
+        },
+        {
+          "pageName": "Purchases",
+          "options": [
+            {
+              "pageName": "Orders",
+              "url": "/transactions/purchases/order"
+            },
+            {
+              "pageName": "Stock In",
+              "url": "/transactions/purchases/stock"
+            },
+            {
+              "pageName": "Invoices",
+              "url": "/transactions/purchases/inv/all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pageName": "Inventory",
+      "options": [
+        {
+          "pageName": "Stock",
+          "options": [
+            {
+              "pageName": "Stock List",
+              "url": "/inventory"
+            },
+            {
+              "pageName": "Transfer Stock",
+              "url": "/inventory/transfer-stock"
+            },
+            {
+              "pageName": "Receive Stock",
+              "url": "/inventory/receive-stock"
+            },
+            {
+              "pageName": "Stock Out",
+              "url": "/inventory/stock-out"
+            },
+            {
+              "pageName": "Inventory Count",
+              "url": "/inventory/count"
+            },
+            {
+              "pageName": "Add new product",
+              "url": "/inventory/add-drug"
+            }
+          ]
+        },
+        {
+          "pageName": "Suppliers",
+          "url": "/inventory/suppliers"
+        },
+        {
+          "pageName": "Manufacturers",
+          "url": "/inventory/manufacturers"
+        },
+        {
+          "pageName": "Inv Write Off",
+          "url": "/inventory/write-off"
+        },
+        {
+          "pageName": "I.B.T",
+          "url": "/inventory/ibt"
+        },
+        {
+          "pageName": "Price Changes",
+          "url": "/inventory/price-change"
+        },
+        {
+          "pageName": "Reports",
+          "options": [
+            {
+              "pageName": "Stocks",
+              "url": "/reports/stocks"
+            },
+            {
+              "pageName": "Medical Aid",
+              "url": "/reports/medical-aid"
+            },
+            {
+              "pageName": "Product History",
+              "url": "/reports/prod-hist"
+            },
+            {
+              "pageName": "System Logs",
+              "url": "/reports/sys-logs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pageName": "Maintenance",
+      "options": [
+        {
+          "pageName": "Medical Aids",
+          "url": "/maintenance/medical-aid"
+        },
+        {
+          "pageName": "Physicians",
+          "url": "/maintenance/physicians"
+        },
+        {
+          "pageName": "Locum",
+          "url": "/maintenance/locum"
+        },
+        {
+          "pageName": "Directions",
+          "url": "/maintenance/directions"
+        },
+        {
+          "pageName": "Assistants",
+          "url": "/maintenance/assistants"
+        },
+        {
+          "pageName": "Services",
+          "url": "/maintenance/services"
+        }
+      ]
+    },
+    {
+      "pageName": "System",
+      "options": [
+        {
+          "pageName": "Start of Day",
+          "action": ""
+        },
+        {
+          "pageName": "Cut-off (x-read)",
+          "action": "modal.read_X"
+        },
+        {
+          "pageName": "Day End (z-read)",
+          "action": "modal.read_Z"
+        },
+        {
+          "pageName": "Backup",
+          "action": "modal.backup"
+        },
+        {
+          "pageName": "Help",
+          "options": [
+            {
+              "pageName": "Documentation",
+              "url": "/admin/settings/general"
+            },
+            {
+              "pageName": "License",
+              "url": "/system/license"
+            },
+            {
+              "pageName": "Feedback",
+              "url": "/admin/system/feedback"
+            },
+            {
+              "pageName": "System Updates",
+              "action": "check-updates"
+            },
+            {
+              "pageName": "Release Notes",
+              "url": "system/release-notes"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "admin": [
+    {
+      "pageName": "Administration",
+      "options": [
+        {
+          "pageName": "Change Password",
+          "url": "/admin/change-password"
+        },
+        {
+          "pageName": "Users",
+          "url": "/admin/users"
+        },
+        {
+          "pageName": "Brunches",
+          "url": "/admin/brunches"
+        },
+        {
+          "pageName": "V.A.T codes",
+          "url": "/admin/vat-codes"
+        },
+        {
+          "pageName": "Settings",
+          "url": "/admin/settings/general"
+        },
+        {
+          "pageName": "Open Drawer",
+          "action": "pass.open-drawer"
+        },
+        {
+          "pageName": "Lock Drawer",
+          "action": "pass.lock-drawer"
+        },
+        {
+          "pageName": "Engineer",
+          "url": "/admin/engineer"
+        }
+      ]
+    }
+  ]
+}
