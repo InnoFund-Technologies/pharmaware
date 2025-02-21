@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import {Prisma} from "@prisma/client";
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -24,7 +24,7 @@ declare global {
 export interface ApiClient {
   get: <T>(endpoint: string, id?: string) => Promise<T>;
   post: <T>(
-    method: "create" | "read" | "update" | "delete" | "action",
+    method: "create" | "read" | "update" | "delete" | "action" | "login",
     endpoint: string,
     data: Record<string, unknown>
   ) => Promise<T>;
