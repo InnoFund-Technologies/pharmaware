@@ -12,7 +12,7 @@ Project description and architecture overview, explaining how Electron, React, E
 ### Installation
 ```bash
 # Clone the repository
-git clone [repository-url]
+git clone https://github.com/BrendonChirume/pharmaware-dispense.git
 
 # Install dependencies
 npm install
@@ -29,8 +29,9 @@ npm run build
 project-root/
 ├── src/
 │   ├── main/                 # Electron main process
+       └── server/             # Express backend
 │   ├── renderer/            # React frontend
-│   └── server/             # Express backend
+│   
 ├── webpack/
 │   ├── main.config.js      # Webpack config for main process
 │   └── renderer.config.js   # Webpack config for renderer

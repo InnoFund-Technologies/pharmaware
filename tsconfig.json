@@ -16,14 +16,15 @@
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "paths": {
-      "@server/*": ["src/main/server/*"],
+      "@server/*": ["src/server/*"],
       "@redux/*": ["src/renderer/redux/*"],
       "@lib/*": ["src/renderer/lib/*"],
       "@auth/*": ["src/renderer/auth/*"],
       "@components/*": ["src/renderer/components/*"],
       "@renderer/*": ["src/renderer/*"],
       "@main/*": ["src/main/*"],
-      "@src/*": ["src/*"]
+      "@src/*": ["src/*"],
+      "@root/*": ["./*"]
     },
     "typeRoots": ["./node_modules/@types", "./src/types"]
   },

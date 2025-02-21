@@ -1,7 +1,7 @@
 import type IForkTsCheckerWebpackPlugin from "fork-ts-checker-webpack-plugin";
 import Dotenv from "dotenv-webpack";
 import CopyPlugin from "copy-webpack-plugin";
-import path from "path";
+import * as  path from "path";
 import webpackPaths from "./webpack.paths";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires

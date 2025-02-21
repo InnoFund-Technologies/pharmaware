@@ -1,13 +1,13 @@
-import type { Configuration } from "webpack";
-import path from "path";
+import type {Configuration} from "webpack";
+import * as path from "path";
 
-import { rules } from "./webpack.rules";
-import { plugins } from "./webpack.plugins";
+import {rules} from "./webpack.rules";
+import {plugins} from "./webpack.plugins";
 import webpackPaths from "./webpack.paths";
 
 rules.push({
   test: /\.css$/,
-  use: [{ loader: "style-loader" }, { loader: "css-loader" }],
+  use: [{loader: "style-loader"}, {loader: "css-loader"}],
 });
 
 export const rendererConfig: Configuration = {

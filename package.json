@@ -10,7 +10,9 @@
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "lint": "eslint --ext .ts,.tsx .",
-    "start:server": "nodemon -r tsconfig-paths/register --exec ts-node src/main/server/startServer.ts"
+    "start:server": "nodemon -r tsconfig-paths/register --exec ts-node src/server/startServer.ts",
+    "docs:dev": "yarn --cwd docs start",
+    "docs:build": "yarn --cwd docs build"
   },
   "devDependencies": {
     "@babel/core": "^7.26.9",
