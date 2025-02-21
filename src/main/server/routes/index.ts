@@ -1,7 +1,9 @@
-import { Application, Router } from "express";
-import { userRoutes } from "@server/features/users/routes";
-import { authRoutes } from "@server/features/auth/routes";
-import { drugRoutes } from "@server/features/drugs/routes";
+import {Application, Router} from "express";
+import {userRoutes} from "@server/features/users/routes";
+import {authRoutes} from "@server/features/auth/routes";
+import {drugRoutes} from "@server/features/drugs/routes";
+import {patientRoutes} from "@server/features/patients/routes";
+import {authMiddleware} from "@server/middleware/auth";
 
 export function registerRoutes(app: Application): void {
   const apiRouter = Router();
@@ -16,6 +18,7 @@ export function registerRoutes(app: Application): void {
   });
 
   apiRouter.use("/users", userRoutes);
+  apiRouter.use("/patients", authMiddleware, patientRoutes);
   apiRouter.use("/drugs", drugRoutes);
   apiRouter.use("/auth", authRoutes);
 

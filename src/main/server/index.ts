@@ -1,18 +1,22 @@
-import express, { Application, json } from "express";
-import { createServer } from "http";
+import express, {Application, json, urlencoded} from "express";
+import {createServer} from "http";
 import cors from "cors";
 // import helmet from "helmet";
-import { registerRoutes } from "./routes";
-import { errorHandler } from "./middleware/errorHandler";
-import { requestLogger } from "./middleware/requestLogger";
+import {registerRoutes} from "./routes";
+import {errorHandler} from "./middleware/errorHandler";
+import {requestLogger} from "./middleware/requestLogger";
 
 type Server = ReturnType<typeof createServer>;
+
 interface IExpressServer {
   app: Application;
   port: number;
   server: Server;
+
   initialize(): Promise<IExpressServer>;
+
   start(): Promise<Server>;
+
   stop(): Promise<void>;
 }
 
@@ -74,6 +78,10 @@ export class ExpressServer implements IExpressServer {
     this.app.use(cors());
     this.app.set("strict routing", true);
     this.app.set("case sensitive routing", true);
+
+    // Body parser middleware
+    this.app.use(json());
+    this.app.use(urlencoded({extended: true}));
     // this.app.use(helmet());
     this.app.use(json());
     this.app.use(requestLogger);

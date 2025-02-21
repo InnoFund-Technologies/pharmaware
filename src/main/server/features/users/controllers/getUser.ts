@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
-import { UserService } from "../service";
+import {Request, Response} from "express";
+import {UserService} from "../service";
 
-export async function getUser(req: Request, res: Response) {
+export default async function getUser(req: Request, res: Response) {
   const service = new UserService();
   try {
     const user = await service.getUser(req.user.id);
@@ -15,6 +15,7 @@ export async function getUser(req: Request, res: Response) {
     console.error("Error fetching user:", error);
     res.status(500).json({
       message: "Failed to fetch user",
+      error
     });
   }
 }

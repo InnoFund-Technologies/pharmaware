@@ -20,21 +20,31 @@ export const requestLogger = (
   const startTime = Date.now();
   const originalEnd = res.end;
 
-  // Type assertion for the patched end method
+  // Add error handling
+  res.on('error', (error) => {
+    console.error('Response error:', error);
+    next(error);
+  });
+
   (res as any).end = function(
     this: typeof res,
     chunk?: unknown,
     encoding?: BufferEncoding,
     cb?: () => void
   ): Response {
-    const responseTime = Date.now() - startTime;
-    const timestamp = format(new Date(), "yyyy-MM-dd HH:mm:ss");
+    try {
+      const responseTime = Date.now() - startTime;
+      const timestamp = format(new Date(), "yyyy-MM-dd HH:mm:ss");
 
-    const logEntry = createLogEntry(req, res, responseTime, timestamp);
-    logFormattedEntry(logEntry);
+      const logEntry = createLogEntry(req, res, responseTime, timestamp);
+      logFormattedEntry(logEntry);
 
-    // Call original end method with proper context
-    return originalEnd.call(this, chunk, encoding || 'utf8', cb);
+      return originalEnd.call(this, chunk, encoding || 'utf8', cb);
+    } catch (error) {
+      console.error('Error in request logger:', error);
+      next(error);
+      return originalEnd.call(this, chunk, encoding || 'utf8', cb);
+    }
   };
 
   next();
@@ -61,7 +71,7 @@ function createLogEntry(
 function logFormattedEntry(entry: LogEntry): void {
   const statusColor = getStatusColor(entry.status);
   const colorReset = "\x1b[0m";
-  
+
   console.log(
     `${entry.timestamp} - ` +
     `${statusColor}${entry.status}${colorReset} - ` +
@@ -71,8 +81,8 @@ function logFormattedEntry(entry: LogEntry): void {
 }
 
 function getClientIp(req: Request): string {
-  return req.ip || 
-    req.socket.remoteAddress || 
+  return req.ip ||
+    req.socket.remoteAddress ||
     "unknown";
 }
 

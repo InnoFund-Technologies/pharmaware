@@ -1,23 +1,14 @@
-import { Request, Response, NextFunction } from 'express';
+import {ErrorRequestHandler, NextFunction, Request, Response} from 'express';
 
-interface CustomError extends Error {
-    status?: number;
-}
+export const errorHandler: ErrorRequestHandler = (err, req: Request, res: Response, next: NextFunction) => {
+  console.error(err);
 
- 
-export function errorHandler(
-    err: CustomError,
-    req: Request,
-    res: Response,
-    next: NextFunction
-): void {
-        console.error(err.stack);
-        
-        res.status(err.status || 500).json({
-            error: {
-                message: err.message,
-                status: err.status || 500
-            }
-        });
-        return next()
-    }
+  const statusCode = err.statusCode || 500;
+  const message = err.message || 'Internal Server Error';
+
+  res.status(statusCode).json({
+    message,
+    statusCode,
+    error: process.env.NODE_ENV === 'production' ? {} : err,
+  });
+};

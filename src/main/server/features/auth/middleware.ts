@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
-import { z } from 'zod';
+import {NextFunction, Request, Response} from 'express';
+import {z} from 'zod';
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -19,8 +19,7 @@ export const validateRegisterInput = async (
   next: NextFunction
 ) => {
   try {
-    const data = registerSchema.parse(req.body);
-    req.body = data;
+    req.body = registerSchema.parse(req.body);
     next();
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -42,8 +41,7 @@ export const validateLoginInput = async (
   next: NextFunction
 ) => {
   try {
-    const data = loginSchema.parse(req.body);
-    req.body = data;
+    req.body = loginSchema.parse(req.body);
     next();
   } catch (error) {
     if (error instanceof z.ZodError) {

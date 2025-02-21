@@ -1,16 +1,18 @@
 import prisma from "@main/prisma";
-import { IUser } from "@src/types";
 
 export class UserService {
-  getUser(id: string) {
+  getUser(id: string, includePassword?: boolean) {
     return prisma.user.findUnique({
       where: {
         id,
       },
+      omit: {
+        password: !includePassword
+      }
     });
   }
 
-  getUsers() {
+  async getUsers() {
     return prisma.user.findMany({});
   }
 }

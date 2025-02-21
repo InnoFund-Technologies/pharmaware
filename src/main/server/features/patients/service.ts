@@ -1,7 +1,15 @@
 import prisma from "@main/prisma";
 
 export class PatientService {
-  async getAll() {
+  getPatient(id: string) {
+    return prisma.patient.findUnique({
+      where: {
+        id,
+      },
+    });
+  }
+
+  async getPatients() {
     return prisma.patient.findMany({})
   }
 
