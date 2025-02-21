@@ -8,7 +8,7 @@ import MenuList from '@mui/material/MenuList';
 import { Box, styled } from '@mui/material';
 import grey from '@mui/material/colors/grey';
 import { useNavigate, useLocation } from 'react-router-dom'; 
-import SubMenu from './SubMenu';
+import SubMenu from '@components/layout/subMenu';
 
 const StyledButton = styled(Button)(({ theme }) => ({
   fontSize: theme.spacing(2.25),
