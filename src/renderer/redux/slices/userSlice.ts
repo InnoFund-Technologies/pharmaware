@@ -1,17 +1,18 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import api from "@renderer/lib/api";
-import { IUser } from "@src/types";
+import {IUser} from "@src/types";
 
-export const fetchUsers = createAsyncThunk<IUser[]>(
+export const fetchUsers = createAsyncThunk(
   "users/fetchUsers",
   async () => {
-    const response = await api.get<IUser[]>("users");
-    return response;
+    const response = await api.get<Omit<IUser, 'password'>[]>("users");
+    console.log(response)
+    return response.data;
   }
 );
 
 const initialState: {
-  users: IUser[];
+  users: Omit<IUser, 'password'>[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error?: string | null;
 } = {

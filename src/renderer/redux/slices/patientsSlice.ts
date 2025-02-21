@@ -1,10 +1,11 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {IPatient} from "@src/types";
+import api from "@lib/api";
 
-export const fetchPatients = createAsyncThunk("patients/fetchPatients", async () => {
-  const response = await fetch("http://localhost:3001/api/patients");
-  return await response.json();
-});
+export const fetchPatients = createAsyncThunk(
+  "patients/fetchPatients",
+  async () => api.get<IPatient[]>("patients"),
+);
 
 const initialState: {
   patients: IPatient[];

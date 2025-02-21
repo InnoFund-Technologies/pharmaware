@@ -4,7 +4,10 @@ import {PersonAdd} from "@mui/icons-material";
 import * as React from 'react';
 import {DataGrid, GridColDef,} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
-import {useAppSelector} from "@lib/redux-hooks";
+import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
+import Modal from "@components/modal";
+import {openModal} from "@redux/actions/modalSlice";
+import {fetchUsers} from "@redux/slices/userSlice";
 
 const columns: GridColDef<IPatient>[] = [
   {
@@ -50,7 +53,13 @@ const columns: GridColDef<IPatient>[] = [
 ];
 
 export default function Patients() {
-  const {patients} = useAppSelector((state) => state.patients)
+  const dispatch = useAppDispatch()
+  const {patients, status, error} = useAppSelector((state) => state.patients)
+
+  React.useEffect(() => {
+    console.log({patients, status, error});
+    if (status !== "succeeded") dispatch(fetchUsers());
+  }, [dispatch]);
 
   return (
     <Container>
@@ -63,7 +72,7 @@ export default function Patients() {
         <Button
           variant="contained"
           endIcon={<PersonAdd/>}
-          href="/dispensing/patients/manage/add"
+          onClick={() => openModal('create-patient')}
         >
           Add New Patient
         </Button>
@@ -87,6 +96,11 @@ export default function Patients() {
           checkboxSelection
         />
       </div>
+      <Modal open={"create-patient"}>
+        <div>
+          this is the modal
+        </div>
+      </Modal>
     </Container>
   );
 }

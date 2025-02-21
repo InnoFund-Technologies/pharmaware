@@ -4,8 +4,8 @@ import {Link} from 'react-router-dom';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import {Box, styled} from '@mui/system';
 import {grey} from '@mui/material/colors';
-import navigation from './data.json';
-import MainMenu from './MainMenu';
+import navigation from '@components/layout/data.json';
+import MainMenu from '@components/layout/mainMenu';
 import {useAppSelector} from "@lib/redux-hooks";
 
 const StyledButton = styled(Button)(({theme}) => ({

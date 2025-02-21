@@ -1,4 +1,4 @@
-import {createAsyncThunk, createSlice, PayloadAction} from "@reduxjs/toolkit";
+import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import api from "@renderer/lib/api";
 import {IUser} from "@src/types";
 
@@ -9,23 +9,9 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-  user: {
-    id: 'hkadhf-assfsp-afsfs-adsf',
-    email: 'tchirume14@gamil.com',
-    firstName: 'Tetenda',
-    lastName: 'Chirume',
-    createdAt: new Date(),
-    roleId: '',
-    updatedAt: new Date()
-  },
+  user: null,
   loading: false,
   error: null,
-};
-
-type loginReturnType = {
-  message: string;
-  token: string;
-  user: IUser;
 };
 
 // Async Thunk for Signing In
@@ -36,12 +22,12 @@ export const signIn = createAsyncThunk(
     {rejectWithValue}
   ) => {
     try {
-      const {user} = await api.post<loginReturnType>(
-        "action",
-        "auth/login",
+      const response = await api.post<IUser>(
+        "login",
         credentials
       );
-      return user;
+
+      return response.data;
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "An error occurred";
@@ -70,7 +56,7 @@ const authSlice = createSlice({
         state.error = null;
       })
       // Handle the `fulfilled` state of the `signIn` thunk
-      .addCase(signIn.fulfilled, (state, action: PayloadAction<IUser>) => {
+      .addCase(signIn.fulfilled, (state, action) => {
         state.user = action.payload;
         state.loading = false;
       })

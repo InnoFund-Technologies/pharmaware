@@ -1,12 +1,13 @@
 import {Prisma} from "@prisma/client";
 
-declare module "express-serve-static-core" {
-  interface Request {
-    user: IUser;
-  }
-}
-
+/* eslint-disable @typescript-eslint/no-namespace */
 declare global {
+  namespace Express {
+    interface Request {
+      user: Omit<IUser, "role" | "password">
+    }
+  }
+
   interface Window {
     electron: {
       getServerStatus: () => void;
@@ -16,25 +17,23 @@ declare global {
       close: () => void;
       getAuthToken: () => void;
       setAuthToken: (token: string) => string;
-      fetch: <T>(endpoint: string, data?: T) => Promise<T>;
+      fetch: (endpoint: string, data?: RequestInit) => Promise<Response>;
     };
   }
 }
 
 export interface ApiClient {
-  get: <T>(endpoint: string, id?: string) => Promise<T>;
-  post: <T>(
-    method: "create" | "read" | "update" | "delete" | "action" | "login",
-    endpoint: string,
-    data: Record<string, unknown>
-  ) => Promise<T>;
-  patch: <T>(endpoint: string, data: Record<string, unknown>) => Promise<T>;
-  delete: <T>(endpoint: string, id: string) => Promise<T>;
+  get: <T>(endpoint: string, data?: Record<string, unknown>) => Promise<ApiResponse<T>>;
+  post: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
+  patch: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
+  delete: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
 }
 
 // This interface helps us handle API responses consistently
 export interface ApiResponse<T> {
-  data: T;
+  data: T | null;
+  status: number;
+  success: boolean;
   message?: string;
   error?: string;
 }

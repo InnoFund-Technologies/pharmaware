@@ -1,68 +1,62 @@
-import { ApiClient } from "@src/types";
+import {ApiClient, ApiResponse} from "@src/types";
+
+// Helper function to convert data object to query string
+const toQueryString = (data: Record<string, unknown>): string => {
+  const params = new URLSearchParams();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      params.append(key, String(value));
+    }
+  });
+  return params.toString();
+};
 
 // Helper function to handle API responses consistently
-const handleResponse = async <T>(promise: Promise<unknown>): Promise<T> => {
+const handleResponse = async <T>(endpoint: string, options: {
+  method: 'POST' | "PATCH" | "GET" | 'DELETE';
+  data?: Record<string, unknown>;
+}): Promise<ApiResponse<T>> => {
   try {
-    const response = await promise;
+    const isGetRequest = options.method === 'GET';
+    const url = isGetRequest && options.data && Object.keys(options.data).length > 0
+      ? `${endpoint}?${toQueryString(options.data)}`
+      : endpoint;
 
-    // Add runtime type checking for better error messages
-    if (response === undefined) {
-      throw new Error("Received undefined response from server");
-    }
+    const response = await window.electron.fetch(url, {
+      method: options.method,
+      ...(isGetRequest ? {} : { body: JSON.stringify(options.data) })
+    });
 
-    // If the response is already the expected type, return it
-    if (Array.isArray(response) || typeof response === "object") {
-      return response as unknown as T;
-    }
-
-    throw new Error(`Unexpected response format: ${typeof response}`);
-  } catch (error) {
-    // Convert all errors to a consistent format
-    if (error instanceof Error) {
-      console.error(error);
-      throw new Error(`API Error: ${error.message}`);
-    }
-    throw new Error("An unknown error occurred");
+    return {
+      data: response as unknown as T,
+      status: response.status || 200,
+      success: true
+    };
+  } catch (error: any) {
+    return {
+      data: null,
+      status: error.status || 500,
+      error: error.message,
+      success: false
+    };
   }
 };
 
 const api: ApiClient = {
-  // GET request - can fetch either a list or a single item
-  get: async <T>(endpoint: string, id?: string): Promise<T> => {
-    const url = id ? `${endpoint}/${id}` : endpoint;
-    return handleResponse<T>(window.electron.fetch(`read-${url}`));
+  get: async function <T>(endpoint: string, data: Record<string, unknown> = {}) {
+    return handleResponse<T>(endpoint, {method: 'GET', data})
   },
 
-  // POST request - creates a new resource
-  post: async <T>(
-    method: "create" | "read" | "update" | "delete" | "action",
-    endpoint: string,
-    data: Record<string, unknown>
-  ): Promise<T> => {
-    return handleResponse<T>(
-      window.electron.fetch(`${method}-${endpoint}`, data)
-    );
+  post: async function <T>(endpoint: string, data: Record<string, unknown> = {}) {
+    return handleResponse<T>(endpoint, {method: 'POST', data})
   },
 
-  // PATCH request - updates an existing resource
-  patch: async <T>(
-    endpoint: string,
-    data: Record<string, unknown>
-  ): Promise<T> => {
-    if (!data.id) {
-      throw new Error("ID is required for update operations");
-    }
-    return handleResponse<T>(window.electron.fetch(`update-${endpoint}`, data));
+  delete: async function <T>(endpoint: string, data: Record<string, unknown> = {}) {
+    return handleResponse<T>(endpoint, {method: 'DELETE', data})
   },
 
-  // DELETE request - removes a resource
-  delete: async <T>(endpoint: string, id: string): Promise<T> => {
-    if (!id) {
-      throw new Error("ID is required for delete operations");
-    }
-    return handleResponse<T>(
-      window.electron.fetch(`delete-${endpoint}`, { id })
-    );
+  patch: async function <T>(endpoint: string, data: Record<string, unknown> = {}) {
+    return handleResponse<T>(endpoint, {method: 'PATCH', data})
   },
 };
 
