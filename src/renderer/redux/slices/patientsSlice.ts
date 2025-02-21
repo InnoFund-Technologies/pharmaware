@@ -1,18 +1,18 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { IPatient } from "@src/types";
+import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import {IPatient} from "@src/types";
 
-export const fetchInventory = createAsyncThunk("patients/fetchpatients", async () => {
+export const fetchPatients = createAsyncThunk("patients/fetchPatients", async () => {
   const response = await fetch("http://localhost:3001/api/patients");
   return await response.json();
 });
 
 const initialState: {
   patients: IPatient[];
-  status: 'idle'|'loading'|'succeeded'|'failed'
+  status: 'idle' | 'loading' | 'succeeded' | 'failed'
   error?: string | null
 } = {
   patients: [],
-  status: "idle", 
+  status: "idle",
   error: "",
 };
 
@@ -22,14 +22,14 @@ const patientsSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchInventory.pending, (state) => {
+      .addCase(fetchPatients.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(fetchInventory.fulfilled, (state, action: {payload: IPatient[]}) => {
+      .addCase(fetchPatients.fulfilled, (state, action: { payload: IPatient[] }) => {
         state.status = "succeeded";
         state.patients = action.payload;
       })
-      .addCase(fetchInventory.rejected, (state, action) => {
+      .addCase(fetchPatients.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.error.message ?? null;
       });

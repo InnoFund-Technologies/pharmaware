@@ -9,10 +9,10 @@ import {
   PersonOutlineOutlined,
 } from "@mui/icons-material";
 import {
+  Box,
   Button,
   CSSObject,
-  Grid,
-  Paper,
+  Grid2,
   styled,
   Theme,
   Typography,
@@ -44,25 +44,24 @@ const QuickLinks = () => {
   const { status } = useAppSelector((state) => state.activation);
 
   return (
-    <Paper
+    <Box
       sx={{
         px: 3,
         pb: 3,
         pt: 2,
         borderRadius: 3,
-        boxShadow: ({ palette }) => (palette.mode === "dark" ? 4 : 2),
       }}
     >
       <Typography variant="h5" sx={{ pb: 2 }} component="div">
         Quick Links
       </Typography>
-      <Grid
+      <Grid2
         container
         spacing={2}
         justifyContent="space-around"
         alignItems="center"
       >
-        <Grid item xs={3}>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/dispensing/patients"
@@ -72,9 +71,9 @@ const QuickLinks = () => {
             <PersonOutlineOutlined sx={{ fontSize: 50, mb: 0.3 }} />
             Patients
           </CustomButton>
-        </Grid>
+        </Grid2>
 
-        <Grid item xs={3}>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/transactions/history"
@@ -84,8 +83,8 @@ const QuickLinks = () => {
             <History sx={{ fontSize: 50, mb: 0.3 }} />
             History
           </CustomButton>
-        </Grid>
-        <Grid item xs={3}>
+        </Grid2>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/dispensing/patients/manage/add"
@@ -95,8 +94,8 @@ const QuickLinks = () => {
             <PersonAddOutlined sx={{ fontSize: 50, mb: 0.3 }} />
             New Patients
           </CustomButton>
-        </Grid>
-        <Grid item xs={3}>
+        </Grid2>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/dispensing/quotation"
@@ -106,8 +105,8 @@ const QuickLinks = () => {
             <NoteOutlined sx={{ fontSize: 50, mb: 0.3 }} />
             Quotation
           </CustomButton>
-        </Grid>
-        <Grid item xs={3}>
+        </Grid2>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/dispensing/alter-script"
@@ -117,8 +116,8 @@ const QuickLinks = () => {
             <DescriptionOutlined sx={{ fontSize: 50, mb: 0.3 }} />
             Alter Script
           </CustomButton>
-        </Grid>
-        <Grid item xs={3}>
+        </Grid2>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/general/labels"
@@ -128,8 +127,8 @@ const QuickLinks = () => {
             <LabelOutlined sx={{ fontSize: 55 }} />
             Labels
           </CustomButton>
-        </Grid>
-        <Grid item xs={3}>
+        </Grid2>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             onClick={() => {
@@ -142,8 +141,8 @@ const QuickLinks = () => {
           >
             <BookOutlined sx={{ fontSize: 50, mb: 0.3 }} />Z Read
           </CustomButton>
-        </Grid>
-        <Grid item xs={3}>
+        </Grid2>
+        <Grid2 size={3}>
           <CustomButton
             disabled={!status}
             href="/transactions/pos/tender"
@@ -153,9 +152,9 @@ const QuickLinks = () => {
             <CurrencyExchangeOutlined sx={{ fontSize: 50, mb: 0.3 }} />
             POS
           </CustomButton>
-        </Grid>
-      </Grid>
-    </Paper>
+        </Grid2>
+      </Grid2>
+    </Box>
   );
 };
 

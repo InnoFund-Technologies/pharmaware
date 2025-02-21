@@ -17,10 +17,10 @@ export const rendererConfig: Configuration = {
   plugins,
   resolve: {
     alias: {
-      "@redux/*": path.join(webpackPaths.rendererPath, "redux"),
-      "@auth/*": path.join(webpackPaths.rendererPath, "auth"),
-      "@lib/*": path.join(webpackPaths.rendererPath, "lib"),
-      "@components/*": path.join(webpackPaths.rendererPath, "components"),
+      "@redux": path.join(webpackPaths.rendererPath, "redux"),
+      "@auth": path.join(webpackPaths.rendererPath, "auth"),
+      "@lib": path.join(webpackPaths.rendererPath, "lib"),
+      "@components": path.join(webpackPaths.rendererPath, "components"),
       "@renderer": webpackPaths.rendererPath,
       "@main": webpackPaths.mainPath,
       "@src": webpackPaths.srcPath,

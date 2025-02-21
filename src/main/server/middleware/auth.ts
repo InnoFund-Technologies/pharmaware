@@ -1,8 +1,8 @@
 import * as jwt from "jsonwebtoken";
-import { IUser } from "@src/types";
-import { NextFunction, Request, Response } from "express";
-import { UserService } from "@server/features/users/service";
-import { compare } from "bcryptjs";
+import {IUser} from "@src/types";
+import {NextFunction, Request, Response} from "express";
+import {UserService} from "@server/features/users/service";
+import {compare} from "bcryptjs";
 
 interface TokenPayload {
   id: string;
@@ -54,6 +54,7 @@ export async function verifyToken(
 
 export function generateToken(user: Omit<IUser, "role">): string {
   // Create a token with the user's ID and other data
+  console.log('JWT_SECRET', JWT_SECRET)
   return jwt.sign(
     {
       id: user.id,
@@ -62,7 +63,7 @@ export function generateToken(user: Omit<IUser, "role">): string {
       password: user.password,
     },
     JWT_SECRET,
-    { expiresIn: "1h" }
+    {expiresIn: "1h"}
   );
 }
 
@@ -74,7 +75,7 @@ export function authMiddleware(
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    res.status(400).json({ message: "Unauthorized: No token provided" });
+    res.status(400).json({message: "Unauthorized: No token provided"});
   }
 
   const token = authHeader?.split(" ")[1];
@@ -83,13 +84,13 @@ export function authMiddleware(
     .then((user) => {
       // Explicitly typing user as IUser or null
       if (!user) {
-        return res.status(401).json({ message: "Unauthorized: Invalid token" });
+        return res.status(401).json({message: "Unauthorized: Invalid token"});
       }
       // req.user = user;
       next();
     })
     .catch((error) => {
       console.error("Error verifying token:", error);
-      res.status(500).json({ message: "Internal Server Error" });
+      res.status(500).json({message: "Internal Server Error"});
     });
 }

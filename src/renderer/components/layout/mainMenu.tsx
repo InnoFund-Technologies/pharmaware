@@ -95,7 +95,7 @@ export default function MainMenu(props: MegaMenuProps) {
   // return focus to the button when we transitioned from !open -> open
   const prevOpen = React.useRef(open.mainMenu);
   React.useEffect(() => {
-    if (prevOpen.current === true && open.mainMenu === false) {
+    if (prevOpen.current && !open.mainMenu) {
       anchorRef.current?.focus();
     }
 
@@ -150,7 +150,7 @@ export default function MainMenu(props: MegaMenuProps) {
                   onMouseLeave={handleMouseLeave}
                 >
                   {options.map((opt, index) => {
-                    const key: React.Key = `${'sub-nav'}-${index}`;
+                    const key: React.Key = `sub-nav-${index}`;
 
                     return Array.isArray(opt.options) ? (
                       <SubMenu

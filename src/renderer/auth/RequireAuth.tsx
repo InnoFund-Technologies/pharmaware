@@ -1,10 +1,10 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from './AuthProvider';
 import React from 'react';
+import {useAppSelector} from "@lib/redux-hooks";
 
 const RequireAuth = ({ children }: { children: React.ReactNode }): React.ReactElement => {
   const location = useLocation();
-  const { user } = useAuth();
+  const {user} = useAppSelector((state) => state.auth);
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;

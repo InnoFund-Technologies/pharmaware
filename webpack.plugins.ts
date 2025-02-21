@@ -12,34 +12,41 @@ const queryEngine =
   platform === "win32"
     ? "query-engine-windows.exe"
     : platform === "darwin"
-    ? "query-engine-darwin"
-    : "query-engine-linux";
+      ? "query-engine-darwin"
+      : "query-engine-linux";
 
 export const plugins = [
-  new ForkTsCheckerWebpackPlugin({
-    logger: "webpack-infrastructure",
-  }),
-  new Dotenv({
-     path: path.resolve(__dirname, ".env"),
-  }),
-  new CopyPlugin({
-    patterns: [
-      {
-        from: path.resolve(
-          __dirname,
-          `node_modules/.prisma/client/${queryEngine}`
-        ),
-        to: path.resolve(__dirname, `.webpack/main/${queryEngine}`),
-      },
-      {
-        from: path.resolve(webpackPaths.serverPath, "features/email/templates"),
-        to: path.resolve(__dirname, ".webpack/main/templates"),
-        globOptions: {
-          dot: true,
-          ignore: ["**/.DS_Store"],
-        },
-        noErrorOnMissing: true,
-      },
-    ],
-  }),
+    new ForkTsCheckerWebpackPlugin({
+        logger: "webpack-infrastructure",
+    }),
+    new Dotenv({
+        path: path.resolve(__dirname, ".env"),
+    }),
+    new CopyPlugin({
+        patterns: [
+            // {
+            //     from: path.resolve(
+            //       __dirname,
+            //       `node_modules/.prisma/client/${queryEngine}`
+            //     ),
+            //     to: path.resolve(__dirname, `.webpack/main/${queryEngine}`),
+            // },
+            {
+                from: path.resolve(
+                  __dirname,
+                  'node_modules/.prisma/client/query_engine-windows.dll.node'
+                ),
+                to: path.resolve(__dirname, '.webpack/main/query_engine-windows.dll.node'),
+            },
+            {
+                from: path.resolve(webpackPaths.serverPath, "features/email/templates"),
+                to: path.resolve(__dirname, ".webpack/main/templates"),
+                globOptions: {
+                    dot: true,
+                    ignore: ["**/.DS_Store"],
+                },
+                noErrorOnMissing: true,
+            },
+        ],
+    }),
 ];

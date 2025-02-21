@@ -1,15 +1,23 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import {createAsyncThunk, createSlice, PayloadAction} from "@reduxjs/toolkit";
 import api from "@renderer/lib/api";
-import { IUser } from "@src/types";
+import {IUser} from "@src/types";
 
 interface AuthState {
-  user: IUser | null;
+  user: Omit<IUser, 'password' | 'salt'> | null;
   loading: boolean;
   error: string | null;
 }
 
 const initialState: AuthState = {
-  user: null,
+  user: {
+    id: 'hkadhf-assfsp-afsfs-adsf',
+    email: 'tchirume14@gamil.com',
+    firstName: 'Tetenda',
+    lastName: 'Chirume',
+    createdAt: new Date(),
+    roleId: '',
+    updatedAt: new Date()
+  },
   loading: false,
   error: null,
 };
@@ -25,10 +33,10 @@ export const signIn = createAsyncThunk(
   "auth/signIn",
   async (
     credentials: { email: string; password: string },
-    { rejectWithValue }
+    {rejectWithValue}
   ) => {
     try {
-      const { user } = await api.post<loginReturnType>(
+      const {user} = await api.post<loginReturnType>(
         "action",
         "auth/login",
         credentials
@@ -74,6 +82,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { signOut, resetErrors } = authSlice.actions;
+export const {signOut, resetErrors} = authSlice.actions;
 
 export default authSlice.reducer;

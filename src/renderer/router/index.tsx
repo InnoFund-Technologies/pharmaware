@@ -1,11 +1,11 @@
 import * as React from "react";
-import { useRoutes } from "react-router-dom";
-import { Box, Button, Typography } from "@mui/material";
-import slowImport from "@renderer/lib/slowImport";
+import {useRoutes} from "react-router-dom";
 import Login from "../auth/Login";
 import RequireAuth from "../auth/RequireAuth";
 
-const Main = React.lazy(() => import("@renderer/pages/mian"));
+const Main = React.lazy(() => import("@renderer/pages/main"));
+const Patients = React.lazy(() => import("@renderer/pages/patients"));
+const NotFount = React.lazy(() => import("@renderer/pages/not-found"));
 
 const Router = () =>
   useRoutes([
@@ -13,30 +13,22 @@ const Router = () =>
       path: "/",
       element: (
         <RequireAuth>
-          <Main />
+          <Main/>
         </RequireAuth>
       ),
     },
-    { path: "/login", element: <Login /> },
+    {
+      path: "/dispensing/patients",
+      element: (
+        <RequireAuth>
+          <Patients/>
+        </RequireAuth>
+      ),
+    },
+    {path: "/login", element: <Login/>},
     {
       path: "*",
-      element: (
-        <Box
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%,-50%)",
-          }}
-        >
-          <Box pb={2}>
-            <Typography variant="h3">Page Not Found (-_-)!</Typography>
-          </Box>
-          <Button variant="contained" onClick={() => window.history.back()}>
-            Go Back
-          </Button>
-        </Box>
-      ),
+      element: <NotFount/>,
     },
   ]);
 

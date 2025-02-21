@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import Dispenser from "./layout";
 import store from "./redux/store";
 
-export function Login() {
+export function App() {
   return (
     <React.StrictMode>
       <Provider store={store}>

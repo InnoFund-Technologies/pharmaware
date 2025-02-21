@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Box, Container, Grid2 as Grid, Typography } from "@mui/material";
-// import StatusBarSpinner from "@renderer/components/main/StatusBarSpinner";
-import { Item } from "@renderer/components/ui/item";
-import QuickLinks from "@renderer/components/main/navigation";
-import MainSearch from "@renderer/components/main/searchbar";
-import ActivationStatus from "@renderer/components/main/notice";
+// import StatusBarSpinner from "@components/main/StatusBarSpinner";
+import { Item } from "@components/ui/item";
+import QuickLinks from "@components/main/navigation";
+import MainSearch from "@components/main/searchbar";
+import ActivationStatus from "@components/main/notice";
 // import useKeyboardShortcuts from "../common/hooks/useKeyboardShortcuts";
 
  
