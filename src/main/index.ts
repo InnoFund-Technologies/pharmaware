@@ -1,5 +1,5 @@
 import {app, BrowserWindow, dialog, ipcMain, nativeTheme} from "electron";
-import {ExpressServer} from "./server";
+import {ExpressServer} from "@server/.";
 import {startServer} from "@server/automator";
 import fetchApi from "@server/lib/fetchApi";
 
