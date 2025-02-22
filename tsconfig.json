@@ -13,10 +13,12 @@
     "sourceMap": true,
     "baseUrl": ".",
     "outDir": "dist",
+    "noImplicitAny": false,
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "paths": {
       "@server/*": ["src/server/*"],
+      "@database/*": ["src/database/*"],
       "@redux/*": ["src/renderer/redux/*"],
       "@lib/*": ["src/renderer/lib/*"],
       "@auth/*": ["src/renderer/auth/*"],

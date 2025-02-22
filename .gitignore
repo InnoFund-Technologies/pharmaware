@@ -93,3 +93,4 @@ out/
 
 # Documentation
 docs/.vitepress/cache/
+docs/.vitepress/dist/

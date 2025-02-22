@@ -1,5 +1,5 @@
 import * as jwt from "jsonwebtoken";
-import {IUser} from "@src/types";
+import {ISafeUser} from "@src/types";
 import {NextFunction, Request, Response} from "express";
 import {UserService} from "@server/features/users/service";
 
@@ -18,7 +18,7 @@ const JWT_SECRET = process.env.JWT_SECRET as string;
  */
 export async function verifyToken(
   token?: string
-): Promise<Omit<IUser, "role" | "password">> {
+): Promise<Omit<ISafeUser, "role" | "password" | "salt">> {
   if (!token) throw new Error('No token provided');
 
   try {
@@ -29,7 +29,7 @@ export async function verifyToken(
     if (decoded) {
       const service = new UserService();
       // Query the database to check if the user exists
-      const user = await service.getUser(decoded.id);
+      const user = await service.getUserById(decoded.id);
 
       if (user) {
         return user;
@@ -45,7 +45,7 @@ export async function verifyToken(
   }
 }
 
-export function generateToken(user: Omit<IUser, "role" | "password">): string {
+export function generateToken(user: Omit<ISafeUser, "role">): string {
   // Create a token with the user's ID and other data
   return jwt.sign(
     {

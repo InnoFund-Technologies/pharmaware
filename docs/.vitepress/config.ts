@@ -3,6 +3,7 @@ import { defineConfig } from 'vitepress'
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "Pharmaware",
+  base: '/docs/',
   description: "Developer documentation and user guide.",
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config

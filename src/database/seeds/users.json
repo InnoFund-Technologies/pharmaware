@@ -1,0 +1,37 @@
+[
+  {
+    "email": "john.doe@example.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "roleId": "role-id-1",
+    "password": "password-1"
+  },
+  {
+    "email": "jane.smith@example.com",
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "roleId": "role-id-2",
+    "password": "password-2"
+  },
+  {
+    "email": "alice.johnson@example.com",
+    "firstName": "Alice",
+    "lastName": "Johnson",
+    "roleId": "role-id-1",
+    "password": "password-3"
+  },
+  {
+    "email": "robert.brown@example.com",
+    "firstName": "Robert",
+    "lastName": "Brown",
+    "roleId": "role-id-2",
+    "password": "password-4"
+  },
+  {
+    "email": "emily.davis@example.com",
+    "firstName": "Emily",
+    "lastName": "Davis",
+    "roleId": "role-id-1",
+    "password": "password-5"
+  }
+]

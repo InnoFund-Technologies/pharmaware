@@ -10,7 +10,7 @@ export async function getCurrentUser(req: Request, res: Response) {
         message: "Invalid user",
       });
     } else {
-      const user = await service.findUserById(id);
+      const user = await service.getUserById(id);
 
       if (!user) {
         res.status(400).json({

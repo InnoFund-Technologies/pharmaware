@@ -8,7 +8,7 @@ import { generateToken } from "@server/middleware/auth";
       const { email, password, firstName, lastName } = req.body;
 
       // Check if user already exists
-      const existingUser = await service.findUserByEmail(email);
+      const existingUser = await service.getUserByEmail(email);
       if (existingUser) {
         res.status(400).json({
           message: "User with this email already exists",

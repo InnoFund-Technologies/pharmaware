@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { format } from "date-fns";
+import chalk from 'chalk';
+type ChalkFunction = (text: string) => string;
 
 interface LogEntry {
   timestamp: string;
@@ -12,6 +14,11 @@ interface LogEntry {
   body?: Record<string, unknown>;
 }
 
+interface StatusStyle {
+  symbol: string;
+  color: ChalkFunction;
+}
+
 export const requestLogger = (
   req: Request,
   res: Response,
@@ -20,9 +27,8 @@ export const requestLogger = (
   const startTime = Date.now();
   const originalEnd = res.end;
 
-  // Add error handling
   res.on('error', (error) => {
-    console.error('Response error:', error);
+    console.error(chalk.red('Response error:'), error);
     next(error);
   });
 
@@ -41,7 +47,7 @@ export const requestLogger = (
 
       return originalEnd.call(this, chunk, encoding || 'utf8', cb);
     } catch (error) {
-      console.error('Error in request logger:', error);
+      console.error(chalk.red('Error in request logger:'), error);
       next(error);
       return originalEnd.call(this, chunk, encoding || 'utf8', cb);
     }
@@ -69,21 +75,28 @@ function createLogEntry(
 }
 
 function logFormattedEntry(entry: LogEntry): void {
-  const statusColor = getStatusColor(entry.status);
-  const colorReset = "\x1b[0m";
+  const { symbol, color } = getStatusStyle(entry.status);
 
-  console.log(
-    `${entry.timestamp} - ` +
-    `${statusColor}${entry.status}${colorReset} - ` +
-    `${entry.method} ${entry.url} - ` +
-    `${entry.responseTime}`
-  );
+  const log = [
+    chalk.gray(entry.timestamp),
+    '-',
+    color(`${symbol} ${entry.status}`),
+    '-',
+    chalk.bold(entry.method),
+    entry.url,
+    '-',
+    chalk.yellow(entry.responseTime)
+  ];
+
+  if (entry.body) {
+    log.push('\n', chalk.gray('Body:'), JSON.stringify(entry.body, null, 2));
+  }
+
+  console.log(log.join(' '));
 }
 
 function getClientIp(req: Request): string {
-  return req.ip ||
-    req.socket.remoteAddress ||
-    "unknown";
+  return req.ip || req.socket.remoteAddress || "unknown";
 }
 
 function shouldLogBody(req: Request): boolean {
@@ -105,18 +118,18 @@ function sanitizeRequestBody(body: unknown): Record<string, unknown> | undefined
   return sanitized;
 }
 
-function getStatusColor(status: number): string {
-  const colorCodes = {
-    red: "\x1b[31m",
-    yellow: "\x1b[33m",
-    cyan: "\x1b[36m",
-    green: "\x1b[32m",
-    white: "\x1b[37m",
-  };
-
-  if (status >= 500) return colorCodes.red;
-  if (status >= 400) return colorCodes.yellow;
-  if (status >= 300) return colorCodes.cyan;
-  if (status >= 200) return colorCodes.green;
-  return colorCodes.white;
+function getStatusStyle(status: number): StatusStyle {
+  if (status >= 500) {
+    return { symbol: '✖', color: chalk.red };
+  }
+  if (status >= 400) {
+    return { symbol: '⚠', color: chalk.yellow };
+  }
+  if (status >= 300) {
+    return { symbol: '↪', color: chalk.cyan };
+  }
+  if (status >= 200) {
+    return { symbol: '✔', color: chalk.green };
+  }
+  return { symbol: '•', color: chalk.white };
 }

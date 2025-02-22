@@ -1,7 +1,14 @@
 import {app, BrowserWindow, dialog, ipcMain, nativeTheme} from "electron";
-import {ExpressServer} from "@server/.";
+import {ExpressServer} from "@src/server";
 import {startServer} from "@server/automator";
 import fetchApi from "@server/lib/fetchApi";
+import * as dotenv from "dotenv";
+import * as path from "path"
+import webpackPaths from "@root/webpack.paths";
+
+dotenv.config({
+  path: path.join(webpackPaths.rootPath, '.env')
+});
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;

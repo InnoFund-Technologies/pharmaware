@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider      = "prisma-client-js"
   output        = "../node_modules/.prisma/client"
@@ -12,11 +6,11 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = "postgresql://postgres:postgres@localhost:5432/pharmaware"
+  url      = env("DATABASE_URL")
 }
 
 model Drug {
-  id                        String             @id @default(uuid())
+  id                        Int                @id @default(autoincrement())
   tradeName                 String
   genericName               String
   registrationNo            String             @unique
@@ -35,24 +29,33 @@ model Drug {
 }
 
 model Dosage {
-  id     String       @id @default(uuid())
-  dosage String       @unique // Example: "2 BD" (Twice a day)
-  drugs  DrugDosage[]
+  id          Int          @id @default(autoincrement())
+  code        String       @unique
+  instruction String
+  drugs       DrugDosage[]
 }
 
 model DrugDosage {
-  id       String @id @default(uuid())
-  drugId   String
+  id       String @id @default(cuid())
+  drugId   Int
   drug     Drug   @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  dosageId String
+  dosageId Int
   dosage   Dosage @relation(fields: [dosageId], references: [id], onDelete: Cascade)
 }
 
 model Role {
-  id         String  @id @default(uuid())
-  name       String
-  desciption String?
-  user       User[]
+  id          String       @id @default(cuid())
+  name        String       @unique // e.g., "Pharmacist", "Pharmacy Technician"
+  description String?
+  users       User[]
+  permissions Permission[] // Add a permissions relation
+}
+
+model Permission {
+  id          String  @id @default(cuid())
+  name        String  @unique // e.g., "DISPENSE_MEDICATION", "MANAGE_INVENTORY"
+  description String?
+  roles       Role[]
 }
 
 model User {
@@ -68,6 +71,7 @@ model User {
   passwordResets PasswordReset[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  patient        Patient[]
 }
 
 model UserSession {
@@ -90,19 +94,29 @@ model PasswordReset {
   createdAt DateTime @default(now())
 }
 
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  DIVORCED
+  WIDOWED
+  OTHER
+}
+
 model Patient {
-  id              String         @id @default(uuid())
+  id              Int            @id @default(autoincrement())
   prefix          String
   name            String
   dateOfBirth     DateTime
   gender          String
-  maritalStatus   String
+  maritalStatus   MaritalStatus
   primaryLanguage String
   religion        String
   suffix          Int?
   mobile          String
   email           String         @unique
   healthTelephone String
+  addedBy         String
+  user            User           @relation(fields: [addedBy], references: [id])
   medicalRecord   MedicalRecord?
   addresses       Address[]
   nextOfKin       NextOfKin?
@@ -112,53 +126,53 @@ model Patient {
 }
 
 model Address {
-  id       String  @id @default(uuid())
-  house    String
-  city     String
-  state    String?
-  personId String
-  person   Patient @relation(fields: [personId], references: [id], onDelete: Cascade)
+  id        String  @id @default(cuid())
+  house     String
+  city      String
+  state     String?
+  petientId Int
+  patient   Patient @relation(fields: [petientId], references: [id], onDelete: Cascade)
 }
 
 model NextOfKin {
-  id        String  @id @default(uuid())
+  id        String  @id @default(cuid())
   name      String
   telephone String
-  personId  String  @unique
-  person    Patient @relation(fields: [personId], references: [id], onDelete: Cascade)
+  petientId Int     @unique
+  patient   Patient @relation(fields: [petientId], references: [id], onDelete: Cascade)
 }
 
 model Physician {
-  id             String          @id @default(uuid())
+  id             String          @id @default(cuid())
   name           String          @unique
   medicalRecords MedicalRecord[]
 }
 
 model MedicalRecord {
-  id               String    @id @default(uuid())
+  id               String    @id @default(cuid())
   weight           Int
   height           Int
   medicalAidNumber String    @unique
   notes            String?
-  personId         String    @unique
-  person           Patient   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  petientId        Int       @unique
+  patient          Patient   @relation(fields: [petientId], references: [id], onDelete: Cascade)
   physicianId      String
   physician        Physician @relation(fields: [physicianId], references: [id], onDelete: Cascade)
 }
 
 model Account {
-  id       String  @id @default(uuid())
-  balance  Decimal
-  status   String
-  personId String  @unique
-  person   Patient @relation(fields: [personId], references: [id], onDelete: Cascade)
+  id        String  @id @default(cuid())
+  balance   Decimal
+  status    String
+  petientId Int     @unique
+  patient   Patient @relation(fields: [petientId], references: [id], onDelete: Cascade)
 }
 
 model Prescription {
-  id        String             @id @default(uuid())
+  id        String             @id
   date      DateTime
   rx        Int
-  patientId String
+  patientId Int
   patient   Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
   repeats   Int
   operator  String
@@ -169,10 +183,10 @@ model Prescription {
 }
 
 model PrescriptionDrug {
-  id             String       @id @default(uuid())
+  id             String       @id @default(cuid())
   prescriptionId String
   prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
-  drugId         String
+  drugId         Int
   drug           Drug         @relation(fields: [drugId], references: [id], onDelete: Cascade)
   daysSupply     Int
   dosage         String
@@ -182,11 +196,11 @@ model PrescriptionDrug {
 }
 
 model Sale {
-  id             String        @id @default(uuid())
+  id             String        @id
   date           DateTime
   prescriptionId String? // Optional, in case of over-the-counter sales
   prescription   Prescription? @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
-  customerId     String
+  customerId     Int
   customer       Patient       @relation(fields: [customerId], references: [id], onDelete: Cascade)
   totalAmount    Decimal
   paymentMethod  String
@@ -195,10 +209,10 @@ model Sale {
 }
 
 model SaleDrug {
-  id       String  @id @default(uuid())
+  id       String  @id @default(cuid())
   saleId   String
   sale     Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
-  drugId   String
+  drugId   Int
   drug     Drug    @relation(fields: [drugId], references: [id], onDelete: Cascade)
   quantity Int
   price    Decimal

@@ -4,7 +4,7 @@ import webpackPaths from "@root/webpack.paths";
 
 const router = express.Router();
 
-router.get('/docs', express.static(path.join(webpackPaths.docsPath, 'build')));
-
+// Serve all static files first
+router.use('/', express.static(path.join(webpackPaths.docsPath, '.vitepress/dist')));
 
 export const docsRoutes = router;

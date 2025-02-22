@@ -1,11 +1,11 @@
-import type { Configuration } from "webpack";
+import type {Configuration} from "webpack";
 import * as path from "path";
-import { rules } from "./webpack.rules";
-import { plugins } from "./webpack.plugins";
+import {rules} from "./webpack.rules";
+import {plugins} from "./webpack.plugins";
 import webpackPaths from "./webpack.paths";
 
 export const mainConfig: Configuration = {
-  entry: "./src/main/main.ts",
+  entry: path.join(webpackPaths.mainPath, "index.ts"),
   module: {
     rules: [
       ...rules,
@@ -18,6 +18,7 @@ export const mainConfig: Configuration = {
   plugins,
   resolve: {
     alias: {
+      "@database": webpackPaths.dbPath,
       "@main": webpackPaths.mainPath,
       "@src": webpackPaths.srcPath,
       "@server": webpackPaths.serverPath,
@@ -29,7 +30,6 @@ export const mainConfig: Configuration = {
   externals: {
     helmet: "commonjs helmet",
     express: "commonjs express",
-    ws: "commonjs ws",
   },
   target: "electron-main",
   node: {

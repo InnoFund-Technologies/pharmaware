@@ -5,7 +5,7 @@ export async function getDrugById(req: Request, res: Response) {
   const {id} = req.params;
   const service = new DrugService();
   try {
-    const drug = await service.getDrug(id);
+    const drug = await service.getDrug(+id);
     if (drug) {
       res.status(200).json(drug);
     } else {

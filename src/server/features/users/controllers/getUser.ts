@@ -4,7 +4,7 @@ import {UserService} from "../service";
 export default async function getUser(req: Request, res: Response) {
   const service = new UserService();
   try {
-    const user = await service.getUser(req.user.id);
+    const user = await service.getUserById(req.user.id);
     if (user) {
       res.status(200).json(user);
     }

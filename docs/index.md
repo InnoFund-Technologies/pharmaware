@@ -5,7 +5,7 @@ layout: home
 hero:
   name: "Pharmaware"
   text: "Developer documentation and user guide."
-  tagline: My great project tagline
+  tagline: Stock Smart, Sell Fast, Stay on Top—With Pharmaware!
   actions:
     - theme: brand
       text: Markdown Examples

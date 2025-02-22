@@ -4,7 +4,7 @@ import {Prisma} from "@prisma/client";
 declare global {
   namespace Express {
     interface Request {
-      user: Omit<IUser, "role" | "password">
+      user: Omit<ISafeUser, "role">
     }
   }
 
@@ -38,6 +38,8 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
+export type ISafeUser = Omit<IUser, "password" | "salt">
+
 export type IUser = Prisma.UserGetPayload<{
   include: {
     role: true;
@@ -45,6 +47,12 @@ export type IUser = Prisma.UserGetPayload<{
 }>;
 
 export type IDrug = Prisma.DrugGetPayload<{
+  include: {
+    prescriptions: true;
+  };
+}>;
+
+export type IDosage = Prisma.DosageGetPayload<{
   include: {
     _count: true;
   };

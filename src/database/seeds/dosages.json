@@ -1,0 +1,1390 @@
+[
+  {
+    "code": "2",
+    "instruction": "take two tablets"
+  },
+  {
+    "code": "3",
+    "instruction": "take three tablets"
+  },
+  {
+    "code": "4",
+    "instruction": "four"
+  },
+  {
+    "code": "5",
+    "instruction": "take 5mls"
+  },
+  {
+    "code": "12",
+    "instruction": "take 1-2 tablets"
+  },
+  {
+    "code": "223",
+    "instruction": "every two to three hours"
+  },
+  {
+    "code": "324",
+    "instruction": "take three tablets"
+  },
+  {
+    "code": "vag",
+    "instruction": "insert one aplicatorful high into the vagina at night until finished."
+  },
+  {
+    "code": "oral",
+    "instruction": "take 2.5mls-5mls of the gel and then hold in the mouth for a while before swallowing."
+  },
+  {
+    "code": "zov",
+    "instruction": "five times a day"
+  },
+  {
+    "code": "zith",
+    "instruction": "1/2hr before or 2hr after food"
+  },
+  {
+    "code": "zinn",
+    "instruction": "half an hour after food"
+  },
+  {
+    "code": "y",
+    "instruction": "(* store in fridge *)"
+  },
+  {
+    "code": "ww",
+    "instruction": "rub in"
+  },
+  {
+    "code": "w",
+    "instruction": "with plenty of fluids"
+  },
+  {
+    "code": "vn",
+    "instruction": "for nausea and vomiting"
+  },
+  {
+    "code": "utin",
+    "instruction": "one hour before meals"
+  },
+  {
+    "code": "uf",
+    "instruction": "until finished"
+  },
+  {
+    "code": "ud",
+    "instruction": "as directed"
+  },
+  {
+    "code": "ua",
+    "instruction": "as before"
+  },
+  {
+    "code": "u",
+    "instruction": "use as before"
+  },
+  {
+    "code": "tus",
+    "instruction": "for cough"
+  },
+  {
+    "code": "tud",
+    "instruction": "to be taken as prescribed"
+  },
+  {
+    "code": "tt",
+    "instruction": "telephonic rx. dr. sign asap!"
+  },
+  {
+    "code": "tq",
+    "instruction": "take a quarter tablet"
+  },
+  {
+    "code": "tk",
+    "instruction": "take"
+  },
+  {
+    "code": "th",
+    "instruction": "take half a tablet"
+  },
+  {
+    "code": "tf",
+    "instruction": "to follow"
+  },
+  {
+    "code": "tetr",
+    "instruction": "1hr before or 2hr after a meal"
+  },
+  {
+    "code": "tds",
+    "instruction": "three times a day"
+  },
+  {
+    "code": "tari",
+    "instruction": "with or without meals"
+  },
+  {
+    "code": "tab",
+    "instruction": "tablet(s)"
+  },
+  {
+    "code": "ta",
+    "instruction": "take as before"
+  },
+  {
+    "code": "t9",
+    "instruction": "take 9 tablets"
+  },
+  {
+    "code": "t8",
+    "instruction": "take 8 tablets"
+  },
+  {
+    "code": "t7",
+    "instruction": "take 7 tablets"
+  },
+  {
+    "code": "t6",
+    "instruction": "take 6 tablets"
+  },
+  {
+    "code": "t5",
+    "instruction": "take 5 tablets"
+  },
+  {
+    "code": "t4",
+    "instruction": "take 4 tablets"
+  },
+  {
+    "code": "t3",
+    "instruction": "take 3 tablets"
+  },
+  {
+    "code": "t2",
+    "instruction": "take 2 tablets"
+  },
+  {
+    "code": "t1q",
+    "instruction": "take one and a quarter tablet"
+  },
+  {
+    "code": "t1h",
+    "instruction": "take one and a half tablets"
+  },
+  {
+    "code": "t12",
+    "instruction": "take 12 tablets"
+  },
+  {
+    "code": "t1",
+    "instruction": "take 1 tablets"
+  },
+  {
+    "code": "t",
+    "instruction": "three times a day"
+  },
+  {
+    "code": "supr",
+    "instruction": "one hour before meals"
+  },
+  {
+    "code": "sun",
+    "instruction": "*avoid excessive sunlight*"
+  },
+  {
+    "code": "suc",
+    "instruction": "suck one lozenge"
+  },
+  {
+    "code": "subl",
+    "instruction": "sublinguall"
+  },
+  {
+    "code": "stop",
+    "instruction": "take 2 tablets 3 times daily"
+  },
+  {
+    "code": "sto",
+    "instruction": "on an empty stomach"
+  },
+  {
+    "code": "stat",
+    "instruction": "at once"
+  },
+  {
+    "code": "spor",
+    "instruction": "immediately after a meal"
+  },
+  {
+    "code": "spas",
+    "instruction": "just before or with meals"
+  },
+  {
+    "code": "sp",
+    "instruction": "sparingly"
+  },
+  {
+    "code": "sos",
+    "instruction": "if necessary"
+  },
+  {
+    "code": "sl",
+    "instruction": "sublingually/under the tongue"
+  },
+  {
+    "code": "shk",
+    "instruction": "(* shake bottle *)"
+  },
+  {
+    "code": "sh",
+    "instruction": "*shake the bottle*"
+  },
+  {
+    "code": "sg",
+    "instruction": "shake gently before use"
+  },
+  {
+    "code": "sec",
+    "instruction": "every second day"
+  },
+  {
+    "code": "sd",
+    "instruction": "as a single dos"
+  },
+  {
+    "code": "sc",
+    "instruction": "sub cutaneous"
+  },
+  {
+    "code": "sbw",
+    "instruction": "***shake the bottle well***"
+  },
+  {
+    "code": "s2",
+    "instruction": "insert 2 suppositories"
+  },
+  {
+    "code": "s1",
+    "instruction": "insert i suppository"
+  },
+  {
+    "code": "run",
+    "instruction": "then 1 after each loose stool"
+  },
+  {
+    "code": "ruli",
+    "instruction": "before meals"
+  },
+  {
+    "code": "roxy",
+    "instruction": "1/2hr before or 2hr after meal"
+  },
+  {
+    "code": "roac",
+    "instruction": "avoid exposure to the sun"
+  },
+  {
+    "code": "rios",
+    "instruction": "1/2hr before or 2hr after meal"
+  },
+  {
+    "code": "reye",
+    "instruction": "into the right eye"
+  },
+  {
+    "code": "rey",
+    "instruction": "right eye"
+  },
+  {
+    "code": "rer",
+    "instruction": "right ear"
+  },
+  {
+    "code": "rea",
+    "instruction": "right ear"
+  },
+  {
+    "code": "rd",
+    "instruction": "return date 14/11/2007"
+  },
+  {
+    "code": "r6",
+    "instruction": "*repeatable x6*"
+  },
+  {
+    "code": "r5",
+    "instruction": "*repeatable x5*"
+  },
+  {
+    "code": "r4",
+    "instruction": "*repeatable x4*"
+  },
+  {
+    "code": "r3",
+    "instruction": "*repeatable x3*"
+  },
+  {
+    "code": "r2",
+    "instruction": "*repeatable x2*"
+  },
+  {
+    "code": "r12",
+    "instruction": "*repeatable x12*"
+  },
+  {
+    "code": "r1",
+    "instruction": "*repeatable x1*"
+  },
+  {
+    "code": "qw",
+    "instruction": "according to original rx"
+  },
+  {
+    "code": "qqh",
+    "instruction": "every four hours"
+  },
+  {
+    "code": "qid",
+    "instruction": "four times a day"
+  },
+  {
+    "code": "qh",
+    "instruction": "four hourly"
+  },
+  {
+    "code": "q8h",
+    "instruction": "every eight hours"
+  },
+  {
+    "code": "q6h",
+    "instruction": "every six hours"
+  },
+  {
+    "code": "q12",
+    "instruction": "twelve hourly"
+  },
+  {
+    "code": "q",
+    "instruction": "four times a day"
+  },
+  {
+    "code": "pv",
+    "instruction": "per vagina"
+  },
+  {
+    "code": "purb",
+    "instruction": "after meal"
+  },
+  {
+    "code": "pulm",
+    "instruction": "with or after meals"
+  },
+  {
+    "code": "pt",
+    "instruction": "for pain/fever"
+  },
+  {
+    "code": "prp",
+    "instruction": "when needed for pain"
+  },
+  {
+    "code": "prn",
+    "instruction": "when necessar"
+  },
+  {
+    "code": "prep",
+    "instruction": "before meals"
+  },
+  {
+    "code": "pr",
+    "instruction": "per rectum"
+  },
+  {
+    "code": "po",
+    "instruction": "orally"
+  },
+  {
+    "code": "ple",
+    "instruction": "with plenty of fluids"
+  },
+  {
+    "code": "pi",
+    "instruction": "for pain and inflammmatio"
+  },
+  {
+    "code": "pf",
+    "instruction": "for pain and feve"
+  },
+  {
+    "code": "pen",
+    "instruction": "penicillin !"
+  },
+  {
+    "code": "pdi",
+    "instruction": "for pain and inflammation"
+  },
+  {
+    "code": "pd",
+    "instruction": "for pain"
+  },
+  {
+    "code": "pc",
+    "instruction": "after food"
+  },
+  {
+    "code": "paro",
+    "instruction": "after meals"
+  },
+  {
+    "code": "pant",
+    "instruction": "with breakfas"
+  },
+  {
+    "code": "paint",
+    "instruction": "instil 10-20 drops three times daily after food hold in the mouth and then swallow"
+  },
+  {
+    "code": "pai",
+    "instruction": "for pain/inflammation/fever"
+  },
+  {
+    "code": "pa",
+    "instruction": "to affected parts"
+  },
+  {
+    "code": "p1",
+    "instruction": "insert 1 pessary"
+  },
+  {
+    "code": "p",
+    "instruction": "for pain"
+  },
+  {
+    "code": "oruv",
+    "instruction": "with  food"
+  },
+  {
+    "code": "orel",
+    "instruction": "with meals"
+  },
+  {
+    "code": "opg",
+    "instruction": "dissolved in water"
+  },
+  {
+    "code": "om",
+    "instruction": "every morning"
+  },
+  {
+    "code": "od",
+    "instruction": "once a day"
+  },
+  {
+    "code": "o",
+    "instruction": "apply"
+  },
+  {
+    "code": "nv",
+    "instruction": "for nausea and vomiting"
+  },
+  {
+    "code": "ntbt",
+    "instruction": "not to be taken"
+  },
+  {
+    "code": "nos",
+    "instruction": "in both nostrils"
+  },
+  {
+    "code": "noro",
+    "instruction": "one hour before meals"
+  },
+  {
+    "code": "nm",
+    "instruction": "night and morning"
+  },
+  {
+    "code": "nk",
+    "instruction": "emergency cupboard"
+  },
+  {
+    "code": "ngt",
+    "instruction": "per nasogastric tube"
+  },
+  {
+    "code": "nebs",
+    "instruction": "nebulize"
+  },
+  {
+    "code": "nd",
+    "instruction": "not dispensed"
+  },
+  {
+    "code": "nal",
+    "instruction": "no alcohol"
+  },
+  {
+    "code": "n2s",
+    "instruction": "take 2 sachets"
+  },
+  {
+    "code": "n1s",
+    "instruction": "take 1 sachet"
+  },
+  {
+    "code": "n",
+    "instruction": "at night"
+  },
+  {
+    "code": "mx",
+    "instruction": "*merry christmas*"
+  },
+  {
+    "code": "ms",
+    "instruction": "medicine measure"
+  },
+  {
+    "code": "moxy",
+    "instruction": "with meals"
+  },
+  {
+    "code": "moxa",
+    "instruction": "with meals"
+  },
+  {
+    "code": "mog",
+    "instruction": "infants: upto 1yr 1/4 measuring spoon 4times daily children: 1-12yrs 1/2 measuring spoon 4times daily"
+  },
+  {
+    "code": "mobi",
+    "instruction": "with or after food"
+  },
+  {
+    "code": "mn",
+    "instruction": "in the morning and evening"
+  },
+  {
+    "code": "mmh",
+    "instruction": "half a medicine measure (2.5ml)"
+  },
+  {
+    "code": "mm1",
+    "instruction": "take one medicine measure(5ml)"
+  },
+  {
+    "code": "mm",
+    "instruction": "medicine measure(s)"
+  },
+  {
+    "code": "milk",
+    "instruction": "*no milk products*"
+  },
+  {
+    "code": "mil",
+    "instruction": "*dont take with milk*"
+  },
+  {
+    "code": "mega",
+    "instruction": "half an hour before meals"
+  },
+  {
+    "code": "mdu",
+    "instruction": "as directed"
+  },
+  {
+    "code": "mcd",
+    "instruction": "may cause drowsiness"
+  },
+  {
+    "code": "maxo",
+    "instruction": "fifteen minutes before meals"
+  },
+  {
+    "code": "maid",
+    "instruction": "medical aid benefits exceeded"
+  },
+  {
+    "code": "macr",
+    "instruction": "with meals"
+  },
+  {
+    "code": "m1h",
+    "instruction": "take one and half measure (7.5ml)"
+  },
+  {
+    "code": "m1",
+    "instruction": "take 5mls"
+  },
+  {
+    "code": "m",
+    "instruction": "in the morning"
+  },
+  {
+    "code": "lr",
+    "instruction": "last repeat"
+  },
+  {
+    "code": "lose",
+    "instruction": "in morning with glass of water"
+  },
+  {
+    "code": "lora",
+    "instruction": "1/2hr before or 2hr after food"
+  },
+  {
+    "code": "leye",
+    "instruction": "into the left eye"
+  },
+  {
+    "code": "lanz",
+    "instruction": "before a meal"
+  },
+  {
+    "code": "kif",
+    "instruction": "keep in fridge"
+  },
+  {
+    "code": "kak",
+    "instruction": "after each loose stool"
+  },
+  {
+    "code": "iv",
+    "instruction": "intravenous"
+  },
+  {
+    "code": "iod",
+    "instruction": "contains iodine !"
+  },
+  {
+    "code": "inte",
+    "instruction": "take 15 minutes before meals"
+  },
+  {
+    "code": "ins",
+    "instruction": "insert"
+  },
+  {
+    "code": "inn",
+    "instruction": "apply to the inner eyelid"
+  },
+  {
+    "code": "inj",
+    "instruction": "***for injection only***"
+  },
+  {
+    "code": "inh",
+    "instruction": "inhale 1 or 2 puffs"
+  },
+  {
+    "code": "im",
+    "instruction": "intramuscular"
+  },
+  {
+    "code": "il",
+    "instruction": "instil"
+  },
+  {
+    "code": "ice",
+    "instruction": "*store in the fridge*"
+  },
+  {
+    "code": "ibn",
+    "instruction": "in both nostrils"
+  },
+  {
+    "code": "i",
+    "instruction": "immediately & then"
+  },
+  {
+    "code": "hv",
+    "instruction": "* happy valentines day *"
+  },
+  {
+    "code": "ht",
+    "instruction": "take half a tablet"
+  },
+  {
+    "code": "holi",
+    "instruction": "away for 2 months holiday"
+  },
+  {
+    "code": "hn",
+    "instruction": "*happy new year*"
+  },
+  {
+    "code": "hm",
+    "instruction": "half a medicine measure(2.5ml)"
+  },
+  {
+    "code": "hl",
+    "instruction": "take half a medicine measure"
+  },
+  {
+    "code": "hiv",
+    "instruction": "higher into the vagina"
+  },
+  {
+    "code": "h",
+    "instruction": "a half"
+  },
+  {
+    "code": "gws",
+    "instruction": "get well soon"
+  },
+  {
+    "code": "gw",
+    "instruction": "gargle with"
+  },
+  {
+    "code": "gout",
+    "instruction": "until pain stops/diarrhoea"
+  },
+  {
+    "code": "gg",
+    "instruction": "(* poisonous / danger *)"
+  },
+  {
+    "code": "gar",
+    "instruction": "use to gargle as directed"
+  },
+  {
+    "code": "ga",
+    "instruction": "gargle with"
+  },
+  {
+    "code": "'g7.5",
+    "instruction": "give 7.5mls"
+  },
+  {
+    "code": "g5",
+    "instruction": "give 5mls"
+  },
+  {
+    "code": "g20",
+    "instruction": "give 20mls"
+  },
+  {
+    "code": "'g2.5",
+    "instruction": "give 2.5mls"
+  },
+  {
+    "code": "g15",
+    "instruction": "give 15mls"
+  },
+  {
+    "code": "g10",
+    "instruction": "give 10mls"
+  },
+  {
+    "code": "'g1.25",
+    "instruction": "give  1.25ml"
+  },
+  {
+    "code": "ft",
+    "instruction": "for fever/temperature"
+  },
+  {
+    "code": "frid",
+    "instruction": "**keep in fridge**"
+  },
+  {
+    "code": "fpf",
+    "instruction": "for pain and fever"
+  },
+  {
+    "code": "fm",
+    "instruction": "with a fatty meal"
+  },
+  {
+    "code": "flom",
+    "instruction": "in the morning after breakfast"
+  },
+  {
+    "code": "flag",
+    "instruction": "after meals"
+  },
+  {
+    "code": "fi",
+    "instruction": "for injection by the docto"
+  },
+  {
+    "code": "fgw",
+    "instruction": "take with full glass of water"
+  },
+  {
+    "code": "fd",
+    "instruction": "for diarrhoea"
+  },
+  {
+    "code": "fc",
+    "instruction": "**finish the course***"
+  },
+  {
+    "code": "f",
+    "instruction": "as prescribed"
+  },
+  {
+    "code": "eyd",
+    "instruction": "eye drops"
+  },
+  {
+    "code": "ey",
+    "instruction": "into the affected eye/s"
+  },
+  {
+    "code": "exu",
+    "instruction": "***for external use only***"
+  },
+  {
+    "code": "ext",
+    "instruction": "(* for external use only *)"
+  },
+  {
+    "code": "ex",
+    "instruction": "*for external use only*"
+  },
+  {
+    "code": "eryt",
+    "instruction": "immediately before meals"
+  },
+  {
+    "code": "erd",
+    "instruction": "ear drops"
+  },
+  {
+    "code": "dz",
+    "instruction": "for dizziness"
+  },
+  {
+    "code": "dw",
+    "instruction": "dissolved in water"
+  },
+  {
+    "code": "ds",
+    "instruction": "days"
+  },
+  {
+    "code": "dro",
+    "instruction": "*may cause drowsiness*"
+  },
+  {
+    "code": "dr2",
+    "instruction": "instil 2 drops"
+  },
+  {
+    "code": "dr1",
+    "instruction": "instil 1 drop"
+  },
+  {
+    "code": "dr",
+    "instruction": "drop(s)"
+  },
+  {
+    "code": "doc",
+    "instruction": "to be administered by the doctor"
+  },
+  {
+    "code": "diw",
+    "instruction": "dissolve in water"
+  },
+  {
+    "code": "dissolve",
+    "instruction": "dissolve in a teaspoonful of water/fruit juice"
+  },
+  {
+    "code": "disc",
+    "instruction": "***discard any remainder***"
+  },
+  {
+    "code": "d3",
+    "instruction": "instil 3 drops"
+  },
+  {
+    "code": "d2",
+    "instruction": "instil 2 drops"
+  },
+  {
+    "code": "'d1-2",
+    "instruction": "instil 1 or 2 drops"
+  },
+  {
+    "code": "d1",
+    "instruction": "instil one drop"
+  },
+  {
+    "code": "d",
+    "instruction": "daily"
+  },
+  {
+    "code": "cort",
+    "instruction": "*cortisone*"
+  },
+  {
+    "code": "cor",
+    "instruction": "with 1 tablet of corenza-c"
+  },
+  {
+    "code": "cool",
+    "instruction": "keep in the fridge"
+  },
+  {
+    "code": "cont",
+    "instruction": "with breakfast"
+  },
+  {
+    "code": "com",
+    "instruction": "*complete the course*"
+  },
+  {
+    "code": "colo",
+    "instruction": "before meals"
+  },
+  {
+    "code": "coar",
+    "instruction": "take 4tablets immediately then take 4tablets after 8hours then take 4tablets every twelve hours after"
+  },
+  {
+    "code": "co",
+    "instruction": "for cough"
+  },
+  {
+    "code": "clot",
+    "instruction": "gently apply 10-20drops into the mouth 3-4times daily swish then swallow"
+  },
+  {
+    "code": "ckk",
+    "instruction": "not for tto dispensing!"
+  },
+  {
+    "code": "ck",
+    "instruction": "codis cocktai"
+  },
+  {
+    "code": "cit",
+    "instruction": "dissolved in water"
+  },
+  {
+    "code": "cipr",
+    "instruction": "with or without meals"
+  },
+  {
+    "code": "cefr",
+    "instruction": "with or without meals"
+  },
+  {
+    "code": "cefa",
+    "instruction": "with food"
+  },
+  {
+    "code": "cef",
+    "instruction": "cephalosporin!"
+  },
+  {
+    "code": "cecl",
+    "instruction": "with meals. do not crush or cut"
+  },
+  {
+    "code": "cd",
+    "instruction": "causes drowsiness"
+  },
+  {
+    "code": "cc",
+    "instruction": "with meals"
+  },
+  {
+    "code": "cap",
+    "instruction": "capsule(s)"
+  },
+  {
+    "code": "c4",
+    "instruction": "take 4 capsules"
+  },
+  {
+    "code": "c3",
+    "instruction": "take 3 capsules"
+  },
+  {
+    "code": "c2",
+    "instruction": "take two capsules"
+  },
+  {
+    "code": "c12",
+    "instruction": "take 1 or 2 capsules"
+  },
+  {
+    "code": "c1",
+    "instruction": "take 1 capsules"
+  },
+  {
+    "code": "c",
+    "instruction": "for cough"
+  },
+  {
+    "code": "bt",
+    "instruction": "at bedtime"
+  },
+  {
+    "code": "bnos",
+    "instruction": "in each nostri"
+  },
+  {
+    "code": "bm",
+    "instruction": "between meals"
+  },
+  {
+    "code": "beye",
+    "instruction": "into both eyes"
+  },
+  {
+    "code": "bear",
+    "instruction": "in both ears "
+  },
+  {
+    "code": "bd",
+    "instruction": "twice a day"
+  },
+  {
+    "code": "bal",
+    "instruction": "(* balance of medicine *)"
+  },
+  {
+    "code": "b",
+    "instruction": "twice a day"
+  },
+  {
+    "code": "azo",
+    "instruction": "*urine becomes a red colour*"
+  },
+  {
+    "code": "augm",
+    "instruction": "immediately before meals"
+  },
+  {
+    "code": "ato",
+    "instruction": "apply the ointment"
+  },
+  {
+    "code": "atc",
+    "instruction": "apply the cream"
+  },
+  {
+    "code": "arth",
+    "instruction": "with food"
+  },
+  {
+    "code": "aq",
+    "instruction": "with water"
+  },
+  {
+    "code": "aps",
+    "instruction": "apply sparingly"
+  },
+  {
+    "code": "ap",
+    "instruction": "apply to the affected areas"
+  },
+  {
+    "code": "ant",
+    "instruction": "*antibiotic*complete course"
+  },
+  {
+    "code": "an",
+    "instruction": "**antibiotic**"
+  },
+  {
+    "code": "ampi",
+    "instruction": "1 hour or 2 hours after a meal"
+  },
+  {
+    "code": "amp",
+    "instruction": "ampoule"
+  },
+  {
+    "code": "amox",
+    "instruction": "immediately before a meal"
+  },
+  {
+    "code": "am",
+    "instruction": "after meals"
+  },
+  {
+    "code": "alt",
+    "instruction": "on alternate days"
+  },
+  {
+    "code": "als",
+    "instruction": "after each loose stool"
+  },
+  {
+    "code": "ale",
+    "instruction": "for allergies and sneezing"
+  },
+  {
+    "code": "after ea",
+    "instruction": "(* complete course *)"
+  },
+  {
+    "code": "af",
+    "instruction": "*anti-fungal * complete course"
+  },
+  {
+    "code": "aeye",
+    "instruction": "into the affected eye(s)"
+  },
+  {
+    "code": "aear",
+    "instruction": "into the affected ear(s)"
+  },
+  {
+    "code": "ac",
+    "instruction": "before food"
+  },
+  {
+    "code": "ab",
+    "instruction": "as before"
+  },
+  {
+    "code": "aaa",
+    "instruction": "apply to affected area"
+  },
+  {
+    "code": "aa",
+    "instruction": "*** avoid alcohol ***"
+  },
+  {
+    "code": "a1",
+    "instruction": "insert 1 applicatorful"
+  },
+  {
+    "code": "=",
+    "instruction": "and"
+  },
+  {
+    "code": "8t",
+    "instruction": "take eight(8) tablets"
+  },
+  {
+    "code": "8h",
+    "instruction": "eight hourly"
+  },
+  {
+    "code": "7.5",
+    "instruction": "one and a half measures(7.5ml)"
+  },
+  {
+    "code": "6h",
+    "instruction": "6 hourly"
+  },
+  {
+    "code": "68u",
+    "instruction": "every 6-8 hours"
+  },
+  {
+    "code": "5x",
+    "instruction": "five times"
+  },
+  {
+    "code": "5t",
+    "instruction": "take five (5) tablets"
+  },
+  {
+    "code": "4t",
+    "instruction": "take four (4) tablets "
+  },
+  {
+    "code": "4l",
+    "instruction": "take four medicine measures "
+  },
+  {
+    "code": "4h",
+    "instruction": "four hourly"
+  },
+  {
+    "code": "46u",
+    "instruction": "every 4-6 hours"
+  },
+  {
+    "code": "3x",
+    "instruction": "take three puffs"
+  },
+  {
+    "code": "3m",
+    "instruction": "three measures (15ml)"
+  },
+  {
+    "code": "3l",
+    "instruction": "take three medicine measures"
+  },
+  {
+    "code": "3h",
+    "instruction": "three hourly"
+  },
+  {
+    "code": "3b",
+    "instruction": "take three capsules"
+  },
+  {
+    "code": "3a",
+    "instruction": "take three tablets"
+  },
+  {
+    "code": "2x",
+    "instruction": "take two puffs"
+  },
+  {
+    "code": "2puff",
+    "instruction": "take 2 puffs"
+  },
+  {
+    "code": "2m",
+    "instruction": "two measures"
+  },
+  {
+    "code": "2l",
+    "instruction": "take two medicine measures"
+  },
+  {
+    "code": "2j",
+    "instruction": "two sachets dissolved in water"
+  },
+  {
+    "code": "2h",
+    "instruction": "two hourly"
+  },
+  {
+    "code": "2e",
+    "instruction": "take two dissolved in water"
+  },
+  {
+    "code": "2d",
+    "instruction": "instil two drops"
+  },
+  {
+    "code": "2b",
+    "instruction": "take two capsules"
+  },
+  {
+    "code": "2a",
+    "instruction": "take two tablets"
+  },
+  {
+    "code": "24h",
+    "instruction": "twenty four hourly"
+  },
+  {
+    "code": "23x",
+    "instruction": "take 2-3 puffs"
+  },
+  {
+    "code": "23l",
+    "instruction": "take 2-3 medicine measures"
+  },
+  {
+    "code": "23b",
+    "instruction": "take 2-3 capsules"
+  },
+  {
+    "code": "23a",
+    "instruction": "take 2-3 tablets"
+  },
+  {
+    "code": "1x",
+    "instruction": "take one puff"
+  },
+  {
+    "code": "1w",
+    "instruction": "chew one tablet"
+  },
+  {
+    "code": "1v",
+    "instruction": "take one dose (one level cap)"
+  },
+  {
+    "code": "1s",
+    "instruction": "take one sachet in water"
+  },
+  {
+    "code": "1puff",
+    "instruction": "take 1 puff"
+  },
+  {
+    "code": "1p",
+    "instruction": "apply one patch to skin weekly"
+  },
+  {
+    "code": "1no",
+    "instruction": "one at noon,"
+  },
+  {
+    "code": "1nk",
+    "instruction": "take 1 capsule at night"
+  },
+  {
+    "code": "1m",
+    "instruction": "one measure (5ml)"
+  },
+  {
+    "code": "1l",
+    "instruction": "take one medicine measures"
+  },
+  {
+    "code": "1j",
+    "instruction": "one sachet dissolved in water"
+  },
+  {
+    "code": "1i",
+    "instruction": "apply"
+  },
+  {
+    "code": "1hm",
+    "instruction": "one and a half measures(7.5ml)"
+  },
+  {
+    "code": "1h",
+    "instruction": "insert one per vagina"
+  },
+  {
+    "code": "1g",
+    "instruction": "suck one lozenge"
+  },
+  {
+    "code": "1f",
+    "instruction": "insert one per rectum"
+  },
+  {
+    "code": "1e",
+    "instruction": "take one dissolved in water"
+  },
+  {
+    "code": "1c",
+    "instruction": "take one tablet"
+  },
+  {
+    "code": "1b",
+    "instruction": "take one capsule"
+  },
+  {
+    "code": "1a",
+    "instruction": "take one tablet"
+  },
+  {
+    "code": "12x",
+    "instruction": "take 1-2 puffs"
+  },
+  {
+    "code": "12m",
+    "instruction": "one to two measures"
+  },
+  {
+    "code": "12l",
+    "instruction": "take 1-2 medicine measures"
+  },
+  {
+    "code": "12j",
+    "instruction": "1-2 sachets dissolved in water"
+  },
+  {
+    "code": "12h",
+    "instruction": "twelve hourly "
+  }
+]

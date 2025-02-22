@@ -1,233 +1,178 @@
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
-import { EmailService } from '@server/features/email/service';
+import {EmailService} from '@server/features/email/service';
 import prisma from "@server/lib/prisma";
 import {IUser} from "@src/types";
+import {UserService} from "@server/features/users/service";
 
-export class AuthService {
-    private emailService: EmailService;
-    
-    constructor() {
-        this.emailService = new EmailService();
+export class AuthService extends UserService {
+  private emailService: EmailService;
+
+  constructor() {
+    super()
+    this.emailService = new EmailService();
+  }
+
+  // User creation and validation methods
+
+  async validateUser(email: string, password: string): Promise<IUser | null> {
+    // Find the user by email
+    const user = await prisma.user.findUnique({
+      where: {email: email.toLowerCase()},
+      omit: {
+        salt: true
+      }
+    });
+
+    if (!user) {
+      return null;
     }
 
-    // User creation and validation methods
-    async createUser(userData: {
-        email: string;
-        roleId: string;
-        password: string;
-        firstName: string;
-        lastName: string;
-    }): Promise<IUser> {
-        // Generate a secure salt and hash the password
-        const salt = await bcrypt.genSalt(12);
-        const hashedPassword = await bcrypt.hash(userData.password, salt);
-
-        // Create the user in the database with the hashed password
-        const user = await prisma.user.create({
-            data: {
-                email: userData.email.toLowerCase(),
-                password: hashedPassword,
-                firstName: userData.firstName,
-                lastName: userData.lastName,
-                salt,
-                role: {
-                    connect: {
-                        id: userData.roleId
-                    }
-                }
-            },
-        });
-
-        // Remove sensitive data before returning
-        const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as IUser;
+    // Verify the password using bcrypt
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return null;
     }
 
-    async validateUser(email: string, password: string): Promise<IUser | null> {
-        // Find the user by email
-        const user = await prisma.user.findUnique({
-            where: { email: email.toLowerCase() },
-        });
+    // Remove sensitive data before returning
+    const {password:_, ...safeUser} = user;
+    return safeUser as IUser;
+  }
 
-        if (!user) {
-            return null;
-        }
+  // Password management methods
+  async verifyPassword(userId: string, password: string): Promise<boolean> {
+    const user = await prisma.user.findUnique({
+      where: {id: userId},
+    });
 
-        // Verify the password using bcrypt
-        const isValidPassword = await bcrypt.compare(password, user.password);
-        if (!isValidPassword) {
-            return null;
-        }
-
-        // Remove sensitive data before returning
-        const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as IUser;
+    if (!user) {
+      return false;
     }
 
-    // User retrieval methods
-    async findUserByEmail(email: string): Promise<IUser | null> {
-        const user = await prisma.user.findUnique({
-            where: { email: email.toLowerCase() },
-        });
+    return bcrypt.compare(password, user.password);
+  }
 
-        if (!user) {
-            return null;
-        }
+  async updatePassword(userId: string, newPassword: string): Promise<void> {
+    // Generate new salt and hash for the new password
+    const salt = await bcrypt.genSalt(12);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-        // Remove sensitive data
-        const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as IUser;
+    // Update the user's password in the database
+    await prisma.user.update({
+      where: {id: userId},
+      data: {
+        password: hashedPassword,
+        salt: salt,
+      },
+    });
+  }
+
+  // Password reset flow methods
+  async initiatePasswordReset(email: string): Promise<void> {
+    const user = await this.getUserByEmail(email);
+    if (!user) {
+      // Return silently to prevent email enumeration
+      return;
     }
 
-    async findUserById(id: string): Promise<IUser | null> {
-        const user = await prisma.user.findUnique({
-            where: { id },
-        });
+    // Generate a secure reset token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now
 
-        if (!user) {
-            return null;
-        }
+    // Hash the token before storing it
+    const hashedToken = crypto
+      .createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
 
-        // Remove sensitive data
-        const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as IUser;
+    // Store the hashed token and expiry in the database
+    await prisma.passwordReset.create({
+      data: {
+        userId: user.id,
+        token: hashedToken,
+        expiresAt: resetTokenExpiry,
+      },
+    });
+
+    // Send the reset email with the unhashed token
+    await this.emailService.sendPasswordResetEmail(
+      user.email,
+      resetToken,
+      user.firstName
+    );
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<boolean> {
+    // Hash the provided token to match against stored hash
+    const hashedToken = crypto
+      .createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+    // Find valid reset token
+    const resetRecord = await prisma.passwordReset.findFirst({
+      where: {
+        token: hashedToken,
+        expiresAt: {gt: new Date()},
+        used: false,
+      },
+      include: {user: true},
+    });
+
+    if (!resetRecord) {
+      return false;
     }
 
-    // Password management methods
-    async verifyPassword(userId: string, password: string): Promise<boolean> {
-        const user = await prisma.user.findUnique({
-            where: { id: userId },
-        });
+    // Generate new password hash
+    const salt = await bcrypt.genSalt(12);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-        if (!user) {
-            return false;
-        }
+    // Update password and mark token as used in a transaction
+    await prisma.$transaction([
+      prisma.user.update({
+        where: {id: resetRecord.userId},
+        data: {
+          password: hashedPassword,
+          salt: salt,
+        },
+      }),
+      prisma.passwordReset.update({
+        where: {id: resetRecord.id},
+        data: {used: true},
+      }),
+    ]);
 
-        return bcrypt.compare(password, user.password);
-    }
+    return true;
+  }
 
-    async updatePassword(userId: string, newPassword: string): Promise<void> {
-        // Generate new salt and hash for the new password
-        const salt = await bcrypt.genSalt(12);
-        const hashedPassword = await bcrypt.hash(newPassword, salt);
+  // Token management methods
+  async invalidateToken(userId: string): Promise<void> {
+    // Add token to blacklist or revoke refresh tokens
+    await prisma.userSession.updateMany({
+      where: {userId},
+      data: {isValid: false},
+    });
+  }
 
-        // Update the user's password in the database
-        await prisma.user.update({
-            where: { id: userId },
-            data: {
-                password: hashedPassword,
-                salt: salt,
-            },
-        });
-    }
+  // Session management methods
+  async createSession(userId: string, deviceInfo?: string): Promise<string> {
+    const session = await prisma.userSession.create({
+      data: {
+        userId,
+        deviceInfo,
+        lastActiveAt: new Date(),
+        isValid: true,
+      },
+    });
 
-    // Password reset flow methods
-    async initiatePasswordReset(email: string): Promise<void> {
-        const user = await this.findUserByEmail(email);
-        if (!user) {
-            // Return silently to prevent email enumeration
-            return;
-        }
+    return session.id;
+  }
 
-        // Generate a secure reset token
-        const resetToken = crypto.randomBytes(32).toString('hex');
-        const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now
+  async validateSession(sessionId: string): Promise<boolean> {
+    const session = await prisma.userSession.findUnique({
+      where: {id: sessionId},
+    });
 
-        // Hash the token before storing it
-        const hashedToken = crypto
-            .createHash('sha256')
-            .update(resetToken)
-            .digest('hex');
-
-        // Store the hashed token and expiry in the database
-        await prisma.passwordReset.create({
-            data: {
-                userId: user.id,
-                token: hashedToken,
-                expiresAt: resetTokenExpiry,
-            },
-        });
-
-        // Send the reset email with the unhashed token
-        await this.emailService.sendPasswordResetEmail(
-            user.email,
-            resetToken,
-            user.firstName
-        );
-    }
-
-    async resetPassword(token: string, newPassword: string): Promise<boolean> {
-        // Hash the provided token to match against stored hash
-        const hashedToken = crypto
-            .createHash('sha256')
-            .update(token)
-            .digest('hex');
-
-        // Find valid reset token
-        const resetRecord = await prisma.passwordReset.findFirst({
-            where: {
-                token: hashedToken,
-                expiresAt: { gt: new Date() },
-                used: false,
-            },
-            include: { user: true },
-        });
-
-        if (!resetRecord) {
-            return false;
-        }
-
-        // Generate new password hash
-        const salt = await bcrypt.genSalt(12);
-        const hashedPassword = await bcrypt.hash(newPassword, salt);
-
-        // Update password and mark token as used in a transaction
-        await prisma.$transaction([
-            prisma.user.update({
-                where: { id: resetRecord.userId },
-                data: {
-                    password: hashedPassword,
-                    salt: salt,
-                },
-            }),
-            prisma.passwordReset.update({
-                where: { id: resetRecord.id },
-                data: { used: true },
-            }),
-        ]);
-
-        return true;
-    }
-
-    // Token management methods
-    async invalidateToken(userId: string): Promise<void> {
-        // Add token to blacklist or revoke refresh tokens
-        await prisma.userSession.updateMany({
-            where: { userId },
-            data: { isValid: false },
-        });
-    }
-
-    // Session management methods
-    async createSession(userId: string, deviceInfo?: string): Promise<string> {
-        const session = await prisma.userSession.create({
-            data: {
-                userId,
-                deviceInfo,
-                lastActiveAt: new Date(),
-                isValid: true,
-            },
-        });
-
-        return session.id;
-    }
-
-    async validateSession(sessionId: string): Promise<boolean> {
-        const session = await prisma.userSession.findUnique({
-            where: { id: sessionId },
-        });
-
-        return session?.isValid ?? false;
-    }
+    return session?.isValid ?? false;
+  }
 }

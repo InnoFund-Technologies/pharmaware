@@ -1,9 +1,9 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import api from "@renderer/lib/api";
-import {IUser} from "@src/types";
+import {ISafeUser, IUser} from "@src/types";
 
 interface AuthState {
-  user: Omit<IUser, 'password' | 'salt'> | null;
+  user: ISafeUser | null;
   loading: boolean;
   error: string | null;
 }

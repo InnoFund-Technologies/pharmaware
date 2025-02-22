@@ -5,7 +5,7 @@ export async function deleteDrug(req: Request, res: Response) {
   const {id} = req.params;
   const service = new DrugService();
   try {
-    await service.deleteDrug(id);
+    await service.deleteDrug(+id);
     res.status(204).send(); // No content
   } catch (error) {
     console.error("Error deleting drug:", error);
