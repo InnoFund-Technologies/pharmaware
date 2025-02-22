@@ -1,14 +1,13 @@
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
-import { PrismaClient, User } from '@prisma/client';
 import { EmailService } from '@server/features/email/service';
+import prisma from "@server/lib/prisma";
+import {IUser} from "@src/types";
 
 export class AuthService {
-    private prisma: PrismaClient;
     private emailService: EmailService;
     
     constructor() {
-        this.prisma = new PrismaClient();
         this.emailService = new EmailService();
     }
 
@@ -19,13 +18,13 @@ export class AuthService {
         password: string;
         firstName: string;
         lastName: string;
-    }): Promise<User> {
+    }): Promise<IUser> {
         // Generate a secure salt and hash the password
         const salt = await bcrypt.genSalt(12);
         const hashedPassword = await bcrypt.hash(userData.password, salt);
 
         // Create the user in the database with the hashed password
-        const user = await this.prisma.user.create({
+        const user = await prisma.user.create({
             data: {
                 email: userData.email.toLowerCase(),
                 password: hashedPassword,
@@ -42,12 +41,12 @@ export class AuthService {
 
         // Remove sensitive data before returning
         const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as User;
+        return safeUser as IUser;
     }
 
-    async validateUser(email: string, password: string): Promise<User | null> {
+    async validateUser(email: string, password: string): Promise<IUser | null> {
         // Find the user by email
-        const user = await this.prisma.user.findUnique({
+        const user = await prisma.user.findUnique({
             where: { email: email.toLowerCase() },
         });
 
@@ -63,12 +62,12 @@ export class AuthService {
 
         // Remove sensitive data before returning
         const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as User;
+        return safeUser as IUser;
     }
 
     // User retrieval methods
-    async findUserByEmail(email: string): Promise<User | null> {
-        const user = await this.prisma.user.findUnique({
+    async findUserByEmail(email: string): Promise<IUser | null> {
+        const user = await prisma.user.findUnique({
             where: { email: email.toLowerCase() },
         });
 
@@ -78,11 +77,11 @@ export class AuthService {
 
         // Remove sensitive data
         const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as User;
+        return safeUser as IUser;
     }
 
-    async findUserById(id: string): Promise<User | null> {
-        const user = await this.prisma.user.findUnique({
+    async findUserById(id: string): Promise<IUser | null> {
+        const user = await prisma.user.findUnique({
             where: { id },
         });
 
@@ -92,12 +91,12 @@ export class AuthService {
 
         // Remove sensitive data
         const { password: _, salt: __, ...safeUser } = user;
-        return safeUser as User;
+        return safeUser as IUser;
     }
 
     // Password management methods
     async verifyPassword(userId: string, password: string): Promise<boolean> {
-        const user = await this.prisma.user.findUnique({
+        const user = await prisma.user.findUnique({
             where: { id: userId },
         });
 
@@ -114,7 +113,7 @@ export class AuthService {
         const hashedPassword = await bcrypt.hash(newPassword, salt);
 
         // Update the user's password in the database
-        await this.prisma.user.update({
+        await prisma.user.update({
             where: { id: userId },
             data: {
                 password: hashedPassword,
@@ -142,7 +141,7 @@ export class AuthService {
             .digest('hex');
 
         // Store the hashed token and expiry in the database
-        await this.prisma.passwordReset.create({
+        await prisma.passwordReset.create({
             data: {
                 userId: user.id,
                 token: hashedToken,
@@ -166,7 +165,7 @@ export class AuthService {
             .digest('hex');
 
         // Find valid reset token
-        const resetRecord = await this.prisma.passwordReset.findFirst({
+        const resetRecord = await prisma.passwordReset.findFirst({
             where: {
                 token: hashedToken,
                 expiresAt: { gt: new Date() },
@@ -184,15 +183,15 @@ export class AuthService {
         const hashedPassword = await bcrypt.hash(newPassword, salt);
 
         // Update password and mark token as used in a transaction
-        await this.prisma.$transaction([
-            this.prisma.user.update({
+        await prisma.$transaction([
+            prisma.user.update({
                 where: { id: resetRecord.userId },
                 data: {
                     password: hashedPassword,
                     salt: salt,
                 },
             }),
-            this.prisma.passwordReset.update({
+            prisma.passwordReset.update({
                 where: { id: resetRecord.id },
                 data: { used: true },
             }),
@@ -204,7 +203,7 @@ export class AuthService {
     // Token management methods
     async invalidateToken(userId: string): Promise<void> {
         // Add token to blacklist or revoke refresh tokens
-        await this.prisma.userSession.updateMany({
+        await prisma.userSession.updateMany({
             where: { userId },
             data: { isValid: false },
         });
@@ -212,7 +211,7 @@ export class AuthService {
 
     // Session management methods
     async createSession(userId: string, deviceInfo?: string): Promise<string> {
-        const session = await this.prisma.userSession.create({
+        const session = await prisma.userSession.create({
             data: {
                 userId,
                 deviceInfo,
@@ -225,7 +224,7 @@ export class AuthService {
     }
 
     async validateSession(sessionId: string): Promise<boolean> {
-        const session = await this.prisma.userSession.findUnique({
+        const session = await prisma.userSession.findUnique({
             where: { id: sessionId },
         });
 

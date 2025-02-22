@@ -1,4 +1,4 @@
-import prisma from "@main/prisma";
+import prisma from "@server/lib/prisma";
 import {IDrug} from "@src/types";
 
 export class DrugService {

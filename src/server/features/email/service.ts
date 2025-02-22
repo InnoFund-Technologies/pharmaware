@@ -2,6 +2,7 @@ import { createTransport, Transporter } from "nodemailer";
 import * as handlebars from "handlebars";
 import * as fs from "fs/promises";
 import * as path from "path";
+
 export class EmailService {
   private transporter: Transporter;
   private templates: Map<string, handlebars.TemplateDelegate>;

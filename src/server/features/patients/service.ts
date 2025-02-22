@@ -1,4 +1,4 @@
-import prisma from "@main/prisma";
+import prisma from "@server/lib/prisma";
 
 export class PatientService {
   getPatient(id: string) {
