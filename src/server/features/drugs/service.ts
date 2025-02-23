@@ -1,7 +1,10 @@
 import prisma from "@server/lib/prisma";
-import {IDrug} from "@src/types";
+import {Prisma} from "@prisma/client"
+import {IDrug, IManufacturer} from "@src/types";
+import {DosageService} from "@features/drugs/services/dosageService";
+import {TDosageForm, TDrug, TDrugCategory, TDrugForm} from "@features/drugs/middleware";
 
-export class DrugService {
+export class DrugService extends DosageService {
   // Get all drugs
   async getDrugs() {
     return prisma.drug.findMany({});
@@ -15,25 +18,48 @@ export class DrugService {
   }
 
   // Create a new drug
-  async createDrug(data: IDrug) {
+  async createDrug(data: TDrug) {
+    const {form, categoriesForDistribution, manufacturers, ...drug} = data
+
+    const forms = await this.getFormByCode(form)
+
+    const category = await this.getCategory({
+      code: categoriesForDistribution
+    })
+
+    const manufacturerIds = await this.getManufacturerByName(manufacturers)
+
+
+    if (!category || forms.length === 0 || manufacturerIds.length === 0) {
+      return null
+    }
+
     return prisma.drug.create({
       data: {
-        ...data,
-        dateRegistered: new Date(data.dateRegistered),
-        expiryDate: new Date(data.expiryDate),
+        ...drug,
+        forms: {
+          connect: forms.map(({id}) => ({id})),
+        },
+        manufacturers: {
+          connect: manufacturerIds.map(({id}) => ({id}))
+        },
+        category: {
+          connect: {
+            id: category.id
+          }
+        },
+        dateRegistered: data.dateRegistered ? new Date(data.dateRegistered) : new Date(),
+        expiryDate: data.expiryDate ? new Date(data.expiryDate) : new Date(),
       },
     });
   }
 
   // Create a new drug
-  async createDrugs(drugs: IDrug[]) {
-    return prisma.drug.createMany({
-      data: drugs.map((drug) => ({
-        ...drug,
-        dateRegistered: new Date(drug.dateRegistered), // Convert to Date object
-        expiryDate: new Date(drug.expiryDate), // Convert to Date object
-      })),
-    });
+  async createDrugs(drugs: TDrug[]) {
+    const data = await Promise.all(drugs.map(async (drug) => {
+      return this.createDrug(drug)
+    }))
+    return {count: data.length}
   }
 
   async updateDrug(
@@ -57,10 +83,96 @@ export class DrugService {
   }
 
   // Delete a drug by ID
-  async deleteDrug(id: number) {
+  async deleteDosage(id: number) {
     return prisma.drug.delete({
       where: {id},
     });
+  }
+
+  // Get all dosages
+  async getDosages() {
+    return prisma.dosage.findMany({});
+  }
+
+  // Get a single dosage by
+  async getDosage(key: { id?: number; code?: string }) {
+    const conditions: Prisma.DosageWhereInput[] = []; // Explicitly define type
+
+    if (key.id) conditions.push({id: key.id});
+    if (key.code) conditions.push({code: key.code});
+
+    return prisma.dosage.findFirst({
+      where: conditions.length > 0 ? {OR: conditions} : {}, // Ensure Prisma gets a valid object
+    });
+  }
+
+  // Create a new dosage
+  async createDosage(data: TDosageForm) {
+    return prisma.dosage.create({
+      data,
+    });
+  }
+
+  // Create a new dosages
+  async createDosages(data: TDosageForm[]) {
+    return prisma.dosage.createMany({
+      data,
+    });
+  }
+
+  async createCategory(data: TDrugCategory[]) {
+    return prisma.drugCategory.createMany({
+      data
+    })
+  }
+
+  async createDrugForms(data: TDrugForm[]) {
+    return prisma.drugForm.createMany({
+      data,
+      skipDuplicates: true,
+    })
+  }
+
+  // Get a single dosage by
+  async getFormByCode(codes: string[]) {
+    return prisma.drugForm.findMany({
+      where: {
+        code: {
+          in: codes,
+          mode: "insensitive"
+        }
+      }
+    });
+  }
+
+  // Get a single dosage by
+  async getCategory(key: { id?: number; code?: string }) {
+    const conditions: Prisma.DrugCategoryWhereInput[] = []; // Explicitly define type
+
+    if (key.id) conditions.push({id: key.id});
+    if (key.code) conditions.push({code: key.code});
+
+    return prisma.drugCategory.findFirst({
+      where: conditions.length > 0 ? {OR: conditions} : {}, // Ensure Prisma gets a valid object
+    });
+  }
+
+  // Get manufacturer by name
+  async getManufacturerByName(names: string[]) {
+    return prisma.manufacturer.findMany({
+      where: {
+        name: {
+          in: names,
+          mode: 'insensitive'
+        }
+      }
+    })
+  }
+
+  async createManufacturer(data: Omit<IManufacturer, 'id'>[]) {
+    return prisma.manufacturer.createMany({
+      data
+    })
   }
 
   // Search drugs by trade name or generic name
@@ -75,12 +187,6 @@ export class DrugService {
     });
   }
 
-  // Get drugs by manufacturer
-  async getDrugsByManufacturer(manufacturer: string) {
-    return prisma.drug.findMany({
-      where: {manufacturer: {contains: manufacturer, mode: 'insensitive'}},
-    });
-  }
 
   // Get drugs that are expiring soon (within a given number of days)
   async getExpiringDrugs(days: number) {
@@ -98,12 +204,6 @@ export class DrugService {
     });
   }
 
-  // Get drugs by category for distribution
-  async getDrugsByCategory(category: string) {
-    return prisma.drug.findMany({
-      where: {categoriesForDistribution: {contains: category, mode: 'insensitive'}},
-    });
-  }
 
   // Get drugs with pagination
   async getDrugsPaginated(skip: number, take: number) {

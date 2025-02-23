@@ -1,0 +1,194 @@
+[
+  {
+    "code": "Tab",
+    "form": "Tablet",
+    "description": "A solid dose form prepared by compression, often coated for easier swallowing.",
+    "category": "Solid"
+  },
+  {
+    "code": "Cap",
+    "form": "Capsule",
+    "description": "A shell (usually gelatin) containing powder, liquid, or granules.",
+    "category": "Solid"
+  },
+  {
+    "code": "Pow",
+    "form": "Powder",
+    "description": "A dry, finely divided substance for internal or external use.",
+    "category": "Solid"
+  },
+  {
+    "code": "Gra",
+    "form": "Granules",
+    "description": "Small particles or grains, often used for sustained-release formulations.",
+    "category": "Solid"
+  },
+  {
+    "code": "Loz",
+    "form": "Lozenge",
+    "description": "A solid preparation that dissolves slowly in the mouth.",
+    "category": "Solid"
+  },
+  {
+    "code": "Pil",
+    "form": "Pill",
+    "description": "A small, round solid dose form (less common today).",
+    "category": "Solid"
+  },
+  {
+    "code": "Pel",
+    "form": "Pellet",
+    "description": "A small, sterile solid mass for implantation or injection.",
+    "category": "Solid"
+  },
+  {
+    "code": "Imp",
+    "form": "Implant",
+    "description": "A solid form placed under the skin for slow release.",
+    "category": "Solid"
+  },
+  {
+    "code": "Sol",
+    "form": "Solution",
+    "description": "A homogeneous mixture of one or more substances dissolved in a solvent.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Sus",
+    "form": "Suspension",
+    "description": "A liquid containing undissolved particles that settle over time.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Syr",
+    "form": "Syrup",
+    "description": "A concentrated sugar solution containing the drug.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Elx",
+    "form": "Elixir",
+    "description": "A clear, sweetened hydro-alcoholic solution.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Tin",
+    "form": "Tincture",
+    "description": "An alcoholic or hydro-alcoholic solution of a drug.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Emu",
+    "form": "Emulsion",
+    "description": "A mixture of two immiscible liquids (e.g., oil and water).",
+    "category": "Liquid"
+  },
+  {
+    "code": "Lot",
+    "form": "Lotion",
+    "description": "A liquid preparation for external application to the skin.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Spr",
+    "form": "Spray",
+    "description": "A fine mist of liquid for topical or mucosal application.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Drp",
+    "form": "Drops",
+    "description": "A liquid form for instillation into the eyes, ears, or nose.",
+    "category": "Liquid"
+  },
+  {
+    "code": "Cre",
+    "form": "Cream",
+    "description": "A semi-solid emulsion for external application.",
+    "category": "Semi-Solid"
+  },
+  {
+    "code": "Oin",
+    "form": "Ointment",
+    "description": "A greasy semi-solid for external application, often with a petroleum base.",
+    "category": "Semi-Solid"
+  },
+  {
+    "code": "Gel",
+    "form": "Gel",
+    "description": "A semi-solid system with a liquid phase trapped in a polymer matrix.",
+    "category": "Semi-Solid"
+  },
+  {
+    "code": "Pas",
+    "form": "Paste",
+    "description": "A thick, stiff semi-solid with a high solid content.",
+    "category": "Semi-Solid"
+  },
+  {
+    "code": "Sup",
+    "form": "Suppository",
+    "description": "A solid form that melts at body temperature for rectal or vaginal use.",
+    "category": "Semi-Solid"
+  },
+  {
+    "code": "Pol",
+    "form": "Poultice",
+    "description": "A soft, moist mass applied to the skin for medicinal purposes.",
+    "category": "Semi-Solid"
+  },
+  {
+    "code": "Inj",
+    "form": "Injection",
+    "description": "A sterile solution or suspension for parenteral administration.",
+    "category": "Injectable"
+  },
+  {
+    "code": "Inf",
+    "form": "Infusion",
+    "description": "A large-volume injection administered slowly over time.",
+    "category": "Injectable"
+  },
+  {
+    "code": "Imp",
+    "form": "Implant",
+    "description": "A solid form placed under the skin for slow release.",
+    "category": "Injectable"
+  },
+  {
+    "code": "Inh",
+    "form": "Inhaler",
+    "description": "A device for delivering medication directly to the lungs.",
+    "category": "Other"
+  },
+  {
+    "code": "Neb",
+    "form": "Nebulizer",
+    "description": "A device that converts liquid medication into a fine mist for inhalation.",
+    "category": "Other"
+  },
+  {
+    "code": "Pat",
+    "form": "Patch",
+    "description": "A transdermal patch that delivers medication through the skin.",
+    "category": "Other"
+  },
+  {
+    "code": "Gar",
+    "form": "Gargle",
+    "description": "A liquid preparation for throat or mouth rinsing.",
+    "category": "Other"
+  },
+  {
+    "code": "Mou",
+    "form": "Mouthwash",
+    "description": "A liquid for oral hygiene or treatment of mouth conditions.",
+    "category": "Other"
+  },
+  {
+    "code": "Enm",
+    "form": "Enema",
+    "description": "A liquid or semi-solid form for rectal administration.",
+    "category": "Other"
+  }
+]
