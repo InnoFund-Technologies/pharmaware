@@ -1,6 +1,4 @@
 import {app, BrowserWindow, dialog, ipcMain, nativeTheme} from "electron";
-import {ExpressServer} from "@src/server";
-import {startServer} from "@server/automator";
 import fetchApi from "@server/lib/fetchApi";
 import * as dotenv from "dotenv";
 import * as path from "path"
@@ -16,22 +14,22 @@ declare const SPLASH_SCREEN_WEBPACK_ENTRY: string;
 
 let mainWindow: BrowserWindow;
 let splashScreen: BrowserWindow | null = null;
-let serverReady = false;
+// let serverReady = false;
 
 // Exit if running in Squirrel startup
 if (require("electron-squirrel-startup")) {
   app.quit();
 }
 
-const expressServer = new ExpressServer();
-
-startServer(expressServer).then(() => {
-  serverReady = true;
-});
+// const expressServer = new ExpressServer();
+//
+// startServer(expressServer).then(() => {
+//   serverReady = true;
+// });
 
 // Creating the splash screen window
 app.on("ready", () => {
-  if (!serverReady) {
+  // if (!serverReady) {
     splashScreen = new BrowserWindow({
       width: 900,
       height: 535,
@@ -45,7 +43,7 @@ app.on("ready", () => {
         preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
       },
     });
-  }
+  // }
   return splashScreen?.loadFile(SPLASH_SCREEN_WEBPACK_ENTRY);
 });
 
@@ -80,10 +78,10 @@ const createWindow = async () => {
   mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY).then(console.log);
 
   mainWindow.on("ready-to-show", () => {
-    if (serverReady) {
-      if (splashScreen) splashScreen.close();
-      if (mainWindow) mainWindow.show();
-    }
+    // if (serverReady) {
+    if (splashScreen) splashScreen.close();
+    if (mainWindow) mainWindow.show();
+    // }
   });
 
   if (process.env.NODE_ENV === "development") {
@@ -144,7 +142,7 @@ const cleanUrl = (baseUrl: string, url: string): string => {
 
 // API handler
 ipcMain.handle("fetch", async (_, url, options?: RequestInit) => {
-  const baseUrl = `http://localhost:${expressServer.port}/api`;
+  const baseUrl = `http://localhost:3001/api`;
   const fullUrl = cleanUrl(baseUrl, url);
   return await fetchApi(fullUrl, options)
 });

@@ -1,4 +1,4 @@
-import {UserService} from "@server/features/users/service";
+import {UserService} from "@features/users/service";
 import {Request, Response} from "express";
 
 

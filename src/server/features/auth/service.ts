@@ -1,9 +1,9 @@
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
-import {EmailService} from '@server/features/email/service';
+import {EmailService} from '@features/email/service';
 import prisma from "@server/lib/prisma";
 import {IUser} from "@src/types";
-import {UserService} from "@server/features/users/service";
+import {UserService} from "@features/users/service";
 
 export class AuthService extends UserService {
   private emailService: EmailService;

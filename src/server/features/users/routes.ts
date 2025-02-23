@@ -1,9 +1,9 @@
 import {Router} from 'express';
 import getUsers from './controllers/getUsers';
 import getUser from './controllers/getUser';
-import {updateUser} from "@server/features/users/controllers/updateUser";
-import {validateUser} from "@server/features/users/middleware";
-import createUser from "@server/features/users/controllers/createUser";
+import {updateUser} from "@features/users/controllers/updateUser";
+import {validateUser} from "@features/users/middleware";
+import createUser from "@features/users/controllers/createUser";
 
 const router = Router();
 

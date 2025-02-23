@@ -9,23 +9,65 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model DrugForm {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  form        String
+  description String
+  category    String
+  drug        Drug?  @relation(fields: [drugId], references: [id], onDelete: SetNull)
+  drugId      Int?
+}
+
+model Manufacturer {
+  id        Int       @id @default(autoincrement())
+  name      String
+  drugs     Drug[]
+  addresses Address[]
+}
+
+model DrugCategory {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  name        String
+  description String
+  drug        Drug?  @relation(fields: [drugId], references: [id], onDelete: SetNull)
+  drugId      Int?
+}
+
 model Drug {
-  id                        Int                @id @default(autoincrement())
-  tradeName                 String
-  genericName               String
-  registrationNo            String             @unique
-  qrCode                    String?
-  dateRegistered            DateTime
-  expiryDate                DateTime
-  form                      String
-  categoriesForDistribution String
-  strength                  String
-  manufacturer              String
-  applicantName             String
-  principalName             String
-  prescriptions             PrescriptionDrug[]
-  sales                     SaleDrug[]
-  drugDosage                DrugDosage[]
+  // ====== Unique Identifiers ======
+  id             Int     @id @default(autoincrement())
+  registrationNo String  @unique // Unique registration number for the drug
+  qrCode         String? // Optional QR code for tracking
+
+  // ====== Basic Drug Information ======
+  tradeName      String // Brand or trade name of the drug
+  genericName    String // Generic name of the drug
+  dateRegistered DateTime // Date the drug was registered
+  expiryDate     DateTime // Expiry date of the drug
+
+  // ====== System Controls ======
+  negativeDespense Boolean @default(false) // Indicates if the drug has negative dispense rules
+
+  // ====== Drug Classification ======
+  strength   String
+  forms      DrugForm[]
+  categories DrugCategory[]
+
+  // ====== Manufacturer Information ======
+  manufacturers Manufacturer[] // Manufacturer of the drug
+  applicantName String?
+  principalName String?
+
+  // ====== Related Entities ======
+  prescriptions PrescriptionDrug[] // List of prescriptions associated with this drug
+  sales         SaleDrug[] // List of sales associated with this drug
+  drugDosage    DrugDosage[] // List of dosage information for this drug
+
+  // ====== Timestamps ======
+  updatedAt DateTime @updatedAt // Timestamp for the last update
+  createdAt DateTime @default(now()) // Timestamp for when the drug was created
 }
 
 model Dosage {
@@ -126,12 +168,14 @@ model Patient {
 }
 
 model Address {
-  id        String  @id @default(cuid())
-  house     String
-  city      String
-  state     String?
-  petientId Int
-  patient   Patient @relation(fields: [petientId], references: [id], onDelete: Cascade)
+  id             String        @id @default(cuid())
+  house          String
+  city           String
+  state          String?
+  petientId      Int
+  patient        Patient       @relation(fields: [petientId], references: [id], onDelete: Cascade)
+  Manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
+  manufacturerId Int?
 }
 
 model NextOfKin {

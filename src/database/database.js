@@ -1894,23 +1894,6 @@ const database = {
             name: 'Assistant',
         },
     ],
-    operators: [
-        {
-            id: '0',
-            name: 'Brendon Chirume',
-            position: 'admin',
-        },
-        {
-            id: '1',
-            name: 'Lawrence Choto',
-            position: 'pharmacist',
-        },
-        {
-            id: '2',
-            name: 'Takudwza Maruwa',
-            position: 'operator',
-        },
-    ],
     purchasesInv: [
         {
             customer: 'Anna Walley',

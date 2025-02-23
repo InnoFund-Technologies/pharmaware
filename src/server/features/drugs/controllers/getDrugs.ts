@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import {DrugService} from "../service";
+import {DrugService} from "@features/drugs/service";
 
 export default async function getDrugs(req: Request, res: Response) {
   const service = new DrugService()

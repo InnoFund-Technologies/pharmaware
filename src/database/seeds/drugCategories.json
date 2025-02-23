@@ -1,0 +1,37 @@
+[
+  {
+    "code": "H.R.",
+    "name": "Household Remedies",
+    "description": "Household Remedies (H.R.)"
+  },
+  {
+    "code": "N.",
+    "name": "Narcotic Medicines",
+    "description": "Narcotic Medicines, (N.)"
+  },
+  {
+    "code": "P.I.M.",
+    "name": "Pharmacist Initiated Medicines",
+    "description": "Pharmacist Initiated Medicines, (P.I.M.)"
+  },
+  {
+    "code": "P.",
+    "name": "Pharmacy Medicines",
+    "description": "Pharmacy Medicines (P.)"
+  },
+  {
+    "code": "P.P.10",
+    "name": "Prescription Preparations 10th Schedule",
+    "description": "Prescription Preparations 10th Schedule, (P.P.10)"
+  },
+  {
+    "code": "P.P.",
+    "name": "Prescription Preparations 9th Schedule",
+    "description": "Prescription Preparations 9th Schedule, (P.P.)"
+  },
+  {
+    "code": "S.R.",
+    "name": "Specially Restricted Preparations",
+    "description": "Specially Restricted Preparations, (S.R.)"
+  }
+]

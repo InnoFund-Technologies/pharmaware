@@ -1,6 +1,8 @@
 import prisma from "@server/lib/prisma";
-import { PrismaClient } from '@prisma/client';
+import {PrismaClient} from '@prisma/client';
 import chalk from 'chalk';
+import path from "path";
+import webpackPaths from "@root/webpack.paths";
 
 // Define the seeder function type
 type SeederFunction = () => Promise<void>;
@@ -26,7 +28,7 @@ export class Seeder {
   // Register a new seeder function with optional dependencies
   register(name: string, seederFn: SeederFunction, options?: { dependsOn?: string[] }) {
     const dependencies = options?.dependsOn || [];
-    this.seeders.set(name, { seederFn, dependsOn: dependencies });
+    this.seeders.set(name, {seederFn, dependsOn: dependencies});
     logger.info(`Registered seeder: ${chalk.cyan(name)} ${dependencies.length > 0 ? `(depends on: ${dependencies.join(', ')})` : ''}`);
     return this;
   }
@@ -45,7 +47,7 @@ export class Seeder {
       const startTime = Date.now();
 
       for (const seederName of executionOrder) {
-        await this.runSeeder(seederName, options);
+        await this.runSeeder(seederName as keyof PrismaClient, options);
       }
 
       const duration = Date.now() - startTime;
@@ -70,7 +72,7 @@ export class Seeder {
 
     try {
       for (const seederName of executionOrder) {
-        await this.runSeeder(seederName, { clean: options.clean });
+        await this.runSeeder(seederName as keyof PrismaClient, {clean: options.clean});
       }
 
       const duration = Date.now() - startTime;
@@ -84,21 +86,42 @@ export class Seeder {
     }
   }
 
+  async reset() {
+    try {
+      logger.title('Resetting Database');
+
+      // Drop and recreate schema
+      await prisma.$executeRaw`DROP SCHEMA public CASCADE;`;
+      await prisma.$executeRaw`CREATE SCHEMA public;`;
+      logger.success('Database cleaned successfully');
+
+      // logger.title('Applying Migrations');
+
+
+    } catch (error) {
+      logger.error('Error occurred during reset');
+      console.error(error);
+      throw error;
+    } finally {
+      await prisma.$disconnect();
+    }
+  }
+
   // Clean all tables
   async cleanAll() {
     logger.title('Cleaning All Tables');
     const executionOrder = this.getExecutionOrder(Array.from(this.seeders.keys())).reverse();
 
     for (const name of executionOrder) {
-      await this.cleanTable(name);
+      await this.cleanTable(name as keyof PrismaClient);
     }
     logger.success('All tables cleaned successfully');
     logger.separator();
   }
 
   // Private method to run individual seeder
-  private async runSeeder(name: string, options: { clean?: boolean } = {}) {
-    const seeder = this.seeders.get(name);
+  private async runSeeder(name: keyof PrismaClient, options: { clean?: boolean } = {}) {
+    const seeder = this.seeders.get(name as string);
     if (!seeder) return;
 
     try {
@@ -153,14 +176,13 @@ export class Seeder {
   }
 
   // Clean a specific table
-  private async cleanTable(name: string) {
-    const model = name.charAt(0).toUpperCase() + name.slice(1);
-    if (prisma[name.toLowerCase() as keyof PrismaClient]) {
-      const table = prisma[name.toLowerCase() as keyof PrismaClient];
-      if ('deleteMany' in table) {
-        logger.warning(`Cleaning ${chalk.yellow.bold(model)} table...`);
-        await (table as any).deleteMany();
-        logger.success(`Cleaned ${chalk.yellow.bold(model)} table`);
+  private async cleanTable(name: keyof PrismaClient) {
+    const model = prisma[name]
+    if (model) {
+      if ('deleteMany' in model) {
+        logger.warning(`Cleaning ${chalk.yellow.bold(name)} table...`);
+        await (model as any).deleteMany();
+        logger.success(`Cleaned ${chalk.yellow.bold(name)} table`);
       }
     }
   }

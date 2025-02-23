@@ -63,3 +63,21 @@ export type IPatient = Prisma.PatientGetPayload<{
     _count: true;
   };
 }>;
+
+export type IDrugCategory = Prisma.DrugCategoryGetPayload<{
+  include: {
+    _count: true;
+  };
+}>;
+
+export type IDrugForm = Prisma.DrugFormGetPayload<{
+  include: {
+    _count: true;
+  };
+}>
+
+export type IManufacturer = Prisma.ManufacturerGetPayload<{
+  include: {
+    _count: true;
+  };
+}>

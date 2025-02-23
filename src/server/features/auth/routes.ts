@@ -2,7 +2,7 @@ import { Router } from "express";
 import {
   validateLoginInput,
   validateRegisterInput,
-} from "@server/features/auth/middleware";
+} from "@features/auth/middleware";
 import { authMiddleware } from "@server/middleware/auth";
 import { login } from "./controllers/login"; 
 import { register } from "./controllers/register";

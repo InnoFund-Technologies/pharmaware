@@ -1,7 +1,7 @@
 import * as jwt from "jsonwebtoken";
 import {ISafeUser} from "@src/types";
 import {NextFunction, Request, Response} from "express";
-import {UserService} from "@server/features/users/service";
+import {UserService} from "@features/users/service";
 
 interface TokenPayload {
   id: string;

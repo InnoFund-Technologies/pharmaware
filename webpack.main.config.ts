@@ -18,10 +18,12 @@ export const mainConfig: Configuration = {
   plugins,
   resolve: {
     alias: {
+      "@features": path.join(webpackPaths.serverPath, 'features'),
+      "@server": webpackPaths.serverPath,
       "@database": webpackPaths.dbPath,
       "@main": webpackPaths.mainPath,
       "@src": webpackPaths.srcPath,
-      "@server": webpackPaths.serverPath,
+      "@root": webpackPaths.rootPath,
       "@prisma/client": path.resolve(__dirname, "node_modules/@prisma/client"),
     },
     extensions: [".js", ".ts", ".jsx", ".tsx", ".css", ".json"],

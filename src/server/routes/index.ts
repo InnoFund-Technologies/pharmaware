@@ -1,9 +1,9 @@
 import {Application, Router} from "express";
-import {userRoutes} from "@server/features/users/routes";
-import {authRoutes} from "@server/features/auth/routes";
-import {drugRoutes} from "@server/features/drugs/routes";
-import {patientRoutes} from "@server/features/patients/routes";
-import {docsRoutes} from "@server/features/docs/routes";
+import {userRoutes} from "@features/users/routes";
+import {authRoutes} from "@features/auth/routes";
+import {drugRoutes} from "@features/drugs/routes";
+import {patientRoutes} from "@features/patients/routes";
+import {docsRoutes} from "@features/docs/routes";
 
 export function registerRoutes(app: Application): void {
   const apiRouter = Router();

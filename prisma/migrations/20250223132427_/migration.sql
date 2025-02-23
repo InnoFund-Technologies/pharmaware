@@ -1,25 +1,59 @@
+-- CreateEnum
+CREATE TYPE "MaritalStatus" AS ENUM ('SINGLE', 'MARRIED', 'DIVORCED', 'WIDOWED', 'OTHER');
+
+-- CreateTable
+CREATE TABLE "DrugForm" (
+    "id" SERIAL NOT NULL,
+    "code" TEXT NOT NULL,
+    "form" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "drugId" INTEGER,
+
+    CONSTRAINT "DrugForm_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Manufacturer" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+
+    CONSTRAINT "Manufacturer_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "DrugCategory" (
+    "id" SERIAL NOT NULL,
+    "code" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "drugId" INTEGER,
+
+    CONSTRAINT "DrugCategory_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateTable
 CREATE TABLE "Drug" (
     "id" SERIAL NOT NULL,
-    "tradeName" TEXT NOT NULL,
-    "genericName" TEXT NOT NULL,
     "registrationNo" TEXT NOT NULL,
     "qrCode" TEXT,
+    "tradeName" TEXT NOT NULL,
+    "genericName" TEXT NOT NULL,
     "dateRegistered" TIMESTAMP(3) NOT NULL,
     "expiryDate" TIMESTAMP(3) NOT NULL,
-    "form" TEXT NOT NULL,
-    "categoriesForDistribution" TEXT NOT NULL,
+    "negativeDespense" BOOLEAN NOT NULL DEFAULT false,
     "strength" TEXT NOT NULL,
-    "manufacturer" TEXT NOT NULL,
-    "applicantName" TEXT NOT NULL,
-    "principalName" TEXT NOT NULL,
+    "applicantName" TEXT,
+    "principalName" TEXT,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Drug_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Dosage" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "code" TEXT NOT NULL,
     "instruction" TEXT NOT NULL,
 
@@ -30,7 +64,7 @@ CREATE TABLE "Dosage" (
 CREATE TABLE "DrugDosage" (
     "id" TEXT NOT NULL,
     "drugId" INTEGER NOT NULL,
-    "dosageId" TEXT NOT NULL,
+    "dosageId" INTEGER NOT NULL,
 
     CONSTRAINT "DrugDosage_pkey" PRIMARY KEY ("id")
 );
@@ -99,7 +133,7 @@ CREATE TABLE "Patient" (
     "name" TEXT NOT NULL,
     "dateOfBirth" TIMESTAMP(3) NOT NULL,
     "gender" TEXT NOT NULL,
-    "maritalStatus" TEXT NOT NULL,
+    "maritalStatus" "MaritalStatus" NOT NULL,
     "primaryLanguage" TEXT NOT NULL,
     "religion" TEXT NOT NULL,
     "suffix" INTEGER,
@@ -118,6 +152,7 @@ CREATE TABLE "Address" (
     "city" TEXT NOT NULL,
     "state" TEXT,
     "petientId" INTEGER NOT NULL,
+    "manufacturerId" INTEGER,
 
     CONSTRAINT "Address_pkey" PRIMARY KEY ("id")
 );
@@ -217,12 +252,26 @@ CREATE TABLE "SaleDrug" (
 );
 
 -- CreateTable
+CREATE TABLE "_DrugToManufacturer" (
+    "A" INTEGER NOT NULL,
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_DrugToManufacturer_AB_pkey" PRIMARY KEY ("A","B")
+);
+
+-- CreateTable
 CREATE TABLE "_PermissionToRole" (
     "A" TEXT NOT NULL,
     "B" TEXT NOT NULL,
 
     CONSTRAINT "_PermissionToRole_AB_pkey" PRIMARY KEY ("A","B")
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DrugForm_code_key" ON "DrugForm"("code");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DrugCategory_code_key" ON "DrugCategory"("code");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Drug_registrationNo_key" ON "Drug"("registrationNo");
@@ -258,7 +307,16 @@ CREATE UNIQUE INDEX "MedicalRecord_petientId_key" ON "MedicalRecord"("petientId"
 CREATE UNIQUE INDEX "Account_petientId_key" ON "Account"("petientId");
 
 -- CreateIndex
+CREATE INDEX "_DrugToManufacturer_B_index" ON "_DrugToManufacturer"("B");
+
+-- CreateIndex
 CREATE INDEX "_PermissionToRole_B_index" ON "_PermissionToRole"("B");
+
+-- AddForeignKey
+ALTER TABLE "DrugForm" ADD CONSTRAINT "DrugForm_drugId_fkey" FOREIGN KEY ("drugId") REFERENCES "Drug"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "DrugCategory" ADD CONSTRAINT "DrugCategory_drugId_fkey" FOREIGN KEY ("drugId") REFERENCES "Drug"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "DrugDosage" ADD CONSTRAINT "DrugDosage_drugId_fkey" FOREIGN KEY ("drugId") REFERENCES "Drug"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -280,6 +338,9 @@ ALTER TABLE "Patient" ADD CONSTRAINT "Patient_addedBy_fkey" FOREIGN KEY ("addedB
 
 -- AddForeignKey
 ALTER TABLE "Address" ADD CONSTRAINT "Address_petientId_fkey" FOREIGN KEY ("petientId") REFERENCES "Patient"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Address" ADD CONSTRAINT "Address_manufacturerId_fkey" FOREIGN KEY ("manufacturerId") REFERENCES "Manufacturer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "NextOfKin" ADD CONSTRAINT "NextOfKin_petientId_fkey" FOREIGN KEY ("petientId") REFERENCES "Patient"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -313,6 +374,12 @@ ALTER TABLE "SaleDrug" ADD CONSTRAINT "SaleDrug_saleId_fkey" FOREIGN KEY ("saleI
 
 -- AddForeignKey
 ALTER TABLE "SaleDrug" ADD CONSTRAINT "SaleDrug_drugId_fkey" FOREIGN KEY ("drugId") REFERENCES "Drug"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_DrugToManufacturer" ADD CONSTRAINT "_DrugToManufacturer_A_fkey" FOREIGN KEY ("A") REFERENCES "Drug"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_DrugToManufacturer" ADD CONSTRAINT "_DrugToManufacturer_B_fkey" FOREIGN KEY ("B") REFERENCES "Manufacturer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_PermissionToRole" ADD CONSTRAINT "_PermissionToRole_A_fkey" FOREIGN KEY ("A") REFERENCES "Permission"("id") ON DELETE CASCADE ON UPDATE CASCADE;
