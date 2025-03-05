@@ -144,7 +144,7 @@ const cleanUrl = (baseUrl: string, url: string): string => {
 ipcMain.handle("fetch", async (_, url, options?: RequestInit) => {
   const baseUrl = `http://localhost:3001/api`;
   const fullUrl = cleanUrl(baseUrl, url);
-  return await fetchApi(fullUrl, options)
+  return await fetchApi(fullUrl, options);
 });
 
 // * get/set theme mode

@@ -5,24 +5,29 @@ import manufacturers from "@database/seeds/manufacturers.json"
 import drugs from "@database/seeds/drugs.json"
 import drugCategories from "@database/seeds/drugCategories.json"
 import prisma from "@server/lib/prisma";
-import {AuthService} from "@features/auth/service";
-import {TDrug} from "@features/drugs/middleware";
-import {DrugService} from "@features/drugs/service";
+// import {AuthService} from "@features/auth/service";
+import {TDrug} from "@features/drugs/middleware/drugMiddleware";
+import {ServiceFactory} from "@features/drugs/services";
 
-const drugService = new DrugService()
-const authService = new AuthService()
+const service = ServiceFactory.getInstance();
+const drugService = service.getDrugService();
+const dosageService = service.getDosageService();
+const categoryService = service.getCategoryService();
+// const authService = new AuthService()
+const formService = service.getFormService();
+const manufacturerService = service.getManufacturerService();
 
 async function main() {
   const seeder = new Seeder();
 
   await seeder.register('dosage', async () => {
-    await drugService.createDosages(dosages)
+    await dosageService.createDosages(dosages)
   }).register('drugCategory', async () => {
-    await drugService.createCategory(drugCategories)
+    await categoryService.createCategory(drugCategories)
   }).register('drugForms', async () => {
-    await drugService.createDrugForms(drugForms)
+    await formService.createDrugForms(drugForms)
   }).register('manufacturer', async () => {
-    await drugService.createManufacturer(manufacturers);
+    await manufacturerService.createManufacturers(manufacturers);
   }).register('drugs', async () => {
     await drugService.createDrugs(drugs as TDrug[]).then((res) => {
       console.log(res)

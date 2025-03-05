@@ -1,11 +1,14 @@
 import {Request, Response} from "express";
-import {DrugService} from "@features/drugs/service";
+import {ServiceFactory} from "@features/drugs/services";
 
 export async function updateDrug(req: Request, res: Response) {
   const {id} = req.params;
-  const service = new DrugService();
+
+  const service = ServiceFactory.getInstance()
+  const drugService = service.getDrugService();
+
   try {
-    const updatedDrug = await service.updateDrug(+id, req.body);
+    const updatedDrug = await drugService.updateDrug(+id, req.body);
     if (updatedDrug) {
       res.status(200).json(updatedDrug);
     } else {

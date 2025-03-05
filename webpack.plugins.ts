@@ -22,9 +22,9 @@ export const plugins = [
             {
                 from: path.resolve(
                   __dirname,
-                  'node_modules/.prisma/client/query_engine-windows.dll.node'
+                  'node_modules/.prisma/client/libquery_engine-debian-openssl-3.0.x.so.node'
                 ),
-                to: path.resolve(__dirname, '.webpack/main/query_engine-windows.dll.node'),
+                to: path.resolve(__dirname, '.webpack/main/libquery_engine-debian-openssl-3.0.x.so.node'),
             },
             {
                 from: path.resolve(webpackPaths.serverPath, "features/email/templates"),

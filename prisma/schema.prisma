@@ -35,6 +35,33 @@ model DrugCategory {
   drugId      Int?
 }
 
+model Unit {
+  id        Int            @id @default(autoincrement())
+  name      String         @unique // Unique unit name (e.g., "g", "mg", "mg/ml")
+  strengths DrugStrength[] // Reference to DrugStrength table
+
+  // ====== Timestamps ======
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model DrugStrength {
+  id        Int     @id @default(autoincrement())
+  drugId    Int // Foreign key to Drug
+  drug      Drug    @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  value     Float // Strength value (e.g., 60, 500, 5)
+  unitId    Int // Foreign key to Unit
+  unit      Unit    @relation(fields: [unitId], references: [id])
+  isPrimary Boolean @default(false) // Indicates if this is the primary strength
+
+  // ====== Timestamps ======
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  // ====== Unique Constraint ======
+  @@unique([drugId, value, unitId])
+}
+
 model Drug {
   // ====== Unique Identifiers ======
   id             Int     @id @default(autoincrement())
@@ -46,14 +73,17 @@ model Drug {
   genericName    String // Generic name of the drug
   dateRegistered DateTime // Date the drug was registered
   expiryDate     DateTime // Expiry date of the drug
+  quantity       Decimal  @default(0)
 
   // ====== System Controls ======
-  negativeDespense Boolean @default(false) // Indicates if the drug has negative dispense rules
+  negativeDispense Boolean @default(false) // Indicates if the drug has negative dispense rules
+  hasPrePacks      Boolean @default(false)
 
   // ====== Drug Classification ======
-  strength   String
+  strength   DrugStrength[]
   forms      DrugForm[]
   categories DrugCategory[]
+  dosages    DrugDosage[] // List of dosage information for this drug
 
   // ====== Manufacturer Information ======
   manufacturers Manufacturer[] // Manufacturer of the drug
@@ -63,7 +93,6 @@ model Drug {
   // ====== Related Entities ======
   prescriptions PrescriptionDrug[] // List of prescriptions associated with this drug
   sales         SaleDrug[] // List of sales associated with this drug
-  drugDosage    DrugDosage[] // List of dosage information for this drug
 
   // ====== Timestamps ======
   updatedAt DateTime @updatedAt // Timestamp for the last update

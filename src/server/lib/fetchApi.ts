@@ -18,10 +18,7 @@ export default async function fetchApi(url: string, options?: RequestInit) {
     if (response.ok) {
       return response.json()
     }
-    return console.error('Failed to fetch data')
-  }).catch((error) => {
-    console.error('An error occurred', error)
-    throw error
-  })
+    return console.error('Failed to fetch data');
+  }).catch((error) => error)
 
 }

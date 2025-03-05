@@ -4,11 +4,22 @@ import api from "@lib/api";
 
 export const fetchPatients = createAsyncThunk(
   "patients/fetchPatients",
-  async () => api.get<IPatient[]>("patients"),
+  async () => {
+    try {
+      const patients = await api.get<IPatient[]>("patients");
+      if (patients) {
+        return patients;
+      }
+      return []
+    } catch (error) {
+      console.log(error)
+      return []
+    }
+  },
 );
 
 const initialState: {
-  patients: IPatient[];
+  patients: IPatient[] | [];
   status: 'idle' | 'loading' | 'succeeded' | 'failed'
   error?: string | null
 } = {
@@ -26,7 +37,7 @@ const patientsSlice = createSlice({
       .addCase(fetchPatients.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(fetchPatients.fulfilled, (state, action: { payload: IPatient[] }) => {
+      .addCase(fetchPatients.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.patients = action.payload;
       })
