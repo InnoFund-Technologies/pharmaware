@@ -2,85 +2,120 @@ import {Button, Container, Toolbar} from "@mui/material";
 import Header from "@components/layout/header";
 import {PersonAdd} from "@mui/icons-material";
 import * as React from 'react';
-import {DataGrid, GridColDef,} from '@mui/x-data-grid';
-import {IPatient} from "@src/types";
+import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
 import Modal from "@components/modal";
 import {openModal} from "@redux/appActions/modalSlice";
-import {fetchPatients} from "@redux/slices/patientsSlice";
+import {fetchDrugs} from "@redux/slices/drugsSlice"; // Assuming you have a slice for drugs
 
-const columns: GridColDef<IPatient>[] = [
+const columns: GridColDef[] = [
     {
         field: 'id',
         headerName: 'ID',
         width: 70,
-    }, {
-        field: 'name',
-        headerName: 'Name',
-        width: 200
-    }, {
-        field: 'dateOfBirth',
-        headerName: 'D.O.B',
-    }, {
-        field: 'gender',
-        headerName: 'Gender',
-        width: 100
-    }, {
-        field: 'mobile',
-        headerName: 'Contact',
+    },
+    {
+        field: 'registrationNo',
+        headerName: 'Registration No',
+        width: 150,
+    },
+    {
+        field: 'qrCode',
+        headerName: 'QR Code',
+        width: 150,
+    },
+    {
+        field: 'tradeName',
+        headerName: 'Trade Name',
+        width: 200,
+    },
+    {
+        field: 'genericName',
+        headerName: 'Generic Name',
+        width: 200,
+    },
+    {
+        field: 'dateRegistered',
+        headerName: 'Date Registered',
+        width: 150,
+        type: 'date',
+    },
+    {
+        field: 'expiryDate',
+        headerName: 'Expiry Date',
+        width: 150,
+        type: 'date',
+    },
+    {
+        field: 'quantity',
+        headerName: 'Quantity',
+        width: 100,
         type: 'number',
-        width: 150
-    }, {
-        field: 'medicalAidNumber',
-        headerName: 'Medical Aid',
-    }, {
-        field: 'primaryLanguage',
-        headerName: 'Language',
-    }, {
-        field: 'religion',
-        headerName: 'Religion',
-    }, {
-        field: 'maritalStatus',
-        headerName: 'Status',
-    }, {
-        field: 'nextOfKin',
-        headerName: 'Next of kin',
-        width: 150
-    }, {
-        field: 'nextOfKinTelephone',
-        headerName: 'Kin contact',
+    },
+    {
+        field: 'negativeDispense',
+        headerName: 'Negative Dispense',
+        width: 150,
+        type: 'boolean',
+    },
+    {
+        field: 'hasPrePacks',
+        headerName: 'Has Pre-Packs',
+        width: 150,
+        type: 'boolean',
+    },
+    {
+        field: 'applicantName',
+        headerName: 'Applicant Name',
+        width: 200,
+    },
+    {
+        field: 'principalName',
+        headerName: 'Principal Name',
+        width: 200,
+    },
+    {
+        field: 'updatedAt',
+        headerName: 'Last Updated',
+        width: 150,
+        type: 'dateTime',
+    },
+    {
+        field: 'createdAt',
+        headerName: 'Created At',
+        width: 150,
+        type: 'dateTime',
     },
 ];
 
-export default function Patients() {
+export default function Drugs() {
     const dispatch = useAppDispatch()
-    const {patients, status, error} = useAppSelector((state) => state.patients)
+    const {drugs, status, error} = useAppSelector((state) => state.drugs)
 
     React.useEffect(() => {
-        console.log({patients, status, error});
-        if (status !== "succeeded") dispatch(fetchPatients());
+        console.log({drugs, status, error});
+        if (status !== "succeeded") dispatch(fetchDrugs());
     }, [dispatch]);
 
     return (
         <Container>
             <Header
-                // searchFunc={handleTableSearchFunc('patient_list_table')}
-                header="Patients"
+                header="Drugs"
             />
 
             <Toolbar>
                 <Button
                     variant="contained"
                     endIcon={<PersonAdd/>}
-                    onClick={() => openModal('create-patient')}
+                    onClick={() => openModal('create-drug')}
                 >
-                    Add New Patient
+                    Add New Drug
                 </Button>
             </Toolbar>
 
             <div style={{height: '100%', width: '100%'}}>
                 <DataGrid
-                    rows={patients}
+                    rows={drugs}
                     columns={columns}
                     initialState={{
                         pagination: {
@@ -91,12 +126,11 @@ export default function Patients() {
                         console.log(d.row)
                         return true
                     }}
-                    // onRowDoubleClick={onDbClick}
                     pageSizeOptions={[5, 10]}
                     checkboxSelection
                 />
             </div>
-            <Modal open={"create-patient"}>
+            <Modal open={"create-drug"}>
                 <div>
                     this is the modal
                 </div>

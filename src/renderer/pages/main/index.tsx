@@ -1,57 +1,40 @@
 import * as React from "react";
-import { Box, Container, Grid2 as Grid, Typography } from "@mui/material";
+import {Container, Grid2 as Grid} from "@mui/material";
 // import StatusBarSpinner from "@components/main/StatusBarSpinner";
-import { Item } from "@components/ui/item";
+import {Item} from "@components/ui/item";
 import QuickLinks from "@components/main/navigation";
 import MainSearch from "@components/main/searchbar";
 import ActivationStatus from "@components/main/notice";
+import StatusBar from "@components/layout/statusBar";
 // import useKeyboardShortcuts from "../common/hooks/useKeyboardShortcuts";
 
- 
+
 const Main = () => {
-  // useKeyboardShortcuts([
-  //     {key: 's', action: () => console.log('s presses')},
-  // ]);
+   // useKeyboardShortcuts([
+   //     {key: 's', action: () => console.log('s presses')},
+   // ]);
 
-  //   const { textFormat } = useDateFormatter();
+   //   const { textFormat } = useDateFormatter();
 
-  return (
-    <Container sx={{ overflow: "auto" }}>
-      <ActivationStatus />
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 5, lg: 6 }}>
-          <Item>
-            <MainSearch />
-          </Item>
-        </Grid>
-        <Grid size={{ xs: 5, lg: 6 }}>
-          <Item>
-            <QuickLinks />
-          </Item>
-        </Grid>
-        {/* <StatusBarSpinner /> */}
-      </Grid>
-      <Box
-        sx={{
-          position: "fixed",
-          width: "100%",
-          height: 25,
-          bottom: 0,
-          right: 0,
-          px: 1,
-          bgcolor: "#0056b3",
-        }}
-      >
-        <Typography
-          color="text.secondary"
-          variant="subtitle2"
-          sx={{ lineHeight: "25px" }}
-        >
-          {/* {textFormat.format(new Date()).replace("at", "|")} */}
-        </Typography>
-      </Box>
-    </Container>
-  );
+   return (
+      <Container sx={{overflow: "auto"}}>
+         <ActivationStatus/>
+         <Grid container spacing={2}>
+            <Grid size={{xs: 5, lg: 6}}>
+               <Item>
+                  <MainSearch/>
+               </Item>
+            </Grid>
+            <Grid size={{xs: 5, lg: 6}}>
+               <Item>
+                  <QuickLinks/>
+               </Item>
+            </Grid>
+            {/* <StatusBarSpinner /> */}
+         </Grid>
+         <StatusBar/>
+      </Container>
+   );
 };
 
 export default Main;
