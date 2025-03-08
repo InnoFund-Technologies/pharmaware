@@ -22,12 +22,11 @@ export const signIn = createAsyncThunk(
     {rejectWithValue}
   ) => {
     try {
-      const response = await api.post<IUser>(
-        "login",
-        credentials
-      );
+      const response = await window.electron.login(credentials)
 
-      return response.data;
+      console.log(response);
+
+      return null
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "An error occurred";

@@ -161,10 +161,46 @@ ipcMain.handle("fetch", async (_, url, options?: RequestInit) => {
 
         return response.json();
     } catch (error) {
-        console.error(error);
-        return error
+        console.error('API request failed:', error);
+        if (error instanceof Error)
+            return {error: error.message || 'Request failed'};
     }
 });
+
+// login handler
+ipcMain.handle("login", async (_, credentials: { email: string, password: string }) => {
+    try {
+        const response = await fetch('http://localhost:3001/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify(credentials),
+        });
+
+        const data = await response.json();
+
+        // Check if this is a successful login response
+        if (data.message === "Login successful" && data.token) {
+            // Store the JWT token securely in the cookie
+            await session.defaultSession.cookies.set({
+                url: 'login',
+                name: 'jwtToken',
+                value: data.token,
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                expirationDate: 3600 // 1 hour expiration or adjust based on your token's expiry
+            });
+
+            // Return only the user data, excluding the token
+            return {user: data.user};
+        }
+
+        return data;
+    } catch (error) {
+        console.error('API request failed:', error);
+        if (error instanceof Error)
+            return {error: error.message || 'Request failed'};
+    }
+})
+
 
 // * get/set theme mode
 

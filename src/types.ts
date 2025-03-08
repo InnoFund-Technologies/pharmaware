@@ -18,6 +18,7 @@ declare global {
             getAuthToken: () => void;
             setAuthToken: (token: string) => string;
             fetch: (endpoint: string, data?: RequestInit) => Promise<Response>;
+            login: (credentials: { email: string, password: string }) => Promise<{ user: IUser } | { error: string }>;
         };
     }
 }

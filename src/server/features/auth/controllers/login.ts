@@ -3,7 +3,7 @@ import {generateToken} from "@server/middleware/auth";
 import {AuthService} from "../service";
 
 export async function login(req: Request, res: Response): Promise<void> {
-  const service = new AuthService
+  const service = new AuthService()
   try {
     const {email, password} = req.body;
 
