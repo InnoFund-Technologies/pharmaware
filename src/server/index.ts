@@ -80,7 +80,6 @@ export class ExpressServer implements IExpressServer {
     this.app.set("case sensitive routing", true);
 
     // Body parser middleware
-    this.app.use(json());
     this.app.use(urlencoded({extended: true}));
     // this.app.use(helmet());
     this.app.use(json());

@@ -30,8 +30,9 @@ export const validateRegisterInput = async (
                     field: err.path.join('.')
                 }))
             });
+        } else {
+            next(error);
         }
-        next(error);
     }
 };
 

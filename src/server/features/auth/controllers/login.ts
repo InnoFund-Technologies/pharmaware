@@ -7,8 +7,6 @@ export async function login(req: Request, res: Response): Promise<void> {
   try {
     const {email, password} = req.body;
 
-    console.log(email, password)
-
     // Authenticate user
     const user = await service.validateUser(email, password);
     if (!user) {

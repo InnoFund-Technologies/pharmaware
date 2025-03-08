@@ -170,8 +170,12 @@ ipcMain.handle("fetch", async (_, url, options?: RequestInit) => {
 // login handler
 ipcMain.handle("login", async (_, credentials: { email: string, password: string }) => {
     try {
+        console.log('Credentials: ', credentials)
         const response = await fetch('http://localhost:3001/api/auth/login', {
             method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
             body: JSON.stringify(credentials),
         });
 
@@ -181,12 +185,12 @@ ipcMain.handle("login", async (_, credentials: { email: string, password: string
         if (data.message === "Login successful" && data.token) {
             // Store the JWT token securely in the cookie
             await session.defaultSession.cookies.set({
-                url: 'login',
+                url: 'http://localhost:3001',
                 name: 'jwtToken',
                 value: data.token,
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
-                expirationDate: 3600 // 1 hour expiration or adjust based on your token's expiry
+                expirationDate: Math.floor(Date.now() / 1000) + 3600 // Current time + 1 hour
             });
 
             // Return only the user data, excluding the token
