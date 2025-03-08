@@ -12,7 +12,7 @@
     "lint": "eslint --ext .ts,.tsx .",
     "server:dev": "nodemon -r tsconfig-paths/register --exec ts-node src/server/startServer.ts",
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
-    "docs:dev": "yarn --cwd docs docs:start",
+    "docs:dev": "yarn --cwd docs docs:dev",
     "docs:build": "yarn --cwd docs docs:build"
   },
   "devDependencies": {
