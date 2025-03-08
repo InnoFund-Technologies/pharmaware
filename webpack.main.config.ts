@@ -24,7 +24,6 @@ export const mainConfig: Configuration = {
       "@main": webpackPaths.mainPath,
       "@src": webpackPaths.srcPath,
       "@root": webpackPaths.rootPath,
-      "@prisma/client": path.resolve(__dirname, "node_modules/@prisma/client"),
     },
     extensions: [".js", ".ts", ".jsx", ".tsx", ".css", ".json"],
   },

@@ -1,6 +1,6 @@
 import prisma from "@server/lib/prisma";
 import {Prisma} from "@prisma/client";
-import {TDrugCategory} from "@features/drugs/middleware";
+import {TDrugCategory} from "@features/drugs/middleware/categoryMiddleware";
 
 export class DrugCategoryService {
    // Get a single category

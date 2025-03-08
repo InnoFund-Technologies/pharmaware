@@ -6,9 +6,9 @@ export const fetchPatients = createAsyncThunk(
   "patients/fetchPatients",
   async () => {
     try {
-      const patients = await api.get<IPatient[]>("patients");
-      if (patients) {
-        return patients;
+      const response = await api.get<IPatient[]>("patients");
+      if (response.data) {
+        return response.data;
       }
       return []
     } catch (error) {

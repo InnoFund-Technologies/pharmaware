@@ -23,7 +23,7 @@ async function main() {
   await seeder.register('dosage', async () => {
     await dosageService.createDosages(dosages)
   }).register('drugCategory', async () => {
-    await categoryService.createCategory(drugCategories)
+    await categoryService.createCategories(drugCategories)
   }).register('drugForms', async () => {
     await formService.createDrugForms(drugForms)
   }).register('manufacturer', async () => {

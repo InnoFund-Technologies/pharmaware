@@ -1,11 +1,10 @@
-import {app, BrowserWindow, dialog, ipcMain, nativeTheme} from "electron";
-import fetchApi from "@server/lib/fetchApi";
+import {app, BrowserWindow, dialog, ipcMain, nativeTheme, session} from "electron";
 import * as dotenv from "dotenv";
 import * as path from "path"
 import webpackPaths from "@root/webpack.paths";
 
 dotenv.config({
-  path: path.join(webpackPaths.rootPath, '.env')
+    path: path.join(webpackPaths.rootPath, '.env')
 });
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
@@ -18,7 +17,7 @@ let splashScreen: BrowserWindow | null = null;
 
 // Exit if running in Squirrel startup
 if (require("electron-squirrel-startup")) {
-  app.quit();
+    app.quit();
 }
 
 // const expressServer = new ExpressServer();
@@ -29,66 +28,66 @@ if (require("electron-squirrel-startup")) {
 
 // Creating the splash screen window
 app.on("ready", () => {
-  // if (!serverReady) {
+    // if (!serverReady) {
     splashScreen = new BrowserWindow({
-      width: 900,
-      height: 535,
-      center: true,
-      paintWhenInitiallyHidden: true,
-      title: "Application is currently initializing...",
-      frame: false,
-      maximizable: false,
-      resizable: false,
-      webPreferences: {
-        preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
-      },
+        width: 900,
+        height: 535,
+        center: true,
+        paintWhenInitiallyHidden: true,
+        title: "Application is currently initializing...",
+        frame: false,
+        maximizable: false,
+        resizable: false,
+        webPreferences: {
+            preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
+        },
     });
-  // }
-  return splashScreen?.loadFile(SPLASH_SCREEN_WEBPACK_ENTRY);
+    // }
+    return splashScreen?.loadFile(SPLASH_SCREEN_WEBPACK_ENTRY);
 });
 
 // minimize splash screen
 
 ipcMain.on("minimize-splash", () => {
-  if (splashScreen?.isMinimized()) {
-    splashScreen.restore();
-  } else {
-    splashScreen?.minimize();
-  }
+    if (splashScreen?.isMinimized()) {
+        splashScreen.restore();
+    } else {
+        splashScreen?.minimize();
+    }
 });
 
 /**
  * Main window for the application
  */
 const createWindow = async () => {
-  // Create the browser window.
-  mainWindow = new BrowserWindow({
-    width: 1024,
-    height: 728,
-    minWidth: 1024,
-    minHeight: 728,
-    show: false,
-    frame: false,
-    webPreferences: {
-      preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
-    },
-  });
+    // Create the browser window.
+    mainWindow = new BrowserWindow({
+        width: 1024,
+        height: 728,
+        minWidth: 1024,
+        minHeight: 728,
+        show: false,
+        frame: false,
+        webPreferences: {
+            preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
+        },
+    });
 
-  // and load the index.html of the app.
-  mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY).then(console.log);
+    // and load the index.html of the app.
+    mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY).then(console.log);
 
-  mainWindow.on("ready-to-show", () => {
-    // if (serverReady) {
-    if (splashScreen) splashScreen.close();
-    if (mainWindow) mainWindow.show();
-    // }
-  });
+    mainWindow.on("ready-to-show", () => {
+        // if (serverReady) {
+        if (splashScreen) splashScreen.close();
+        if (mainWindow) mainWindow.show();
+        // }
+    });
 
-  if (process.env.NODE_ENV === "development") {
+    if (process.env.NODE_ENV === "development") {
+        mainWindow.webContents.openDevTools();
+    }
+    // Open the DevTools.
     mainWindow.webContents.openDevTools();
-  }
-  // Open the DevTools.
-  mainWindow.webContents.openDevTools();
 };
 
 // This method will be called when Electron has finished
@@ -102,80 +101,100 @@ app.on("ready", createWindow);
 
 // event listeners from Renderer process
 ipcMain.on("get-directory", async (event: Electron.IpcMainEvent) => {
-  const result = await dialog.showOpenDialog(mainWindow, {
-    properties: ["openDirectory"],
-  });
-  return event.reply("set-directory", result.filePaths);
+    const result = await dialog.showOpenDialog(mainWindow, {
+        properties: ["openDirectory"],
+    });
+    return event.reply("set-directory", result.filePaths);
 });
 
 // screen resize and restoration
 ipcMain.on("window-action", (event, action) => {
-  const window = BrowserWindow.fromWebContents(event.sender);
-  if (!window) return;
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window) return;
 
-  switch (action) {
-    case "minimize":
-      window.minimize();
-      break;
-    case "maximize":
-      if (window.isMaximized()) window.unmaximize();
-      else window.maximize();
-      break;
-    case "close":
-      window.close();
-      break;
-  }
+    switch (action) {
+        case "minimize":
+            window.minimize();
+            break;
+        case "maximize":
+            if (window.isMaximized()) window.unmaximize();
+            else window.maximize();
+            break;
+        case "close":
+            window.close();
+            break;
+    }
 });
 
 ipcMain.handle("window-is-maximized", () => {
-  return mainWindow?.isMaximized();
+    return mainWindow?.isMaximized();
 });
 
 const cleanUrl = (baseUrl: string, url: string): string => {
-  // Ensure baseUrl ends with a single slash and url starts without a slash
-  const normalizedBaseUrl = baseUrl.replace(/\/+$/, ""); // Remove trailing slashes
-  const normalizedUrl = url.replace(/^\/+/, ""); // Remove leading slashes
+    // Ensure baseUrl ends with a single slash and url starts without a slash
+    const normalizedBaseUrl = baseUrl.replace(/\/+$/, ""); // Remove trailing slashes
+    const normalizedUrl = url.replace(/^\/+/, ""); // Remove leading slashes
 
-  // Combine baseUrl and url, then replace multiple slashes with a single slash
-  return `${normalizedBaseUrl}/${normalizedUrl}`.replace(/\/+/g, "/");
+    // Combine baseUrl and url, then replace multiple slashes with a single slash
+    return `${normalizedBaseUrl}/${normalizedUrl}`.replace(/\/+/g, "/");
 };
 
 // API handler
 ipcMain.handle("fetch", async (_, url, options?: RequestInit) => {
-  const baseUrl = `http://localhost:3001/api`;
-  const fullUrl = cleanUrl(baseUrl, url);
-  return await fetchApi(fullUrl, options);
+    const baseUrl = `http://localhost:3001/api`;
+    const fullUrl = cleanUrl(baseUrl, url);
+    const [token] = await session.defaultSession.cookies.get({name: 'jwtToken'});
+    const defaultHeaders = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token?.value}`
+    }
+    const headers = {...defaultHeaders, ...options?.headers};
+
+    const fetchOptions: RequestInit = {
+        method: options?.method || 'GET',
+        headers,
+        body: options?.body as string | null | undefined
+    };
+
+    try {
+        const response = await fetch(fullUrl, fetchOptions);
+
+        return response.json();
+    } catch (error) {
+        console.error(error);
+        return error
+    }
 });
 
 // * get/set theme mode
 
 ipcMain.on("set-themeMode", (_, mode: "system" | "light" | "dark") => {
-  nativeTheme.themeSource = mode;
+    nativeTheme.themeSource = mode;
 });
 
 ipcMain.on("get-app-version", (event) => {
-  event.reply("set-app-version", process.env.npm_package_version);
+    event.reply("set-app-version", process.env.npm_package_version);
 });
 
 ipcMain.on("get-themeMode", async (event, channel: "set-themeMode") => {
-  event.reply(channel, nativeTheme.themeSource);
+    event.reply(channel, nativeTheme.themeSource);
 });
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
-  }
+    if (process.platform !== "darwin") {
+        app.quit();
+    }
 });
 
 app.on("activate", () => {
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
-  if (BrowserWindow.getAllWindows().length === 0) {
-    createWindow().then(console.log);
-  }
+    // On OS X it's common to re-create a window in the app when the
+    // dock icon is clicked and there are no other windows open.
+    if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow().then(console.log);
+    }
 });
 
 // In this file you can include the rest of your app's specific main process

@@ -2,82 +2,73 @@ import {Prisma} from "@prisma/client";
 
 /* eslint-disable @typescript-eslint/no-namespace */
 declare global {
-  namespace Express {
-    interface Request {
-      user: Omit<ISafeUser, "role">
+    namespace Express {
+        interface Request {
+            user: Omit<ISafeUser, "role">
+        }
     }
-  }
 
-  interface Window {
-    electron: {
-      getServerStatus: () => void;
-      minimize: () => void;
-      maximize: () => void;
-      isMaximized: () => Promise<boolean>;
-      close: () => void;
-      getAuthToken: () => void;
-      setAuthToken: (token: string) => string;
-      fetch: (endpoint: string, data?: RequestInit) => Promise<Response>;
-    };
-  }
+    interface Window {
+        electron: {
+            getServerStatus: () => void;
+            minimize: () => void;
+            maximize: () => void;
+            isMaximized: () => Promise<boolean>;
+            close: () => void;
+            getAuthToken: () => void;
+            setAuthToken: (token: string) => string;
+            fetch: (endpoint: string, data?: RequestInit) => Promise<Response>;
+        };
+    }
 }
 
 export interface ApiClient {
-  get: <T>(endpoint: string, data?: Record<string, unknown>) => Promise<ApiResponse<T>>;
-  post: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
-  patch: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
-  delete: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
+    get: <T>(endpoint: string, data?: Record<string, unknown>) => Promise<ApiResponse<T>>;
+    post: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
+    patch: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
+    delete: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
 }
 
 // This interface helps us handle API responses consistently
 export interface ApiResponse<T> {
-  data: T | null;
-  status: number;
-  success: boolean;
-  message?: string;
-  error?: string;
+    data: T | null;
+    success: boolean;
+    message?: string;
+    error?: unknown;
 }
 
 export type ISafeUser = Omit<IUser, "password" | "salt">
 
 export type IUser = Prisma.UserGetPayload<{
-  include: {
-    role: true;
-  };
+    include: {
+        role: true;
+    };
 }>;
 
 export type IDrug = Prisma.DrugGetPayload<{
-  include: {
-    prescriptions: true;
-  };
+    include: {
+        prescriptions: true;
+    };
 }>;
 
 export type IDosage = Prisma.DosageGetPayload<{
-  include: {
-    _count: true;
-  };
+    include: {
+        _count: true;
+    };
 }>;
+
+export type IDrugCategory = Prisma.DrugCategoryGetPayload<any>;
+
+export type IDrugForm = Prisma.DrugFormGetPayload<any>;
 
 export type IPatient = Prisma.PatientGetPayload<{
-  include: {
-    _count: true;
-  };
+    include: {
+        _count: true;
+    };
 }>;
-
-export type IDrugCategory = Prisma.DrugCategoryGetPayload<{
-  include: {
-    _count: true;
-  };
-}>;
-
-export type IDrugForm = Prisma.DrugFormGetPayload<{
-  include: {
-    _count: true;
-  };
-}>
 
 export type IManufacturer = Prisma.ManufacturerGetPayload<{
-  include: {
-    _count: true;
-  };
+    include: {
+        _count: true;
+    };
 }>

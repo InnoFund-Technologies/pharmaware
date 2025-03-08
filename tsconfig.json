@@ -28,9 +28,9 @@
       "@main/*": ["src/main/*"],
       "@src/*": ["src/*"],
       "@root/*": ["./*"]
-    },
-    "types": ["@prisma/client"],
-    "typeRoots": ["./node_modules/@types", "./src/types"]
+    }
+//    "types": ["@prisma/client"],
+//    "typeRoots": ["./node_modules/@types", "./src/types"]
   },
   "include": ["src/**/*"]
 }

@@ -1,5 +1,5 @@
 import prisma from "@server/lib/prisma";
-import {TDosageForm} from "@features/drugs/middleware";
+import {TDosageForm} from "@features/drugs/middleware/dosageMiddleware";
 import {Prisma} from "@prisma/client";
 
 export class DosageService {

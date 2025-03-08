@@ -5,6 +5,8 @@ import {DrugFormService} from "./DrugFormService";
 import {DrugCategoryService} from "./DrugCategoryService";
 import {ManufacturerService} from "./ManufacturerService";
 import {StrengthService} from "./StrengthService";
+import {Prisma} from "@prisma/client";
+import {IDrugCategory, IDrugForm} from "@src/types";
 
 interface DrugCreationResult {
     count: number;
@@ -163,15 +165,15 @@ export class DrugService {
     async updateDrug(id: number, drug: Partial<TDrug>) {
         try {
             // Ensure the drug exists
-            const existingDrug = await prisma.drug.findUnique({
+            const existingDrug: any = await prisma.drug.findUnique({
                 where: {id},
-                include: {
+                select: {
                     forms: true,
                     categories: true,
                     manufacturers: true,
                     strength: true
                 }
-            });
+            })
 
             if (!existingDrug) {
                 throw new Error(`Drug with ID ${id} not found`);
@@ -315,13 +317,6 @@ export class DrugService {
         }
     }
 
-    // Helper to check strength format
-    private isValidStrengthFormat(strength: string): boolean {
-        // Check for numeric value followed by unit (e.g. "125 mg" or "99.5% v/v")
-        return /^\d+(\.\d+)?\s*[a-zA-Z/%]+(\s+[a-zA-Z/%]+)*$/.test(strength);
-    }
-
-
     async createDrugs(drugs: TDrug[]): Promise<DrugCreationResult> {
         let created = 0;
         const BATCH_SIZE = 25;
@@ -333,17 +328,116 @@ export class DrugService {
             process.stdout.write(`\rProcessing... ${progress}% complete`);
         };
 
-        // Start processing
-        console.log('Starting drug creation process...');
+        // Helper function to parse strength strings (e.g., "400mg" -> { value: 400, unit: "mg" })
+        const parseStrength = async (tx, strengthStr: string) => {
+            // Normalize the strength string by trimming and removing any extra spaces
+            const normalizedStr = strengthStr.trim().replace(/\s+/g, ' ');
+
+            // Handle multiple strengths (take the first one as primary)
+            if (normalizedStr.includes(';')) {
+                const firstStrength = normalizedStr.split(';')[0].trim();
+                return parseStrength(tx, firstStrength);
+            }
+
+            // Handle fraction-style strengths (like 250mg/5ml)
+            if (normalizedStr.includes('/')) {
+                // For cases like "250mg/5ml"
+                const fractionalMatch = normalizedStr.match(/^(\d+(?:\.\d+)?)([a-zA-Z]+)\/(\d+(?:\.\d+)?)([a-zA-Z]+)$/);
+                if (fractionalMatch) {
+                    const [, valueStr, unitName] = fractionalMatch;
+                    const value = parseFloat(valueStr);
+
+                    // Create a combined unit name like "mg/ml"
+                    const combinedUnitName = `${unitName}/${fractionalMatch[4]}`;
+
+                    // Find or create the unit
+                    let unit = await tx.unit.findUnique({
+                        where: {name: combinedUnitName}
+                    });
+
+                    if (!unit) {
+                        unit = await tx.unit.create({
+                            data: {name: combinedUnitName}
+                        });
+                    }
+
+                    return {value, unitId: unit.id};
+                }
+
+                // For cases like "250/200 mg"
+                const ratioMatch = normalizedStr.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\s*([a-zA-Z]+)$/);
+                if (ratioMatch) {
+                    const [, numeratorStr, , unitName] = ratioMatch;
+                    const value = parseFloat(numeratorStr);
+
+                    // Find or create the unit
+                    let unit = await tx.unit.findUnique({
+                        where: {name: unitName}
+                    });
+
+                    if (!unit) {
+                        unit = await tx.unit.create({
+                            data: {name: unitName}
+                        });
+                    }
+
+                    return {value, unitId: unit.id};
+                }
+            }
+
+            // Handle percentage notations
+            if (normalizedStr.includes('%')) {
+                const percentMatch = normalizedStr.match(/^([\d.]+)\s*%\s*(?:\(([a-z]\/[a-z])\))?$/i);
+                if (percentMatch) {
+                    const value = parseFloat(percentMatch[1]);
+                    // Use "% w/v" or "%" as unit name
+                    const unitName = percentMatch[2] ? `% ${percentMatch[2]}` : '%';
+
+                    // Find or create the unit
+                    let unit = await tx.unit.findUnique({
+                        where: {name: unitName}
+                    });
+
+                    if (!unit) {
+                        unit = await tx.unit.create({
+                            data: {name: unitName}
+                        });
+                    }
+
+                    return {value, unitId: unit.id};
+                }
+            }
+
+            // Standard format with or without spaces
+            const standardMatch = normalizedStr.match(/^(\d+(?:\.\d+)?)\s*([a-zA-Z]+)$/);
+            if (standardMatch) {
+                const [, valueStr, unitName] = standardMatch;
+                const value = parseFloat(valueStr);
+
+                // Find or create the unit
+                let unit = await tx.unit.findUnique({
+                    where: {name: unitName}
+                });
+
+                if (!unit) {
+                    unit = await tx.unit.create({
+                        data: {name: unitName}
+                    });
+                }
+
+                return {value, unitId: unit.id};
+            }
+
+            throw new Error(`Invalid strength format: ${strengthStr}`);
+        };
 
         for (let i = 0; i < drugs.length; i += BATCH_SIZE) {
             const batch = drugs.slice(i, i + BATCH_SIZE);
+            showLoader(Math.min(i + BATCH_SIZE, drugs.length), drugs.length);
 
             try {
                 // Pre-validate the batch before starting transaction
                 const invalidDrugs = this.validateDrugBatch(batch);
-
-                // Add invalid drugs to failedRegistrations
                 invalidDrugs.forEach(({registrationNo, error}) => {
                     failedRegistrations.push({registrationNo, error});
                 });
@@ -379,112 +473,211 @@ export class DrugService {
 
                     created += createdDrugs.count;
 
-                    // Process each drug's relationships individually
-                    await Promise.all(
-                        validDrugs.map(async (drugData) => {
-                            try {
-                                // Find the created drug
-                                const drug = await tx.drug.findUnique({
-                                    where: {registrationNo: drugData.registrationNo},
-                                });
+                    // Process each drug individually within the transaction
+                    for (const drugData of validDrugs) {
+                        // Find the created drug
+                        const drug = await tx.drug.findUnique({
+                            where: {registrationNo: drugData.registrationNo},
+                        });
+                        try {
 
-                                if (!drug) {
-                                    failedRegistrations.push({
-                                        registrationNo: drugData.registrationNo,
-                                        error: 'Failed to create base drug record',
-                                    });
-                                    return;
-                                }
-
-                                // Get related records
-                                const [forms, category, manufacturers] = await Promise.all([
-                                    // Only try to get forms if the array is not empty
-                                    drugData.form && drugData.form.length > 0
-                                        ? this.formService.getFormsByCode(drugData.form).catch(() => [])
-                                        : Promise.resolve([]),
-                                    this.categoryService.getCategory({code: drugData.categoriesForDistribution}).catch(() => null),
-                                    this.manufacturerService.getManufacturersByName(drugData.manufacturers).catch(() => []),
-                                ]);
-
-                                // Track missing relationships
-                                const missingRelations: string[] = [];
-                                // Only check for forms if the drug has form data
-                                if (drugData.form && drugData.form.length > 0 && !forms.length) missingRelations.push('forms');
-                                if (!category) missingRelations.push('category');
-                                if (!drugData.strength || !drugData.strength.length) missingRelations.push('strength');
-                                if (!manufacturers.length) missingRelations.push('manufacturers');
-
-                                if (missingRelations.length > 0) {
-                                    failedRegistrations.push({
-                                        registrationNo: drugData.registrationNo,
-                                        error: `Missing relationships: ${missingRelations.join(', ')}`,
-                                    });
-
-                                    // Rollback this drug - delete the base record if relationships are missing
-                                    await tx.drug.delete({
-                                        where: {id: drug.id}
-                                    }).catch(e => console.warn(`Failed to rollback drug ${drug.id}: ${e.message}`));
-
-                                    return;
-                                }
-
-                                // Create relationship connections
-                                await Promise.all([
-                                    // Connect forms - only if forms exist
-                                    forms.length > 0
-                                        ? this.formService.connectFormsToDrug(drug.id, forms.map((f) => f.id))
-                                        : Promise.resolve(null),
-
-                                    // Connect category
-                                    this.categoryService.connectCategoryToDrug(drug.id, category?.id),
-
-                                    // Connect manufacturers
-                                    this.manufacturerService.connectManufacturersToDrug(drug.id, manufacturers.map((m) => m.id)),
-
-                                    // Connect strength with fixed implementation
-                                    this.createAndConnectStrengths(tx, drug.id, [drugData.strength])
-                                ]).catch((error) => {
-                                    failedRegistrations.push({
-                                        registrationNo: drugData.registrationNo,
-                                        error: `Failed to create relationships: ${error.message}`,
-                                    });
-
-                                    // Attempt to roll back this specific drug record if relationship creation fails
-                                    tx.drug.delete({
-                                        where: {id: drug.id}
-                                    }).catch(e => console.warn(`Failed to rollback drug ${drug.id}: ${e.message}`));
-                                });
-                            } catch (error) {
+                            if (!drug) {
                                 failedRegistrations.push({
                                     registrationNo: drugData.registrationNo,
-                                    error: error instanceof Error ? error.message : 'Unknown error during processing',
+                                    error: 'Failed to create base drug record or drug already exists',
+                                });
+                                continue;
+                            }
+
+                            // Process forms
+                            let forms: IDrugForm[] = [];
+                            if (drugData.form && drugData.form.length > 0) {
+                                forms = await Promise.all(drugData.form.map(async (formCode) => {
+                                    let form = await tx.drugForm.findUnique({
+                                        where: {code: formCode}
+                                    });
+
+                                    if (!form) {
+                                        // Create form if it doesn't exist
+                                        form = await tx.drugForm.create({
+                                            data: {
+                                                code: formCode,
+                                                form: formCode,
+                                                description: `Form: ${formCode}`,
+                                                category: 'DEFAULT'
+                                            }
+                                        });
+                                    }
+                                    return form;
+                                }));
+                            }
+
+                            // Process category
+                            let category: IDrugCategory | null = null;
+                            if (drugData.categoriesForDistribution) {
+                                category = await tx.drugCategory.findUnique({
+                                    where: {code: drugData.categoriesForDistribution}
+                                });
+
+                                if (!category) {
+                                    // Create category if it doesn't exist
+                                    category = await tx.drugCategory.create({
+                                        data: {
+                                            code: drugData.categoriesForDistribution,
+                                            name: drugData.categoriesForDistribution,
+                                            description: `Category: ${drugData.categoriesForDistribution}`
+                                        }
+                                    });
+                                }
+                            }
+
+                            // Process manufacturers
+                            const manufacturers = await Promise.all(
+                                (drugData.manufacturers || []).map(async (manufacturerName) => {
+                                    let manufacturer = await tx.manufacturer.findFirst({
+                                        where: {name: manufacturerName}
+                                    });
+
+                                    if (!manufacturer) {
+                                        // Create manufacturer if it doesn't exist
+                                        manufacturer = await tx.manufacturer.create({
+                                            data: {name: manufacturerName}
+                                        });
+                                    }
+                                    return manufacturer;
+                                })
+                            );
+
+                            // Track missing relations to provide better error messages
+                            const missingRelations: string[] = [];
+                            if (drugData.form && drugData.form.length > 0 && forms.length === 0) missingRelations.push('forms');
+                            if (drugData.categoriesForDistribution && !category) missingRelations.push('category');
+                            if (!drugData.strength) missingRelations.push('strength');
+                            if (drugData.manufacturers && drugData.manufacturers.length > 0 && manufacturers.length === 0) missingRelations.push('manufacturers');
+
+                            if (missingRelations.length > 0) {
+                                // If any relations are missing, delete the drug record
+                                await tx.drug.delete({
+                                    where: {id: drug.id}
+                                });
+
+                                failedRegistrations.push({
+                                    registrationNo: drugData.registrationNo,
+                                    error: `Missing relationships: ${missingRelations.join(', ')}`
+                                });
+                                continue;
+                            }
+
+                            // Create connections within single transaction
+                            // 1. Connect forms
+                            if (forms.length > 0) {
+                                for (const form of forms) {
+                                    await tx.drugForm.update({
+                                        where: {id: form.id},
+                                        data: {drugId: drug.id}
+                                    });
+                                }
+                            }
+
+                            // 2. Connect category
+                            if (category) {
+                                await tx.drugCategory.update({
+                                    where: {id: category.id},
+                                    data: {drugId: drug.id}
                                 });
                             }
-                        }),
-                    );
+
+                            // 3. Connect manufacturers
+                            if (manufacturers.length > 0) {
+                                await tx.drug.update({
+                                    where: {id: drug.id},
+                                    data: {
+                                        manufacturers: {
+                                            connect: manufacturers.map(m => ({id: m.id}))
+                                        }
+                                    }
+                                });
+                            }
+
+                            // 4. Create and connect strength
+                            if (drugData.strength) {
+                                try {
+                                    const {value, unitId} = await parseStrength(tx, drugData.strength);
+
+                                    // Check if this strength already exists for this drug
+                                    const existingStrength = await tx.drugStrength.findFirst({
+                                        where: {
+                                            drugId: drug.id,
+                                            value: value,
+                                            unitId: unitId
+                                        }
+                                    });
+
+                                    // Only create if it doesn't exist
+                                    if (!existingStrength) {
+                                        await tx.drugStrength.create({
+                                            data: {
+                                                drugId: drug.id,
+                                                value: value,
+                                                unitId: unitId,
+                                                isPrimary: true
+                                            }
+                                        });
+                                    } else {
+                                        // Optionally update the existing strength if needed
+                                        // For example, you might want to set isPrimary to true
+                                        await tx.drugStrength.update({
+                                            where: {id: existingStrength.id},
+                                            data: {isPrimary: true}
+                                        });
+                                    }
+                                } catch (strengthError) {
+                                    if (strengthError instanceof Error)
+                                        throw new Error(`Failed to process strength "${drugData.strength}": ${strengthError.message}`);
+                                }
+                            }
+
+                        } catch (drugError) {
+                            // If processing a specific drug fails, try to delete it and continue with the next one
+                            try {
+                                await tx.drug.delete({
+                                    where: {id: drug?.id}
+                                }).catch(() => {
+                                    // Ignore delete errors, as the record might not exist
+                                });
+                            } catch (deleteError) {
+                                // If deleting fails, just log it
+                                if (deleteError instanceof Error)
+                                    console.warn(`Failed to rollback drug: ${deleteError.message}`);
+                            }
+
+                            failedRegistrations.push({
+                                registrationNo: drugData.registrationNo,
+                                error: drugError instanceof Error ? drugError.message : 'Unknown error during drug processing'
+                            });
+                        }
+                    }
                 }, {
-                    timeout: 30000,
+                    timeout: 60000, // Increased timeout for larger batches
+                    maxWait: 10000, // Maximum wait time for transaction to start
+                    isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted // Add isolation level
                 });
 
-                // Update loader after each batch
-                showLoader(Math.min(i + BATCH_SIZE, drugs.length), drugs.length);
-            } catch (error) {
-                console.error(`\nError processing batch starting at index ${i}:`, error);
+            } catch (batchError) {
+                console.error(`\nError processing batch starting at index ${i}:`, batchError);
                 // Add all drugs in the failed batch to failedRegistrations
                 batch.forEach((drug) => {
                     failedRegistrations.push({
                         registrationNo: drug.registrationNo,
-                        error: error instanceof Error ? error.message : 'Batch processing failed',
+                        error: batchError instanceof Error ? batchError.message : 'Batch processing failed'
                     });
                 });
-                // Continue with next batch
-                continue;
             }
         }
 
         // Clear the loader and display final message
         process.stdout.write('\n'); // Move to a new line after loader
-        console.log('Drug creation process completed.');
+        console.log(`Drug creation process completed: ${created} drugs created, ${failedRegistrations.length} failed.`);
 
         return {
             count: created,
@@ -493,6 +686,47 @@ export class DrugService {
     }
 
     // New helper methods:
+
+    // Search drugs by trade name or generic name
+    async searchDrugs(query: string) {
+        return prisma.drug.findMany({
+            where: {
+                OR: [
+                    {tradeName: {contains: query, mode: 'insensitive'}},
+                    {genericName: {contains: query, mode: 'insensitive'}},
+                ],
+            },
+        });
+    }
+
+    // Get drugs that are expiring soon (within a given number of days)
+    async getExpiringDrugs(days: number) {
+        const today = new Date();
+        const expiryDate = new Date(today);
+        expiryDate.setDate(today.getDate() + days);
+
+        return prisma.drug.findMany({
+            where: {
+                expiryDate: {
+                    lte: expiryDate,
+                    gte: today,
+                },
+            },
+        });
+    }
+
+    // Get drugs with pagination
+    async getDrugsPaginated(skip: number, take: number) {
+        return prisma.drug.findMany({
+            skip,
+            take,
+        });
+    }
+
+    // Get total count of drugs
+    async getDrugCount() {
+        return prisma.drug.count();
+    }
 
     // Pre-validate a batch of drugs to catch obvious issues before transaction
     private validateDrugBatch(drugs: TDrug[]): Array<{ registrationNo: string; error: string }> {
@@ -513,18 +747,6 @@ export class DrugService {
 
             if (drug.expiryDate && isNaN(Date.parse(drug.expiryDate.toString()))) {
                 errors.push('Invalid expiry date format');
-            }
-
-            // Validate strength format if present
-            if (drug.strength && drug.strength.length > 0) {
-                for (const str of drug.strength) {
-                    if (!this.isValidStrengthFormat(str)) {
-                        errors.push(`Invalid strength format: ${str}`);
-                        break;
-                    }
-                }
-            } else {
-                errors.push('Missing strength data');
             }
 
             // Add to invalid list if any errors
@@ -590,46 +812,5 @@ export class DrugService {
                 }
             });
         }
-    }
-
-    // Search drugs by trade name or generic name
-    async searchDrugs(query: string) {
-        return prisma.drug.findMany({
-            where: {
-                OR: [
-                    {tradeName: {contains: query, mode: 'insensitive'}},
-                    {genericName: {contains: query, mode: 'insensitive'}},
-                ],
-            },
-        });
-    }
-
-    // Get drugs that are expiring soon (within a given number of days)
-    async getExpiringDrugs(days: number) {
-        const today = new Date();
-        const expiryDate = new Date(today);
-        expiryDate.setDate(today.getDate() + days);
-
-        return prisma.drug.findMany({
-            where: {
-                expiryDate: {
-                    lte: expiryDate,
-                    gte: today,
-                },
-            },
-        });
-    }
-
-    // Get drugs with pagination
-    async getDrugsPaginated(skip: number, take: number) {
-        return prisma.drug.findMany({
-            skip,
-            take,
-        });
-    }
-
-    // Get total count of drugs
-    async getDrugCount() {
-        return prisma.drug.count();
     }
 }
