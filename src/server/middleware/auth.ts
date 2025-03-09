@@ -2,14 +2,13 @@ import * as jwt from "jsonwebtoken";
 import {ISafeUser} from "@src/types";
 import {NextFunction, Request, Response} from "express";
 import {UserService} from "@features/users/service";
+import {JWT_SECRET} from "@server/lib/env";
 
 interface TokenPayload {
   id: string;
 
   [key: string]: unknown;
 }
-
-const JWT_SECRET = process.env.JWT_SECRET as string;
 
 /**
  * Verifies a JWT token and returns the decoded user information.

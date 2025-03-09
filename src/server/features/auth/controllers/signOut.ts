@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { AuthService } from "../service";
 
-export async function logout(req: Request, res: Response) {
+export async function signOut(req: Request, res: Response) {
   const service = new AuthService();
   try {
     const id = req.user?.id;

@@ -9,13 +9,24 @@ const cleanUrl = (baseUrl: string, url: string): string => {
    return `${normalizedBaseUrl}/${normalizedUrl}`.replace(/\/+/g, "/");
 };
 
-export const fetchApi = async (_: unknown, url: string, options?: RequestInit) => {
+// Make sure other API calls include the token from cookies
+async function getAuthToken(url: string) {
+   const cookies = await session.defaultSession.cookies.get({
+      url,
+      name: 'jwtToken'
+   });
+
+   return cookies.length > 0 ? cookies[0].value : null;
+}
+
+export default async function fetchApi(_: unknown, url: string, options?: RequestInit) {
    const baseUrl = `http://localhost:3001/api`;
    const fullUrl = cleanUrl(baseUrl, url);
-   const [token] = await session.defaultSession.cookies.get({name: 'jwtToken'});
+   const token = await getAuthToken(baseUrl);
+
    const defaultHeaders = {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token?.value}`
+      ...(token ? {'Authorization': `Bearer ${token}`} : {})
    }
    const headers = {...defaultHeaders, ...options?.headers};
 

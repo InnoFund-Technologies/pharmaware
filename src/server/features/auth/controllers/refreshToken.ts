@@ -1,7 +1,7 @@
 import { generateToken } from "@server/middleware/auth";
 import { Request, Response } from "express";
 
-export async function refreshToken(req: Request, res: Response) {
+export async function refreshUserToken(req: Request, res: Response) {
   try {
     if (!req.user) {
       res.status(400).json({

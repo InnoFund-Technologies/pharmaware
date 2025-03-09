@@ -1,29 +1,28 @@
-import { Router } from "express"; 
-import {
-  validateLoginInput,
-  validateRegisterInput,
-} from "@features/auth/middleware";
-import { authMiddleware } from "@server/middleware/auth";
-import { login } from "./controllers/login"; 
-import { register } from "./controllers/register";
-import { changePassword } from "./controllers/changePassword";
-import { refreshToken } from "./controllers/refreshToken";
-import { forgotPassword } from "./controllers/forgotPassword";
-import { resetPassword } from "./controllers/resetPassword";
-import { logout } from "./controllers/logout";
-import { getCurrentUser } from "./controllers/getCurrentUser";
+import {Router} from "express";
+import {validateLoginInput, validateRegisterInput,} from "@features/auth/middleware";
+import {authMiddleware} from "@server/middleware/auth";
+import {signIn} from "./controllers/signIn";
+import {register} from "./controllers/register";
+import {changePassword} from "./controllers/changePassword";
+import {refreshUserToken} from "./controllers/refreshToken";
+import {forgotPassword} from "./controllers/forgotPassword";
+import {resetPassword} from "./controllers/resetPassword";
+import {signOut} from "./controllers/signOut";
+import {getCurrentUser} from "./controllers/getCurrentUser";
+import {verifyUserToken} from "@features/auth/controllers/verifyToken";
 
-const router = Router(); 
+const router = Router();
 
 // Public authentication routes
 router.post("/register", validateRegisterInput, register);
-router.post("/login", validateLoginInput, login);
+router.post("/signIn", validateLoginInput, signIn);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 
-router.post("/logout", authMiddleware, logout);
+router.post("/signOut", authMiddleware, signOut);
 router.get("/me", authMiddleware, getCurrentUser);
 router.put("/change-password", authMiddleware, changePassword);
-router.post("/refresh-token", authMiddleware, refreshToken);
+router.post("/refresh-token", authMiddleware, refreshUserToken);
+router.get("/verify-token", authMiddleware, verifyUserToken);
 
 export const authRoutes = router;

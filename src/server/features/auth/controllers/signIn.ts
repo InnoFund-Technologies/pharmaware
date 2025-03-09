@@ -2,7 +2,7 @@ import {Request, Response} from "express";
 import {generateToken} from "@server/middleware/auth";
 import {AuthService} from "../service";
 
-export async function login(req: Request, res: Response): Promise<void> {
+export async function signIn(req: Request, res: Response): Promise<void> {
   const service = new AuthService()
   try {
     const {email, password} = req.body;

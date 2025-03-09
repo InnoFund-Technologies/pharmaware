@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES6",
+    "target": "ES2018",
     "allowJs": true,
     "module": "commonjs",
     "lib": ["DOM", "ES2018"],
@@ -27,10 +27,11 @@
       "@renderer/*": ["src/renderer/*"],
       "@main/*": ["src/main/*"],
       "@src/*": ["src/*"],
-      "@root/*": ["./*"]
-    }
-//    "types": ["@prisma/client"],
-//    "typeRoots": ["./node_modules/@types", "./src/types"]
+      "@root/*": ["./*"],
+      "@prisma/client": ["./node_modules/.prisma/client"]
+    },
+    "types": ["@prisma/client"],
+    "typeRoots": ["./node_modules/@types", "./src/types"]
   },
   "include": ["src/**/*"]
 }
