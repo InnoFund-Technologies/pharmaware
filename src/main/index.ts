@@ -12,10 +12,10 @@ dotenv.config({
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
-declare const SPLASH_SCREEN_WEBPACK_ENTRY: string;
+// declare const SPLASH_SCREEN_WEBPACK_ENTRY: string;
 
 let mainWindow: BrowserWindow;
-let splashScreen: BrowserWindow | null = null;
+// let splashScreen: BrowserWindow | null = null;
 // let serverReady = false;
 
 // Exit if running in Squirrel startup
@@ -30,34 +30,34 @@ if (require("electron-squirrel-startup")) {
 // });
 
 // Creating the splash screen window
-app.on("ready", () => {
-   // if (!serverReady) {
-   splashScreen = new BrowserWindow({
-      width: 900,
-      height: 535,
-      center: true,
-      paintWhenInitiallyHidden: true,
-      title: "Application is currently initializing...",
-      frame: false,
-      maximizable: false,
-      resizable: false,
-      webPreferences: {
-         preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
-      },
-   });
-   // }
-   return splashScreen?.loadFile(SPLASH_SCREEN_WEBPACK_ENTRY);
-});
+// app.on("ready", () => {
+//    // if (!serverReady) {
+//    splashScreen = new BrowserWindow({
+//       width: 900,
+//       height: 535,
+//       center: true,
+//       paintWhenInitiallyHidden: true,
+//       title: "Application is currently initializing...",
+//       frame: false,
+//       maximizable: false,
+//       resizable: false,
+//       webPreferences: {
+//          preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
+//       },
+//    });
+//    // }
+//    return splashScreen?.loadFile(SPLASH_SCREEN_WEBPACK_ENTRY);
+// });
 
 // minimize splash screen
-
-ipcMain.on("minimize-splash", () => {
-   if (splashScreen?.isMinimized()) {
-      splashScreen.restore();
-   } else {
-      splashScreen?.minimize();
-   }
-});
+//
+// ipcMain.on("minimize-splash", () => {
+//    if (splashScreen?.isMinimized()) {
+//       splashScreen.restore();
+//    } else {
+//       splashScreen?.minimize();
+//    }
+// });
 
 /**
  * Main window for the application
@@ -91,7 +91,7 @@ const createWindow = async () => {
 
    mainWindow.on("ready-to-show", () => {
       // if (serverReady) {
-      if (splashScreen) splashScreen.close();
+      // if (splashScreen) splashScreen.close();
       if (mainWindow) mainWindow.show();
       // }
    });

@@ -12,7 +12,7 @@ datasource db {
 model DrugForm {
   id          Int    @id @default(autoincrement())
   code        String @unique
-  form        String
+  name        String
   description String
   category    String
   drug        Drug?  @relation(fields: [drugId], references: [id], onDelete: SetNull)
@@ -46,17 +46,17 @@ model Unit {
 }
 
 model DrugStrength {
-  id        Int     @id @default(autoincrement())
-  drugId    Int // Foreign key to Drug
-  drug      Drug    @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  value     Float // Strength value (e.g., 60, 500, 5)
-  unitId    Int // Foreign key to Unit
-  unit      Unit    @relation(fields: [unitId], references: [id])
-  isPrimary Boolean @default(false) // Indicates if this is the primary strength
-
+  id          Int      @id @default(autoincrement())
+  drugId      Int // Foreign key to Drug
+  drug        Drug     @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  value       Float // Strength value (e.g., 60, 500, 5)
+  unitId      Int // Foreign key to Unit
+  unit        Unit     @relation(fields: [unitId], references: [id])
+  isPrimary   Boolean  @default(false) // Indicates if this is the primary strength
+  description String? // Added for context
   // ====== Timestamps ======
-  updatedAt DateTime @updatedAt
-  createdAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
 
   // ====== Unique Constraint ======
   @@unique([drugId, value, unitId])
@@ -143,6 +143,7 @@ model User {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   patient        Patient[]
+  lastLogin      DateTime?
 }
 
 model UserSession {
@@ -173,16 +174,21 @@ enum MaritalStatus {
   OTHER
 }
 
+enum Gender {
+  MALE
+  FEMALE
+}
+
 model Patient {
   id              Int            @id @default(autoincrement())
   prefix          String
   name            String
   dateOfBirth     DateTime
-  gender          String
+  gender          Gender
   maritalStatus   MaritalStatus
   primaryLanguage String
   religion        String
-  suffix          Int?
+  suffix          String?
   mobile          String
   email           String         @unique
   healthTelephone String
@@ -219,12 +225,13 @@ model Physician {
   id             String          @id @default(cuid())
   name           String          @unique
   medicalRecords MedicalRecord[]
+  Prescription   Prescription[]
 }
 
 model MedicalRecord {
   id               String    @id @default(cuid())
-  weight           Int
-  height           Int
+  weight           Float
+  height           Float
   medicalAidNumber String    @unique
   notes            String?
   petientId        Int       @unique
@@ -242,17 +249,19 @@ model Account {
 }
 
 model Prescription {
-  id        String             @id
-  date      DateTime
-  rx        Int
-  patientId Int
-  patient   Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  repeats   Int
-  operator  String
-  status    String // pending, approved, rejected, completed
-  tender    String // Currency
-  drugs     PrescriptionDrug[]
-  sales     Sale[] // Link to sales when drugs are dispensed
+  id           String             @id
+  date         DateTime
+  rx           Int
+  patientId    Int
+  patient      Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  repeats      Int
+  prescribedBy String?
+  physician    Physician?         @relation(fields: [prescribedBy], references: [id], onDelete: Cascade)
+  operator     String
+  status       String // pending, approved, rejected, completed
+  tender       String // Currency
+  drugs        PrescriptionDrug[]
+  sales        Sale[] // Link to sales when drugs are dispensed
 }
 
 model PrescriptionDrug {

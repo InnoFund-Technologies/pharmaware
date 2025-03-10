@@ -61,11 +61,14 @@ export type IUser = Prisma.UserGetPayload<{
    };
 }>;
 
-export type IDrug = Prisma.DrugGetPayload<{
-   include: {
-      prescriptions: true;
-   };
-}>;
+export type IDrug = Omit<Prisma.DrugGetPayload<any>, 'quantity'> & {
+   quantity: number;
+   strength: IDrugStrength[];
+   forms: IDrugForm[];
+   dosages: IDosage[];
+   categories: IDrugCategory[];
+   manufacturers: IManufacturer[];
+};
 
 export type IDosage = Prisma.DosageGetPayload<{
    include: {
@@ -75,7 +78,11 @@ export type IDosage = Prisma.DosageGetPayload<{
 
 export type IDrugCategory = Prisma.DrugCategoryGetPayload<any>;
 
+export type IUnit = Prisma.UnitGetPayload<any>;
+
 export type IDrugForm = Prisma.DrugFormGetPayload<any>;
+
+export type IDrugStrength = Prisma.DrugStrengthGetPayload<any>;
 
 export type IPatient = Prisma.PatientGetPayload<{
    include: {
@@ -87,10 +94,4 @@ export type IManufacturer = Prisma.ManufacturerGetPayload<{
    include: {
       _count: true;
    };
-}>
-
-export type ILicense = Prisma.LicenseGetPayload<{
-   include: {
-      activations: true;
-   }
 }>

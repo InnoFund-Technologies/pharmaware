@@ -1,198 +1,205 @@
 import * as React from "react";
-import {
-  Link as RouterLink,
-  LinkProps as RouterLinkProps,
-} from "react-router-dom";
-import { LinkProps } from "@mui/material/Link";
-import {
-  CssBaseline,
-  createTheme,
-  ThemeProvider,
-  PaletteMode,
-  useMediaQuery,
-} from "@mui/material";
+import {Link as RouterLink, LinkProps as RouterLinkProps,} from "react-router-dom";
+import {LinkProps} from "@mui/material/Link";
+import {createTheme, CssBaseline, GlobalStyles, PaletteMode, ThemeProvider, useMediaQuery,} from "@mui/material";
 
 const LinkBehavior = React.forwardRef<
-  HTMLAnchorElement,
-  Omit<RouterLinkProps, "to"> & { href: RouterLinkProps["to"] }
+   HTMLAnchorElement,
+   Omit<RouterLinkProps, "to"> & { href: RouterLinkProps["to"] }
 >((props, ref) => {
-  const { href, ...other } = props;
-  // Map href (MUI) -> to (react-router)
-  return <RouterLink ref={ref} to={href} {...other} />;
+   const {href, ...other} = props;
+   // Map href (MUI) -> to (react-router)
+   return <RouterLink ref={ref} to={href} {...other} />;
 });
 
 const palette = (mode: PaletteMode) =>
-  mode === "dark"
-    ? {
-        neutral: {
-          main: "#64748B",
-          contrastText: "#fff",
-        },
-        background: {
-          tile: "#3b3b3b",
-        },
-        primary: { main: "#64748B" },
-        secondary: { main: "#8fbdb9" },
-        divider: "rgba(255, 255, 255, 0.12)",
-        contrastThreshold: 3,
-        tonalOffset: 0.2,
-        text: {
-          primary: "#fff",
-          secondary: "rgba(255, 255, 255, 0.7)",
-          disabled: "rgba(255, 255, 255, 0.5)",
-          hint: "rgba(255, 255, 255, 0.5)",
-          icon: "rgba(255, 255, 255, 0.5)",
-        },
-        action: {
-          active: "#fff",
-          hover: "rgba(255, 255, 255, 0.08)",
-          hoverOpacity: 0.08,
-          selected: "rgba(255, 255, 255, 0.16)",
-          selectedOpacity: 0.16,
-          disabled: "rgba(255, 255, 255, 0.3)",
-          disabledBackground: "rgba(255, 255, 255, 0.12)",
-          disabledOpacity: 0.38,
-          focus: "rgba(255, 255, 255, 0.12)",
-          focusOpacity: 0.12,
-          activatedOpacity: 0.24,
-        },
+   mode === "dark"
+      ? {
+         neutral: {
+            main: "#64748B",
+            contrastText: "#fff",
+         },
+         background: {
+            tile: "#3b3b3b",
+         },
+         primary: {main: "#64748B"},
+         secondary: {main: "#8fbdb9"},
+         divider: "rgba(255, 255, 255, 0.12)",
+         contrastThreshold: 3,
+         tonalOffset: 0.2,
+         text: {
+            primary: "#fff",
+            secondary: "rgba(255, 255, 255, 0.7)",
+            disabled: "rgba(255, 255, 255, 0.5)",
+            hint: "rgba(255, 255, 255, 0.5)",
+            icon: "rgba(255, 255, 255, 0.5)",
+         },
+         action: {
+            active: "#fff",
+            hover: "rgba(255, 255, 255, 0.08)",
+            hoverOpacity: 0.08,
+            selected: "rgba(255, 255, 255, 0.16)",
+            selectedOpacity: 0.16,
+            disabled: "rgba(255, 255, 255, 0.3)",
+            disabledBackground: "rgba(255, 255, 255, 0.12)",
+            disabledOpacity: 0.38,
+            focus: "rgba(255, 255, 255, 0.12)",
+            focusOpacity: 0.12,
+            activatedOpacity: 0.24,
+         },
       }
-    : {
-        text: {
-          primary: "rgba(0, 0, 0, 0.87)",
-          secondary: "rgba(0, 0, 0, 0.54)",
-          disabled: "rgba(0, 0, 0, 0.38)",
-          hint: "rgba(0, 0, 0, 0.38)",
-          divider: "rgba(0, 0, 0, 0.12)",
-        },
-        background: { paper: "#fff", default: "#fafafa", tile: "#f5f5f5" },
-        action: {
-          active: "rgba(0, 0, 0, 0.54)",
-          hover: "rgba(0, 0, 0, 0.04)",
-          hoverOpacity: 0.04,
-          selected: "rgba(0, 0, 0, 0.08)",
-          selectedOpacity: 0.08,
-          disabled: "rgba(0, 0, 0, 0.26)",
-          disabledBackground: "rgba(0, 0, 0, 0.12)",
-          disabledOpacity: 0.38,
-          focus: "rgba(0, 0, 0, 0.12)",
-          focusOpacity: 0.12,
-          activatedOpacity: 0.12,
-        },
+      : {
+         text: {
+            primary: "rgba(0, 0, 0, 0.87)",
+            secondary: "rgba(0, 0, 0, 0.54)",
+            disabled: "rgba(0, 0, 0, 0.38)",
+            hint: "rgba(0, 0, 0, 0.38)",
+            divider: "rgba(0, 0, 0, 0.12)",
+         },
+         background: {paper: "#fff", default: "#fafafa", tile: "#f5f5f5"},
+         action: {
+            active: "rgba(0, 0, 0, 0.54)",
+            hover: "rgba(0, 0, 0, 0.04)",
+            hoverOpacity: 0.04,
+            selected: "rgba(0, 0, 0, 0.08)",
+            selectedOpacity: 0.08,
+            disabled: "rgba(0, 0, 0, 0.26)",
+            disabledBackground: "rgba(0, 0, 0, 0.12)",
+            disabledOpacity: 0.38,
+            focus: "rgba(0, 0, 0, 0.12)",
+            focusOpacity: 0.12,
+            activatedOpacity: 0.12,
+         },
       };
 
 interface DesignTokensParams {
-  mode: PaletteMode;
+   mode: PaletteMode;
 }
 
 const getDesignTokens = (config: DesignTokensParams) => {
-  const { mode } = config;
-  return {
-    palette: {
-      mode,
-      ...palette(mode),
-    },
-  };
+   const {mode} = config;
+   return {
+      palette: {
+         mode,
+         ...palette(mode),
+      },
+   };
 };
 
-const Theme = ({ children }: { children: React.ReactNode }) => {
-  const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
+const Theme = ({children}: { children: React.ReactNode }) => {
+   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
 
-  // Update the theme only if the mode changes
-  const theme = React.useMemo(
-    () =>
-      createTheme({
-        ...getDesignTokens({ mode: prefersDarkMode ? "dark" : "light" }),
-        components: {
-          MuiTypography: {
-            styleOverrides: {
-              root: {
-                textTransform: "capitalize",
-              },
+   // Update the theme only if the mode changes
+   const theme = React.useMemo(
+      () =>
+         createTheme({
+            ...getDesignTokens({mode: prefersDarkMode ? "dark" : "light"}),
+            components: {
+               MuiTypography: {
+                  styleOverrides: {
+                     root: {
+                        textTransform: "capitalize",
+                     },
+                  },
+               },
+               MuiLink: {
+                  defaultProps: {
+                     component: LinkBehavior,
+                  } as LinkProps,
+               },
+               MuiButtonBase: {
+                  defaultProps: {
+                     LinkComponent: LinkBehavior,
+                  },
+               },
+               MuiButton: {
+                  styleOverrides: {
+                     root: {
+                        borderRadius: 6,
+                        textTransform: "inherit",
+                     },
+                  },
+               },
+               MuiTab: {
+                  styleOverrides: {
+                     root: {
+                        textTransform: "inherit",
+                     },
+                  },
+               },
+               MuiAutocomplete: {
+                  styleOverrides: {
+                     root: {
+                        borderRadius: 6,
+                     },
+                  },
+               },
+               MuiOutlinedInput: {
+                  styleOverrides: {
+                     root: {
+                        borderRadius: 6,
+                     },
+                     input: {
+                        padding: "13px",
+                     },
+                  },
+               },
+               MuiContainer: {
+                  styleOverrides: {
+                     root: {
+                        overflowY: "scroll",
+                        position: "fixed",
+                        overflowX: "hidden",
+                        top: 84,
+                        backgroundColor: "transparent",
+                        padding: "16px",
+                        bottom: 0,
+                        right: 0,
+                        left: 0,
+                     },
+                  },
+                  defaultProps: {
+                     disableGutters: true,
+                     maxWidth: false,
+                  },
+               },
+               MuiTooltip: {
+                  styleOverrides: {
+                     tooltip: {
+                        maxWidth: 220,
+                        fontSize: 14,
+                        color: "rgba(0, 0, 0, 0.9)",
+                        backgroundColor: "#ffffffab",
+                     },
+                  },
+               },
             },
-          },
-          MuiLink: {
-            defaultProps: {
-              component: LinkBehavior,
-            } as LinkProps,
-          },
-          MuiButtonBase: {
-            defaultProps: {
-              LinkComponent: LinkBehavior,
-            },
-          },
-          MuiButton: {
-            styleOverrides: {
-              root: {
-                borderRadius: 6,
-                textTransform: "inherit",
-              },
-            },
-          },
-          MuiTab: {
-            styleOverrides: {
-              root: {
-                textTransform: "inherit",
-              },
-            },
-          },
-          MuiAutocomplete: {
-            styleOverrides: {
-              root: {
-                borderRadius: 6,
-              },
-            },
-          },
-          MuiOutlinedInput: {
-            styleOverrides: {
-              root: {
-                borderRadius: 6,
-              },
-              input: {
-                padding: "13px",
-              },
-            },
-          },
-          MuiContainer: {
-            styleOverrides: {
-              root: {
-                overflowY: "scroll",
-                position: "fixed",
-                overflowX: "hidden",
-                top: 84,
-                backgroundColor: "transparent",
-                padding: "16px",
-                bottom: 0,
-                right: 0,
-                left: 0,
-              },
-            },
-            defaultProps: {
-              disableGutters: true,
-              maxWidth: false,
-            },
-          },
-          MuiTooltip: {
-            styleOverrides: {
-              tooltip: {
-                maxWidth: 220,
-                fontSize: 14,
-                color: "rgba(0, 0, 0, 0.9)",
-                backgroundColor: "#ffffffab",
-              },
-            },
-          },
-        },
-      }),
-    [prefersDarkMode]
-  );
+         }),
+      [prefersDarkMode]
+   );
 
-  return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      {children}
-    </ThemeProvider>
-  );
+   return (
+      <ThemeProvider theme={theme}>
+         <GlobalStyles styles={{
+            "&::-webkit-scrollbar": {
+               width: '0.6em',
+               height: '0.7rem',
+            },
+            '&::-webkit-scrollbar-thumb:hover': {
+               background: '#f7f7f7',
+            },
+            '&::-webkit-scrollbar-track': {
+               background: '#2c2c2c',
+            },
+            '&::-webkit-scrollbar-thumb': {
+               background: '#9f9f9f',
+               borderRadius: 4,
+            },
+         }}/>
+         <CssBaseline/>
+         {children}
+      </ThemeProvider>
+   );
 };
 
 export default Theme;

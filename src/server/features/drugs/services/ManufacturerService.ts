@@ -14,10 +14,15 @@ export class ManufacturerService {
       });
    }
 
+   async getManufacturers() {
+      return prisma.manufacturer.findMany({})
+   }
+
    // Create manufacturers
    async createManufacturers(data: Omit<IManufacturer, 'id'>[]) {
       return prisma.manufacturer.createMany({
-         data
+         data,
+         skipDuplicates: true
       });
    }
 

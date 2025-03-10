@@ -22,7 +22,7 @@ router.post("/reset-password/:token", resetPassword);
 router.post("/signOut", authMiddleware, signOut);
 router.get("/me", authMiddleware, getCurrentUser);
 router.put("/change-password", authMiddleware, changePassword);
-router.post("/refresh-token", authMiddleware, refreshUserToken);
-router.get("/verify-token", authMiddleware, verifyUserToken);
+router.post("/refresh", authMiddleware, refreshUserToken);
+router.get("/verify", authMiddleware, verifyUserToken);
 
 export const authRoutes = router;

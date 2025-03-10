@@ -28,7 +28,7 @@ const Router = () =>
       },
 
       {
-         path: "/dispensing/patients",
+         path: "/inventory/drugs",
          element: (
             <RequireAuth>
                <Drugs/>

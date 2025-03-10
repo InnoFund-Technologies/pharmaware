@@ -9,7 +9,16 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-   user: null,
+   user: {
+      email: 'tchirume14@gamil.com',
+      id: '1244',
+      createdAt: new Date().toDateString() as unknown as Date,
+      roleId: 'fas-fld93',
+      firstName: "Tatenda",
+      lastName: "Chirume",
+      updatedAt: new Date().toDateString() as unknown as Date,
+      lastLogin: new Date().toDateString() as unknown as Date,
+   },
    loading: false,
    error: null,
 };

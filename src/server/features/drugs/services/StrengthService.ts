@@ -1,17 +1,10 @@
-import prisma from "@server/lib/prisma"; 
-import { TUnit } from "../middleware/strengthMiddleware";
+import prisma from "@server/lib/prisma";
+import {TUnit} from "../middleware/strengthMiddleware";
 
 export class StrengthService {
    // Fetch units by name
-   async getUnitsByName(names: string[]) {
-      return prisma.unit.findMany({
-         where: {
-            name: {
-               in: names,
-               mode: "insensitive",
-            },
-         },
-      });
+   async getUnits() {
+      return prisma.unit.findMany();
    }
 
    // Create units in the database
@@ -22,18 +15,12 @@ export class StrengthService {
       });
    }
 
-   // Extract unit from a single strength string
-   private extractUnitFromStrength(strength: string): string | null {
-      const match = strength.match(/[a-zA-Z/%]+/); // Extract unit part (e.g., "mg", "mcg", "%")
-      return match ? match[0] : null; // Return null if no unit is found
-   }
-
    // Get units from an array of strength strings
-   async getUnits(strengths: string[]) {
+   async getUnitsByStrength(strengths: string[]) {
       try {
          const unitNames = strengths
-           .map((strength) => this.extractUnitFromStrength(strength))
-           .filter((unit): unit is string => unit !== null); // Filter out null values
+            .map((strength) => this.extractUnitFromStrength(strength))
+            .filter((unit): unit is string => unit !== null); // Filter out null values
 
          // Query the Unit table for matching units
          return await prisma.unit.findMany({
@@ -52,27 +39,27 @@ export class StrengthService {
 
    // Create a single DrugStrength record
    async createStrengths(drugId: number, strengths: string[]) {
-    // Parse strength data
-    const strengthData = strengths.map((strengthStr) => {
-      const [value, unit] = strengthStr.split(' ');
-      return { value: parseFloat(value), unit };
-    });
-    
-    // Return a Promise that resolves when all operations complete
-    return Promise.all(strengthData.map(async ({ value, unit }) => {
-      const unitRecord = await prisma.unit.findUnique({ where: { name: unit } });
-      if (unitRecord) {
-        return prisma.drugStrength.create({
-          data: {
-            drugId,
-            value,
-            unitId: unitRecord.id,
-            isPrimary: false,
-          },
-        });
-      }
-    }));
-  }
+      // Parse strength data
+      const strengthData = strengths.map((strengthStr) => {
+         const [value, unit] = strengthStr.split(' ');
+         return {value: parseFloat(value), unit};
+      });
+
+      // Return a Promise that resolves when all operations complete
+      return Promise.all(strengthData.map(async ({value, unit}) => {
+         const unitRecord = await prisma.unit.findUnique({where: {name: unit}});
+         if (unitRecord) {
+            return prisma.drugStrength.create({
+               data: {
+                  drugId,
+                  value,
+                  unitId: unitRecord.id,
+                  isPrimary: false,
+               },
+            });
+         }
+      }));
+   }
 
    // Connect strengths to a drug
    async connectStrengthsToDrug(drugId: number, strengths: string[]) {
@@ -80,12 +67,12 @@ export class StrengthService {
 
       // Extract unit names and values from strengths
       const strengthData = strengths
-        .map((strength) => {
-           const unit = this.extractUnitFromStrength(strength);
-           const value = parseFloat(strength); // Extract numeric value
-           return { unit, value };
-        })
-        .filter((data): data is { unit: string; value: number } => data.unit !== null && !isNaN(data.value)); // Filter out invalid entries
+         .map((strength) => {
+            const unit = this.extractUnitFromStrength(strength);
+            const value = parseFloat(strength); // Extract numeric value
+            return {unit, value};
+         })
+         .filter((data): data is { unit: string; value: number } => data.unit !== null && !isNaN(data.value)); // Filter out invalid entries
 
       // Find or create units
       const units = await prisma.unit.findMany({
@@ -99,8 +86,8 @@ export class StrengthService {
 
       // Validate that all units exist
       const missingUnits = strengthData
-        .map((data) => data.unit)
-        .filter((unit) => !units.some((u) => u.name.toLowerCase() === unit.toLowerCase()));
+         .map((data) => data.unit)
+         .filter((unit) => !units.some((u) => u.name.toLowerCase() === unit.toLowerCase()));
 
       if (missingUnits.length > 0) {
          throw new Error(`The following units are missing: ${missingUnits.join(", ")}`);
@@ -116,5 +103,11 @@ export class StrengthService {
          })),
          skipDuplicates: true,
       });
+   }
+
+   // Extract unit from a single strength string
+   private extractUnitFromStrength(strength: string): string | null {
+      const match = strength.match(/[a-zA-Z/%]+/); // Extract unit part (e.g., "mg", "mcg", "%")
+      return match ? match[0] : null; // Return null if no unit is found
    }
 }

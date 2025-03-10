@@ -15,7 +15,7 @@ export class DrugFormService {
   }
 
   // Create multiple drug forms
-  async createDrugForms(data: TDrugForm[]) {
+  async createForms(data: TDrugForm[]) {
     return prisma.drugForm.createMany({
       data,
       skipDuplicates: true,

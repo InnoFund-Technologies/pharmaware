@@ -3,6 +3,7 @@ import { DosageService } from "./DosageService";
 import { DrugFormService } from "./DrugFormService";
 import { DrugCategoryService } from "./DrugCategoryService";
 import { ManufacturerService } from "./ManufacturerService";
+import {StrengthService} from "@features/drugs/services/StrengthService";
 
 // Singleton services factory
 export class ServiceFactory {
@@ -13,12 +14,14 @@ export class ServiceFactory {
   private readonly formService: DrugFormService;
   private readonly categoryService: DrugCategoryService;
   private readonly manufacturerService: ManufacturerService;
+  private readonly strengthService: StrengthService;
 
   private constructor() {
     this.drugService = new DrugService();
     this.dosageService = new DosageService();
     this.formService = new DrugFormService();
     this.categoryService = new DrugCategoryService();
+    this.strengthService = new StrengthService();
     this.manufacturerService = new ManufacturerService();
   }
 
@@ -43,6 +46,10 @@ export class ServiceFactory {
 
   public getCategoryService(): DrugCategoryService {
     return this.categoryService;
+  }
+
+  public getStrengthService(): StrengthService {
+    return this.strengthService;
   }
 
   public getManufacturerService(): ManufacturerService {

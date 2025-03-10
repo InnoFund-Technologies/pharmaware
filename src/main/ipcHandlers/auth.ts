@@ -1,4 +1,5 @@
 import {session} from "electron";
+import {getAuthToken} from "@main/ipcHandlers/getAuthToken";
 
 export const signIn = async (credentials: { email: string, password: string }) => {
    try {
@@ -38,17 +39,8 @@ export const signIn = async (credentials: { email: string, password: string }) =
 
 export const verifyToken = async () => {
    try {
-      // Get the token from the cookie
-      const cookies = await session.defaultSession.cookies.get({
-         url: 'http://localhost:3001',
-         name: 'jwtToken'
-      });
 
-      if (!cookies || cookies.length === 0) {
-         return {valid: false};
-      }
-
-      const token = cookies[0].value;
+      const token = await getAuthToken('http://localhost:3001');
 
       // Call your API to verify the token
       const response = await fetch('http://localhost:3001/api/auth/verify', {
@@ -61,9 +53,9 @@ export const verifyToken = async () => {
       const data = await response.json();
 
       // If token is valid and not expired
-      if (response.ok && data.user) {
+      if (response.ok && data.user && data.token) {
          // Check if the token is close to expiration (within 10 minutes)
-         const tokenData = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+         const tokenData = JSON.parse(Buffer.from(data.token, 'base64').toString());
          const expiryTime = tokenData.exp * 1000; // Convert to milliseconds
          const currentTime = Date.now();
 

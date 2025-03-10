@@ -1,4 +1,5 @@
 import {session} from "electron";
+import {getAuthToken} from "@main/ipcHandlers/getAuthToken";
 
 const cleanUrl = (baseUrl: string, url: string): string => {
    // Ensure baseUrl ends with a single slash and url starts without a slash
@@ -8,16 +9,6 @@ const cleanUrl = (baseUrl: string, url: string): string => {
    // Combine baseUrl and url, then replace multiple slashes with a single slash
    return `${normalizedBaseUrl}/${normalizedUrl}`.replace(/\/+/g, "/");
 };
-
-// Make sure other API calls include the token from cookies
-async function getAuthToken(url: string) {
-   const cookies = await session.defaultSession.cookies.get({
-      url,
-      name: 'jwtToken'
-   });
-
-   return cookies.length > 0 ? cookies[0].value : null;
-}
 
 export default async function fetchApi(_: unknown, url: string, options?: RequestInit) {
    const baseUrl = `http://localhost:3001/api`;

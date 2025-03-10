@@ -15,6 +15,10 @@ export class DrugCategoryService {
       });
    }
 
+   async getCategories() {
+      return prisma.drugCategory.findMany({})
+   }
+
    // Create multiple categories
    async createCategory(data: TDrugCategory) {
       const {drugId, ...category} = data;

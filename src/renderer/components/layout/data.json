@@ -124,8 +124,8 @@
           "pageName": "Stock",
           "options": [
             {
-              "pageName": "Stock List",
-              "url": "/inventory"
+              "pageName": "Drugs",
+              "url": "/inventory/drugs"
             },
             {
               "pageName": "Transfer Stock",
