@@ -17,7 +17,7 @@ export default async function getDrugs(req: Request, res: Response) {
     } catch (error) {
         console.error('Error fetching drugs:', error);
         res.status(500).json({
-            message: 'Failed to fetch comment',
+            message: 'Failed to fetch drugs',
             error
         });
     }

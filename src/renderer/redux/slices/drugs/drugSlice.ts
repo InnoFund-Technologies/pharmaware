@@ -1,19 +1,43 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {IDrug} from "@src/types";
 import api from "@lib/api";
+import {IFormData} from "@components/drugs/types";
 
 export const fetchDrug = createAsyncThunk(
    "drug/fetchDrug",
    async (id: string) => {
       try {
-         const response = await api.get<IDrug>(`drugs/${id}`);
-         if (response.data) {
-            return response.data;
-         }
-         return {}
+         const response = await api.get(`drugs/${id}`);
+         return response.json()
       } catch (error) {
-         console.log(error)
-         return {}
+         throw new Error(JSON.stringify(error));
+      }
+   },
+);
+
+export const createDrug = createAsyncThunk(
+   "drug/createDrug",
+   async (drug: IFormData, {rejectWithValue}) => {
+      try {
+         const response = await api.post('drugs', drug);
+         return response.json()
+      } catch (error) {
+         console.error(error);
+         return rejectWithValue(error);
+      }
+   },
+);
+
+export const updateDrug = createAsyncThunk(
+   "drug/updateDrug",
+   async (data: Partial<IFormData>, {rejectWithValue}) => {
+      const {id, ...drug} = data;
+      try {
+         const response = await api.post(`drug/${id}`, drug)
+         return response.json()
+      } catch (error) {
+         console.error(error);
+         return rejectWithValue(error);
       }
    },
 );
@@ -31,12 +55,7 @@ const initialState: {
 const drugSlice = createSlice({
    name: "drugs",
    initialState,
-   reducers: {
-      createDrug: (state, action) => {
-
-      }, updateDrug: (state, action) => {
-      }
-   },
+   reducers: {},
    extraReducers: (builder) => {
       builder
          .addCase(fetchDrug.pending, (state) => {
@@ -48,11 +67,22 @@ const drugSlice = createSlice({
          })
          .addCase(fetchDrug.rejected, (state, action) => {
             state.status = "failed";
-            state.error = action.error.message ?? null;
+            state.error = action.error ? JSON.stringify(action.error) : null;
+         });
+
+      builder
+         .addCase(createDrug.pending, (state) => {
+            state.status = 'loading'
+         })
+         .addCase(createDrug.fulfilled, (state, action) => {
+            state.status = "succeeded";
+            state.drug = action.payload;
+         })
+         .addCase(createDrug.rejected, (state, action) => {
+            state.status = "failed";
+            state.error = action.error ? JSON.stringify(action.error) : null;
          });
    },
 });
-
-export const {createDrug, updateDrug} = drugSlice.actions;
 
 export default drugSlice.reducer;

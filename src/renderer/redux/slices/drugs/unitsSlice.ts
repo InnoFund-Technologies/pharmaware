@@ -6,14 +6,10 @@ export const fetchUnits = createAsyncThunk(
    "units/fetchDrugUnits",
    async () => {
       try {
-         const response = await api.get<IUnit[]>("drugs/units");
-         if (response.data) {
-            return response.data;
-         }
-         return []
+         const response = await api.get("drugs/units");
+         return response.json()
       } catch (error) {
-         console.log(error)
-         return []
+         console.error(error)
       }
    },
 );

@@ -4,10 +4,9 @@ import {PersonAdd} from "@mui/icons-material";
 import * as React from 'react';
 import {DataGrid, GridColDef,} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
-import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
+import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@components/modal";
 import {fetchPatients} from "@redux/slices/patientsSlice";
-import {useDispatchAction} from "@redux/actions";
 
 const columns: GridColDef<IPatient>[] = [
    {

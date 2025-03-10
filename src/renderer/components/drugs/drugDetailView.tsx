@@ -118,7 +118,7 @@ export default function DrugDetailView({drug}: DrugDetailViewProps) {
                      <LabelTypography>Forms:</LabelTypography>
                      <Box sx={{mt: 1, display: 'flex', flexWrap: 'wrap', gap: 1}}>
                         {drug.forms.map(form => (
-                           <Chip key={form.id} label={form.form} size="small"/>
+                           <Chip key={form.id} label={form.name} size="small"/>
                         ))}
                         {drug.forms.length === 0 && <Typography variant="body2">No forms specified</Typography>}
                      </Box>

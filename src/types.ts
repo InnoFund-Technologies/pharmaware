@@ -17,7 +17,7 @@ declare global {
          close: () => void;
          getAuthToken: () => void;
          setAuthToken: (token: string) => string;
-         fetch: (endpoint: string, data?: RequestInit) => Promise<Response>;
+         fetch: (endpoint: RequestInfo, data?: RequestInit) => Promise<Response>;
          auth: (channel: 'signIn' | 'clearToken' | 'verifyToken', credentials?: {
             email: string,
             password: string
@@ -39,18 +39,11 @@ declare global {
 }
 
 export interface ApiClient {
-   get: <T>(endpoint: string, data?: Record<string, unknown>) => Promise<ApiResponse<T>>;
-   post: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
-   patch: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
-   delete: <T>(endpoint: string, data: Record<string, unknown>) => Promise<ApiResponse<T>>;
-}
-
-// This interface helps us handle API responses consistently
-export interface ApiResponse<T> {
-   data: T | null;
-   success: boolean;
-   message?: string;
-   error?: unknown;
+   get: (endpoint: string, data?: any) => Promise<Response>;
+   post: (endpoint: string, data: any) => Promise<Response>;
+   patch: (endpoint: string, data: any) => Promise<Response>;
+   delete: (endpoint: string, data: any) => Promise<Response>;
+   fetchFn: (input: RequestInfo, init?: RequestInit) => Promise<Response>;
 }
 
 export type ISafeUser = Omit<IUser, "password" | "salt">

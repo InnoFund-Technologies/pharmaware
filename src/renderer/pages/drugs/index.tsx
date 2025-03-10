@@ -1,14 +1,15 @@
-import {Button, Container, Toolbar} from "@mui/material";
+import {Button, Toolbar} from "@mui/material";
 import Header from "@components/layout/header";
-import {PersonAdd} from "@mui/icons-material";
 import * as React from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
-import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
+import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@components/modal";
 import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
 import {IDrug} from "@src/types";
-import {useDispatchAction} from "@redux/actions";
+import MedicationIcon from '@mui/icons-material/Medication';
 import DrugDetailView from "@components/drugs/drugDetailView";
+import Container from "@components/ui/container";
+import EditDrug from "@renderer/pages/drugs/editDrug";
 
 const columns: GridColDef<IDrug>[] = [
    {
@@ -108,13 +109,12 @@ export default function Drugs() {
    const {drugs, status, error} = useAppSelector((state) => state.drugs)
 
    React.useEffect(() => {
-      console.log({drugs, status, error});
       if (status !== "succeeded") dispatch(fetchDrugs());
    }, [dispatch]);
 
    const onRowClick = (params: { row: IDrug }) => {
       setActiveDrug(params.row)
-      openModal('CREATE_DRUG')
+      openModal('VIEW_DRUG')
    }
 
    return (
@@ -126,7 +126,7 @@ export default function Drugs() {
          <Toolbar>
             <Button
                variant="contained"
-               endIcon={<PersonAdd/>}
+               endIcon={<MedicationIcon/>}
                onClick={() => openModal('CREATE_DRUG')}
             >
                Add New Drug
@@ -139,16 +139,19 @@ export default function Drugs() {
                columns={columns}
                initialState={{
                   pagination: {
-                     paginationModel: {page: 0, pageSize: 20},
+                     paginationModel: {page: 0, pageSize: 25},
                   },
                }}
                onRowClick={onRowClick}
-               pageSizeOptions={[25, 50, 100, 200, 400, 800, 1600]}
+               pageSizeOptions={[25, 50, 100]}
                checkboxSelection
             />
          </div>
-         <Modal open={"CREATE_DRUG"} maxWidth="md" title={activeDrug?.tradeName}>
+         <Modal open={"VIEW_DRUG"} maxWidth="md" title={activeDrug?.tradeName}>
             <DrugDetailView drug={activeDrug as IDrug}/>
+         </Modal>
+         <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>
+            <EditDrug/>
          </Modal>
       </Container>
    );

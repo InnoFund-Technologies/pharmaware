@@ -139,9 +139,6 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                      root: {
                         borderRadius: 6,
                      },
-                     input: {
-                        padding: "13px",
-                     },
                   },
                },
                MuiContainer: {
@@ -180,22 +177,34 @@ const Theme = ({children}: { children: React.ReactNode }) => {
 
    return (
       <ThemeProvider theme={theme}>
-         <GlobalStyles styles={{
-            "&::-webkit-scrollbar": {
-               width: '0.6em',
-               height: '0.7rem',
-            },
-            '&::-webkit-scrollbar-thumb:hover': {
-               background: '#f7f7f7',
-            },
-            '&::-webkit-scrollbar-track': {
-               background: '#2c2c2c',
-            },
-            '&::-webkit-scrollbar-thumb': {
-               background: '#9f9f9f',
-               borderRadius: 4,
-            },
-         }}/>
+         <GlobalStyles
+            styles={{
+               /* Scrollbar styles */
+               "::-webkit-scrollbar": {
+                  width: "0.6em",
+                  height: "0.7rem",
+               },
+               "::-webkit-scrollbar-thumb:hover": {
+                  background: "#f7f7f7",
+               },
+               "::-webkit-scrollbar-track": {
+                  background: "#2c2c2c",
+               },
+               "::-webkit-scrollbar-thumb": {
+                  background: "#9f9f9f",
+                  borderRadius: 4,
+               },
+
+               /* Hide number input spinner */
+               'input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button': {
+                  WebkitAppearance: "none",
+                  margin: 0,
+               },
+               'input[type="number"]': {
+                  MozAppearance: "textfield",
+               },
+            }}
+         />
          <CssBaseline/>
          {children}
       </ThemeProvider>

@@ -8,18 +8,18 @@ export default async function getDosages(req: Request, res: Response) {
 
 
    try {
-      const drugs = await dosageService.getDosages()
-      if (drugs) {
-         res.status(200).json(drugs)
+      const dosages = await dosageService.getDosages()
+      if (dosages) {
+         res.status(200).json(dosages)
       } else {
          res.status(400).json({
-            message: 'Failed to get drugs'
+            message: 'Failed to get dosages'
          })
       }
    } catch (error) {
-      console.error('Error fetching drugs:', error);
+      console.error('Error fetching dosages:', error);
       res.status(500).json({
-         message: 'Failed to fetch comment',
+         message: 'Failed to fetch dosages',
          error
       });
    }

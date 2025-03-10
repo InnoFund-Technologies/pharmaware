@@ -5,12 +5,8 @@ import {ISafeUser} from "@src/types";
 export const fetchUsers = createAsyncThunk(
     "users/fetchUsers",
     async () => {
-        const response = await api.get<ISafeUser[]>("users");
-        if (response.data) {
-            return response.data
-        } else {
-            return []
-        }
+        const response = await api.get("users");
+        return response.json()
     }
 );
 

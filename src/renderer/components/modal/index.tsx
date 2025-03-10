@@ -1,13 +1,13 @@
-import MuiModal, { ModalProps } from "@mui/material/Modal";
-import { useAppSelector } from "@lib/redux-hooks";
-import { backdropClasses, Box, Fade } from "@mui/material";
-import { useDispatchAction } from "@redux/actions";
-import { ModalType } from "@redux/appActions/modalSlice";
+import MuiModal, {ModalProps} from "@mui/material/Modal";
+import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
+import {backdropClasses, Box, Fade} from "@mui/material";
+import {ModalType} from "@redux/appActions/modalSlice";
 import Backdrop from "@mui/material/Backdrop";
 
 interface Props extends Omit<ModalProps, "open"> {
    open: ModalType | null;
    maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | false | string;
+   persistent?: boolean;
 }
 
 // Define the mapping for maxWidth values
@@ -29,12 +29,14 @@ const style = {
    border: '2px solid #000',
    borderRadius: 4,
    boxShadow: 24,
+   maxHeight: '70vh',
+   overflowY: 'auto',
    p: 4,
 };
 
-export default function Modal({ open, maxWidth = 'sm', sx, children, ...props }: Props) {
-   const { closeModal } = useDispatchAction();
-   const { show } = useAppSelector((state) => state.modal);
+export default function Modal({open, maxWidth = 'sm', sx, children, persistent, ...props}: Props) {
+   const {closeModal} = useDispatchAction();
+   const {show} = useAppSelector((state) => state.modal);
 
    // Resolve the maxWidth value
    const resolvedMaxWidth = typeof maxWidth === 'string' ? maxWidthMap[maxWidth] || maxWidth : maxWidth;
@@ -43,9 +45,9 @@ export default function Modal({ open, maxWidth = 'sm', sx, children, ...props }:
       <MuiModal
          {...props}
          open={show === open}
-         onClose={closeModal}
+         onClose={!persistent ? closeModal : undefined}
          closeAfterTransition
-         slots={{ backdrop: Backdrop }}
+         slots={{backdrop: Backdrop}}
          slotProps={{
             backdrop: {
                timeout: 500,
@@ -60,7 +62,7 @@ export default function Modal({ open, maxWidth = 'sm', sx, children, ...props }:
          }}
       >
          <Fade in={Boolean(show)}>
-            <Box sx={[style, { maxWidth: resolvedMaxWidth }]}>
+            <Box sx={[style, {maxWidth: resolvedMaxWidth}]}>
                {children}
             </Box>
          </Fade>

@@ -2,13 +2,14 @@ import * as React from "react";
 import {MemoryRouter} from "react-router-dom";
 import Frame from "@renderer/layout/Frame";
 import Theme from "@renderer/theme";
-import CrashPage from "@renderer/pages/crushpage";
-import {ErrorBoundary} from "@sentry/react";
 import Spinner from "@components/spinner";
 import Router from "@renderer/routes";
 import Navigation from "@components/layout/navigation";
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
 import {initSessionMonitoring} from "@redux/slices/authSlice";
+import {LocalizationProvider} from "@mui/x-date-pickers";
+import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
+import ErrorBoundary from "@components/errorBoundary";
 
 const Dispenser = () => {
    const dispatch = useAppDispatch();
@@ -27,16 +28,17 @@ const Dispenser = () => {
    }, [dispatch]);
 
    return (
-      <MemoryRouter>
-         <ErrorBoundary fallback={<CrashPage/>}>
-            <Theme>
+      <MemoryRouter> <Theme>
+         <ErrorBoundary>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
                <Frame sysActStatus={!!user}/>
                <Navigation sysActStatus={!!user}/>
                <React.Suspense fallback={<Spinner/>}>
                   <Router/>
                </React.Suspense>
-            </Theme>
+            </LocalizationProvider>
          </ErrorBoundary>
+      </Theme>
       </MemoryRouter>
    );
 };

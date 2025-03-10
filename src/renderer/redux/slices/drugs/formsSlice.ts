@@ -6,14 +6,10 @@ export const fetchForms = createAsyncThunk(
    "forms/fetchForms",
    async () => {
       try {
-         const response = await api.get<IDrugForm[]>("drugs/forms");
-         if (response.data) {
-            return response.data;
-         }
-         return []
+         const response = await api.get("drugs/forms");
+         return response.json()
       } catch (error) {
-         console.log(error)
-         return []
+         console.error(error)
       }
    },
 );

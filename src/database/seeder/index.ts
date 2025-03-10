@@ -1,8 +1,6 @@
 import prisma from "@server/lib/prisma";
 import {PrismaClient} from '@prisma/client';
 import chalk from 'chalk';
-import path from "path";
-import webpackPaths from "@root/webpack.paths";
 
 // Define the seeder function type
 type SeederFunction = () => Promise<void>;

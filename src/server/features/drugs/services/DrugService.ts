@@ -75,266 +75,54 @@ export class DrugService {
 
    // Single drug creation method
    async createDrug(drug: TDrug) {
-      try {
-         // Validate the drug data
-         const validationErrors = this.validateDrugBatch([drug]);
-         if (validationErrors.length > 0) {
-            throw new Error(`Validation failed: ${validationErrors.join(', ')}`);
-         }
-
-         return await prisma.$transaction(async (tx) => {
-            // Create the base drug record
-            const {
-               form,
-               categoriesForDistribution,
-               manufacturers,
-               strength,
-               dosages,
-               ...drugData
-            } = drug;
-
-            const createdDrug = await tx.drug.create({
-               data: {
-                  ...drugData,
-                  dateRegistered: drugData.dateRegistered ? new Date(drugData.dateRegistered) : new Date(),
-                  expiryDate: drugData.expiryDate ? new Date(drugData.expiryDate) : new Date(),
-               }
-            });
-
-            if (!createdDrug) {
-               throw new Error('Failed to create base drug record');
-            }
-
-            // Get related records
-            const [forms, category, manufacturerRecords] = await Promise.all([
-               // Only try to get forms if the array is not empty
-               form && form.length > 0
-                  ? this.formService.getFormsByCode(form).catch(() => [])
-                  : Promise.resolve([]),
-               this.categoryService.getCategory({code: categoriesForDistribution}).catch(() => null),
-               this.manufacturerService.getManufacturersByName(manufacturers).catch(() => []),
-            ]);
-
-            // Check for missing relationships
-            const missingRelations: string[] = [];
-            if (form && form.length > 0 && !forms.length) missingRelations.push('forms');
-            if (!category) missingRelations.push('category');
-            if (!strength || !strength.length) missingRelations.push('strength');
-            if (!manufacturerRecords.length) missingRelations.push('manufacturers');
-
-            if (missingRelations.length > 0) {
-               // Roll back by deleting the drug
-               await tx.drug.delete({where: {id: createdDrug.id}});
-               throw new Error(`Missing relationships: ${missingRelations.join(', ')}`);
-            }
-
-            // Create relationship connections
-            await Promise.all([
-               // Connect forms - only if forms exist
-               forms.length > 0
-                  ? this.formService.connectFormsToDrug(createdDrug.id, forms.map(f => f.id))
-                  : Promise.resolve(null),
-
-               // Connect category
-               this.categoryService.connectCategoryToDrug(createdDrug.id, category?.id),
-
-               // Connect manufacturers
-               this.manufacturerService.connectManufacturersToDrug(
-                  createdDrug.id,
-                  manufacturerRecords.map(m => m.id)
-               ),
-
-               // Connect strength
-               this.strengthService.createStrengths(createdDrug.id, [strength])
-            ]);
-
-            // Connect dosages if provided
-            if (dosages && dosages.length > 0) {
-               await this.dosageService.connectDosagesToDrug(createdDrug.id, dosages);
-            }
-
-            // Return the created drug with all relationships
-            return tx.drug.findUnique({
-               where: {id: createdDrug.id},
-               include: {
-                  forms: true,
-                  categories: true,
-                  manufacturers: true,
-                  strength: {
-                     include: {
-                        unit: true
-                     }
+      return prisma.drug.create({
+         data: {
+            registrationNo: drug.registrationNo,
+            tradeName: drug.tradeName,
+            genericName: drug.genericName,
+            dateRegistered: drug.dateRegistered,
+            expiryDate: drug.expiryDate,
+            quantity: drug.quantity,
+            negativeDispense: drug.negativeDispense || false,
+            hasPrePacks: drug.hasPrePacks || false,
+            applicantName: drug.applicantName,
+            principalName: drug.principalName,
+            forms: {
+               connect: drug.formIds?.map((id) => ({id}))
+            },
+            categories: {
+               connect: drug.categoryIds?.map((id) => ({id}))
+            },
+            manufacturers: {
+               connect: drug.manufacturerIds?.map((id) => ({id}))
+            },
+            strength: {
+               create: drug.strengths?.map(strength => ({
+                  value: strength.value,
+                  isPrimary: strength.isPrimary,
+                  description: strength.description,
+                  unit: {
+                     connect: {
+                        id: strength.unitId
+                     },
                   },
-                  dosages: {
-                     include: {
-                        dosage: true
-                     }
-                  }
-               }
-            });
-         }, {
-            timeout: 30000, // 30 second timeout
-         });
-      } catch (error) {
-         console.error('Error creating drug:', error);
-         throw error;
-      }
+               })),
+            }
+         },
+         include: {
+            forms: true,
+            categories: true,
+            manufacturers: true,
+            strength: true,
+            dosages: true,
+         },
+      });
+
    }
 
    // Update an existing drug
    async updateDrug(id: number, drug: Partial<TDrug>) {
-      try {
-         // Ensure the drug exists
-         const existingDrug: any = await prisma.drug.findUnique({
-            where: {id},
-            select: {
-               forms: true,
-               categories: true,
-               manufacturers: true,
-               strength: true
-            }
-         })
-
-         if (!existingDrug) {
-            throw new Error(`Drug with ID ${id} not found`);
-         }
-
-         return await prisma.$transaction(async (tx) => {
-            // Extract relationship fields
-            const {
-               form,
-               categoriesForDistribution,
-               manufacturers,
-               strength,
-               dosages,
-               ...drugData
-            } = drug;
-
-            // Update base drug data if provided
-            if (Object.keys(drugData).length > 0) {
-               await tx.drug.update({
-                  where: {id},
-                  data: {
-                     ...drugData,
-                     dateRegistered: drugData.dateRegistered ? new Date(drugData.dateRegistered) : undefined,
-                     expiryDate: drugData.expiryDate ? new Date(drugData.expiryDate) : undefined,
-                  }
-               });
-            }
-
-            // Update relationships
-            const relationshipPromises: any[] = [];
-
-            // Update forms if provided
-            if (form && form.length > 0) {
-               const forms = await this.formService.getFormsByCode(form);
-
-               // Disconnect existing forms and connect new ones
-               relationshipPromises.push(
-                  tx.drug.update({
-                     where: {id},
-                     data: {
-                        forms: {
-                           disconnect: existingDrug.forms.map(f => ({id: f.id})),
-                           connect: forms.map(f => ({id: f.id}))
-                        }
-                     }
-                  })
-               );
-            }
-
-            // Update category if provided
-            if (categoriesForDistribution) {
-               const category = await this.categoryService.getCategory({code: categoriesForDistribution});
-
-               if (category) {
-                  relationshipPromises.push(
-                     tx.drug.update({
-                        where: {id},
-                        data: {
-                           categories: {
-                              disconnect: existingDrug.categories.map(c => ({id: c.id})),
-                              connect: {id: category.id}
-                           }
-                        }
-                     })
-                  );
-               }
-            }
-
-            // Update manufacturers if provided
-            if (manufacturers && manufacturers.length > 0) {
-               const manufacturerRecords = await this.manufacturerService.getManufacturersByName(manufacturers);
-
-               relationshipPromises.push(
-                  tx.drug.update({
-                     where: {id},
-                     data: {
-                        manufacturers: {
-                           disconnect: existingDrug.manufacturers.map(m => ({id: m.id})),
-                           connect: manufacturerRecords.map(m => ({id: m.id}))
-                        }
-                     }
-                  })
-               );
-            }
-
-            // Update strengths if provided
-            if (strength && strength.length > 0) {
-               // Delete existing strengths
-               await tx.drugStrength.deleteMany({
-                  where: {drugId: id}
-               });
-
-               // Create new strengths
-               relationshipPromises.push(
-                  this.strengthService.createStrengths(id, [strength])
-               );
-            }
-
-            // Update dosages if provided
-            if (dosages && dosages.length > 0) {
-               // Delete existing drug dosage relationships
-               await tx.drugDosage.deleteMany({
-                  where: {drugId: id}
-               });
-
-               relationshipPromises.push(
-                  this.dosageService.connectDosagesToDrug(id, dosages)
-               );
-            }
-
-            // Execute all relationship updates in parallel
-            if (relationshipPromises.length > 0) {
-               await Promise.all(relationshipPromises);
-            }
-
-            // Return the updated drug with all relationships
-            return tx.drug.findUnique({
-               where: {id},
-               include: {
-                  forms: true,
-                  categories: true,
-                  manufacturers: true,
-                  strength: {
-                     include: {
-                        unit: true
-                     }
-                  },
-                  dosages: {
-                     include: {
-                        dosage: true
-                     }
-                  }
-               }
-            });
-         }, {
-            timeout: 30000, // 30 second timeout
-         });
-      } catch (error) {
-         console.error('Error updating drug:', error);
-         throw error;
-      }
+      return []
    }
 
    async createDrugs(drugs: TDrug[]): Promise<DrugCreationResult> {
@@ -349,7 +137,7 @@ export class DrugService {
       };
 
       // Helper function to parse strength strings (e.g., "400mg" -> { value: 400, unit: "mg" })
-      const parseStrength = async (tx, strengthStr: string) => {
+      const parseStrength = async (tx: Prisma.TransactionClient, strengthStr: string) => {
          // Normalize the strength string by trimming and removing any extra spaces
          const normalizedStr = strengthStr.trim().replace(/\s+/g, ' ');
 
@@ -477,8 +265,8 @@ export class DrugService {
                const createdDrugs = await tx.drug.createMany({
                   data: validDrugs.map((
                      {
-                        form: _,
-                        categoriesForDistribution: __,
+                        forms: _,
+                        categories: __,
                         manufacturers: ___,
                         strength: ____,
                         dosages: _____,
@@ -511,8 +299,8 @@ export class DrugService {
 
                      // Process forms
                      let forms: IDrugForm[] = [];
-                     if (drugData.form && drugData.form.length > 0) {
-                        forms = await Promise.all(drugData.form.map(async (formCode) => {
+                     if (drugData.forms && drugData.forms.length > 0) {
+                        forms = await Promise.all(drugData.forms.map(async (formCode) => {
                            let form = await tx.drugForm.findUnique({
                               where: {code: formCode}
                            });
@@ -534,18 +322,18 @@ export class DrugService {
 
                      // Process category
                      let category: IDrugCategory | null = null;
-                     if (drugData.categoriesForDistribution) {
+                     if (drugData.categories) {
                         category = await tx.drugCategory.findUnique({
-                           where: {code: drugData.categoriesForDistribution}
+                           where: {code: drugData.categories}
                         });
 
                         if (!category) {
                            // Create category if it doesn't exist
                            category = await tx.drugCategory.create({
                               data: {
-                                 code: drugData.categoriesForDistribution,
-                                 name: drugData.categoriesForDistribution,
-                                 description: `Category: ${drugData.categoriesForDistribution}`
+                                 code: drugData.categories,
+                                 name: drugData.categories,
+                                 description: `Category: ${drugData.categories}`
                               }
                            });
                         }
@@ -570,8 +358,8 @@ export class DrugService {
 
                      // Track missing relations to provide better error messages
                      const missingRelations: string[] = [];
-                     if (drugData.form && drugData.form.length > 0 && forms.length === 0) missingRelations.push('forms');
-                     if (drugData.categoriesForDistribution && !category) missingRelations.push('category');
+                     if (drugData.forms && drugData.forms.length > 0 && forms.length === 0) missingRelations.push('forms');
+                     if (drugData.categories && !category) missingRelations.push('category');
                      if (!drugData.strength) missingRelations.push('strength');
                      if (drugData.manufacturers && drugData.manufacturers.length > 0 && manufacturers.length === 0) missingRelations.push('manufacturers');
 
@@ -622,7 +410,10 @@ export class DrugService {
                      // 4. Create and connect strength
                      if (drugData.strength) {
                         try {
-                           const {value, unitId} = await parseStrength(tx, drugData.strength);
+                           const {
+                              value,
+                              unitId
+                           } = await parseStrength(tx as unknown as Prisma.TransactionClient, drugData.strength);
 
                            // Check if this strength already exists for this drug
                            const existingStrength = await tx.drugStrength.findFirst({
@@ -782,7 +573,7 @@ export class DrugService {
    }
 
    // Create and connect strengths using a consistent parsing approach
-   private async createAndConnectStrengths(tx: any, drugId: number, strengths: string[]): Promise<void> {
+   private async createAndConnectStrengths(tx: Prisma.TransactionClient, drugId: number, strengths: string[]): Promise<void> {
       if (!strengths || strengths.length === 0) {
          throw new Error('No strength data provided');
       }

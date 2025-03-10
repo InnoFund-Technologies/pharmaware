@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+   Autocomplete,
    Box,
    Button,
    Card,
@@ -7,26 +8,20 @@ import {
    Checkbox,
    Chip,
    Divider,
-   FormControl,
    FormControlLabel,
    Grid2,
    IconButton,
-   InputLabel,
-   MenuItem,
-   OutlinedInput,
    Paper,
-   Select,
-   SelectChangeEvent,
    Stack,
    Switch,
    TextField,
    Typography
 } from '@mui/material';
 import {DatePicker} from '@mui/x-date-pickers/DatePicker';
-import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
-import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {Add, DeleteOutline} from '@mui/icons-material';
 import {IDrug, IDrugCategory, IDrugForm, IDrugStrength, IManufacturer, IUnit} from "@src/types";
+import dayjs from "dayjs";
+import {IFormData} from "@components/drugs/types";
 
 interface DrugEditFormProps {
    drug?: IDrug;
@@ -34,24 +29,19 @@ interface DrugEditFormProps {
    forms: IDrugForm[];
    manufacturers: IManufacturer[];
    units: IUnit[];
-   onSubmit: (drug: Partial<IDrug>) => void;
+   onSubmit: (drug: IFormData) => Promise<{ status: number }>;
    onCancel: () => void;
 }
 
-interface IFormData extends Partial<IDrug> {
-   categoryIds: number[];
-   manufacturerIds: number[];
-   formIds: number[];
-}
-
 const initialFormData: IFormData = {
+   strengths: [],
    tradeName: '',
    genericName: '',
    registrationNo: '',
    qrCode: '',
    dateRegistered: new Date(),
    expiryDate: new Date(new Date().setFullYear(new Date().getFullYear() + 2)), // Default 2 years from now
-   quantity: 0.0,
+   quantity: 0,
    negativeDispense: false,
    hasPrePacks: false,
    applicantName: '',
@@ -59,9 +49,7 @@ const initialFormData: IFormData = {
    categoryIds: [],
    formIds: [],
    manufacturerIds: [],
-   strength: [] // Ensure this matches the type expected in IDrug
 };
-
 
 export default function DrugEditForm(
    {
@@ -116,16 +104,10 @@ export default function DrugEditForm(
    };
 
    // Handle date changes
-   const handleDateChange = (name: string) => (date: Date | null) => {
+   const handleDateChange = (name: string) => (date: dayjs.Dayjs | null) => {
       if (date) {
          setFormData(prev => ({...prev, [name]: date}));
       }
-   };
-
-   // Handle multi-select changes
-   const handleMultiSelectChange = (event: SelectChangeEvent<number[]>) => {
-      const {name, value} = event.target;
-      setFormData(prev => ({...prev, [name]: typeof value === 'string' ? value.split(',').map(Number) : value}));
    };
 
    // Handle adding a new strength
@@ -167,21 +149,32 @@ export default function DrugEditForm(
    };
 
    // Handle updating a strength field
-   const handleStrengthChange = (index: number, field: string, value: any) => {
+   const handleStrengthChange = (index: number, field: string, value: string | number) => {
       setStrengthList(prev => {
          const newList = [...prev];
-         newList[index] = {...newList[index], [field]: field === 'value' ? parseFloat(value) : value};
+         newList[index] = {...newList[index], [field]: field === 'value' ? parseFloat(value as string) : value};
          return newList;
       });
    };
+
+   const clearForm = () => {
+      setFormData(initialFormData);
+      setStrengthList([])
+   }
 
    // Submit form
    const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
       onSubmit({
          ...formData,
-         strength: strengthList
-      });
+         strengths: strengthList as IDrugStrength[]
+      }).then(res => {
+         if (res.status === 200) {
+            clearForm()
+         }
+      }).catch(e => {
+         console.log('error', e);
+      })
    };
 
    return (
@@ -246,7 +239,6 @@ export default function DrugEditForm(
                            name="quantity"
                            value={formData.quantity || ''}
                            onChange={handleNumberChange}
-                           inputProps={{step: 'any'}}
                         />
 
                         <Box>
@@ -289,21 +281,19 @@ export default function DrugEditForm(
                      <Divider sx={{my: 2}}/>
 
                      <Stack spacing={3}>
-                        <LocalizationProvider dateAdapter={AdapterDateFns}>
-                           <DatePicker
-                              label="Date Registered"
-                              value={formData.dateRegistered || null}
-                              onChange={handleDateChange('dateRegistered')}
-                              slotProps={{textField: {fullWidth: true, required: true}}}
-                           />
+                        <DatePicker
+                           label="Date Registered"
+                           value={dayjs(formData.dateRegistered) || null}
+                           onChange={handleDateChange('dateRegistered')}
+                           slotProps={{textField: {fullWidth: true, required: true}}}
+                        />
 
-                           <DatePicker
-                              label="Expiry Date"
-                              value={formData.expiryDate || null}
-                              onChange={handleDateChange('expiryDate')}
-                              slotProps={{textField: {fullWidth: true, required: true}}}
-                           />
-                        </LocalizationProvider>
+                        <DatePicker
+                           label="Expiry Date"
+                           value={dayjs(formData.expiryDate) || null}
+                           onChange={handleDateChange('expiryDate')}
+                           slotProps={{textField: {fullWidth: true, required: true}}}
+                        />
 
                         <TextField
                            fullWidth
@@ -335,89 +325,98 @@ export default function DrugEditForm(
                      <Divider sx={{my: 2}}/>
 
                      <Stack spacing={3}>
-                        <FormControl fullWidth>
-                           <InputLabel id="categories-label">Categories</InputLabel>
-                           <Select
-                              labelId="categories-label"
-                              multiple
-                              name="categoryIds"
-                              value={formData.categoryIds || []}
-                              onChange={handleMultiSelectChange}
-                              input={<OutlinedInput label="Categories"/>}
-                              renderValue={(selected) => (
-                                 <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-                                    {selected.map((value) => {
-                                       const category = categories.find(c => c.id === value);
-                                       return category ? (
-                                          <Chip key={value} label={category.name}/>
-                                       ) : null;
-                                    })}
-                                 </Box>
-                              )}
-                           >
-                              {categories.map((category) => (
-                                 <MenuItem key={category.id} value={category.id}>
-                                    {category.name}
-                                 </MenuItem>
-                              ))}
-                           </Select>
-                        </FormControl>
+                        {/* Categories Autocomplete */}
+                        <Autocomplete
+                           multiple
+                           options={categories}
+                           disableCloseOnSelect
+                           getOptionLabel={(option) => option.code}
+                           value={categories.filter(category => formData.categoryIds.includes(category.id))}
+                           onChange={(_, newValue) => {
+                              setFormData(prev => ({
+                                 ...prev,
+                                 categoryIds: newValue.map(category => category.id),
+                              }));
+                           }}
+                           renderInput={(params) => (
+                              <TextField
+                                 {...params}
+                                 label="Categories"
+                                 fullWidth
+                              />
+                           )}
+                           renderTags={(value, getTagProps) =>
+                              value.map((category, index) => (
+                                 <Chip
+                                    label={category.code}
+                                    {...getTagProps({index})}
+                                    key={category.id}
+                                 />
+                              ))
+                           }
+                        />
 
-                        <FormControl fullWidth>
-                           <InputLabel id="forms-label">Drug Forms</InputLabel>
-                           <Select
-                              labelId="forms-label"
-                              multiple
-                              name="formIds"
-                              value={formData.formIds || []}
-                              onChange={handleMultiSelectChange}
-                              input={<OutlinedInput label="Drug Forms"/>}
-                              renderValue={(selected) => (
-                                 <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-                                    {selected.map((value) => {
-                                       const form = forms.find(f => f.id === value);
-                                       return form ? (
-                                          <Chip key={value} label={form.name || form.name}/>
-                                       ) : null;
-                                    })}
-                                 </Box>
-                              )}
-                           >
-                              {forms.map((form) => (
-                                 <MenuItem key={form.id} value={form.id}>
-                                    {form.name}
-                                 </MenuItem>
-                              ))}
-                           </Select>
-                        </FormControl>
+                        {/* Drug Forms Autocomplete */}
+                        <Autocomplete
+                           multiple
+                           options={forms}
+                           disableCloseOnSelect
+                           getOptionLabel={(option) => option.name}
+                           value={forms.filter(form => formData.formIds.includes(form.id))}
+                           onChange={(_, newValue) => {
+                              setFormData(prev => ({
+                                 ...prev,
+                                 formIds: newValue.map(form => form.id),
+                              }));
+                           }}
+                           renderInput={(params) => (
+                              <TextField
+                                 {...params}
+                                 label="Drug Forms"
+                                 fullWidth
+                              />
+                           )}
+                           renderTags={(value, getTagProps) =>
+                              value.map((form, index) => (
+                                 <Chip
+                                    label={form.code}
+                                    {...getTagProps({index})}
+                                    key={form.id}
+                                 />
+                              ))
+                           }
+                        />
 
-                        <FormControl fullWidth>
-                           <InputLabel id="manufacturers-label">Manufacturers</InputLabel>
-                           <Select
-                              labelId="manufacturers-label"
-                              multiple
-                              name="manufacturerIds"
-                              value={formData.manufacturerIds || []}
-                              onChange={handleMultiSelectChange}
-                              input={<OutlinedInput label="Manufacturers"/>}
-                              renderValue={(selected) => (
-                                 <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-                                    {selected.map((value) => {
-                                       const manufacturer = manufacturers.find(m => m.id === value);
-                                       return manufacturer ? (
-                                          <Chip key={value} label={manufacturer.name}/>
-                                       ) : null;
-                                    })}
-                                 </Box>
-                              )}
-                           >
-                              {manufacturers.map((manufacturer) => (
-                                 <MenuItem key={manufacturer.id} value={manufacturer.id}>
-                                    {manufacturer.name}
-                                 </MenuItem>
-                              ))}
-                           </Select>
-                        </FormControl>
+                        {/* Manufacturers Autocomplete */}
+                        <Autocomplete
+                           multiple
+                           options={manufacturers}
+                           disableCloseOnSelect
+                           getOptionLabel={(option) => option.name}
+                           value={manufacturers.filter(manufacturer => formData.manufacturerIds.includes(manufacturer.id))}
+                           onChange={(_, newValue) => {
+                              setFormData(prev => ({
+                                 ...prev,
+                                 manufacturerIds: newValue.map(manufacturer => manufacturer.id),
+                              }));
+                           }}
+                           renderInput={(params) => (
+                              <TextField
+                                 {...params}
+                                 label="Manufacturers"
+                                 fullWidth
+                              />
+                           )}
+                           renderTags={(value, getTagProps) =>
+                              value.map((manufacturer, index) => (
+                                 <Chip
+                                    label={manufacturer.name}
+                                    {...getTagProps({index})}
+                                    key={manufacturer.id}
+                                 />
+                              ))
+                           }
+                        />
                      </Stack>
                   </CardContent>
                </Card>
@@ -458,20 +457,23 @@ export default function DrugEditForm(
                               borderColor: strength.isPrimary ? 'primary.main' : 'divider'
                            }}
                         >
-                           <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1}}>
+                           <Box sx={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              mb: 1
+                           }}>
                               <Typography variant="subtitle1">
                                  Strength #{index + 1}
                                  {strength.isPrimary && (
                                     <Chip
                                        label="Primary"
                                        color="primary"
-                                       size="small"
                                        sx={{ml: 1}}
                                     />
                                  )}
                               </Typography>
                               <IconButton
-                                 size="small"
                                  color="error"
                                  onClick={() => removeStrength(index)}
                               >
@@ -488,25 +490,18 @@ export default function DrugEditForm(
                                     type="number"
                                     value={strength.value || ''}
                                     onChange={(e) => handleStrengthChange(index, 'value', e.target.value)}
-                                    inputProps={{step: 'any'}}
-                                    size="small"
                                  />
                               </Grid2>
                               <Grid2 size={{xs: 6}}>
-                                 <FormControl fullWidth size="small">
-                                    <InputLabel>Unit</InputLabel>
-                                    <Select
-                                       value={strength.unitId || ''}
-                                       onChange={(e) => handleStrengthChange(index, 'unitId', e.target.value)}
-                                       label="Unit"
-                                    >
-                                       {units.map((unit) => (
-                                          <MenuItem key={unit.id} value={unit.id}>
-                                             {unit.name}
-                                          </MenuItem>
-                                       ))}
-                                    </Select>
-                                 </FormControl>
+                                 <Autocomplete
+                                    options={units}
+                                    autoSelect
+                                    autoHighlight
+                                    getOptionLabel={(option) => option.name}
+                                    onChange={(_, value) => value && handleStrengthChange(index, 'unitId', value.id)}
+                                    fullWidth
+                                    renderInput={(params) => <TextField {...params} label="Unit"/>}
+                                 />
                               </Grid2>
                               <Grid2 size={{xs: 12}}>
                                  <TextField
@@ -514,7 +509,6 @@ export default function DrugEditForm(
                                     label="Description"
                                     value={strength.description || ''}
                                     onChange={(e) => handleStrengthChange(index, 'description', e.target.value)}
-                                    size="small"
                                  />
                               </Grid2>
                               <Grid2 size={{xs: 12}}>

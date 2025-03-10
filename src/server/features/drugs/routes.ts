@@ -12,6 +12,7 @@ import {updateDosage} from "@features/drugs/controllers/updateDosage";
 import getCategories from "@features/drugs/controllers/getCategories";
 import getManufacturers from "@features/drugs/controllers/getManufacturers";
 import getUnits from "@features/drugs/controllers/getUnits";
+import getForms from "@features/drugs/controllers/getForms";
 
 const router = Router();
 
@@ -20,11 +21,13 @@ router.get("/dosages/", getDosages);
 router.put("/dosages/:id", validateDrugInput('drugDosageSchema'), updateDosage);
 router.delete("/dosages/:id", deleteDosage);
 
-router.get("/categories/", getCategories);
+router.get("/categories", getCategories);
 
-router.get("/manufacturers/", getManufacturers);
+router.get("/manufacturers", getManufacturers);
 
-router.get("/units/", getUnits);
+router.get("/units", getUnits);
+
+router.get("/forms", getForms);
 
 router.post("/", validateDrugInput('drugSchema'), createDrug);
 router.get('/', getDrugs);
