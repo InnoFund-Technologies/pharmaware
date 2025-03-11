@@ -4,7 +4,7 @@
       "pageName": "Dispensing",
       "options": [
         {
-          "pageName": "New Script",
+          "pageName": "New Prescription",
           "url": "/dispensing/dispense/n"
         },
         {
@@ -19,38 +19,46 @@
               "url": "/dispensing/patients/manage/add"
             },
             {
-              "pageName": "Merge Patients",
+              "pageName": "Merge Patient Records",
               "url": "/dispensing/merge-patients"
+            },
+            {
+              "pageName": "Patient Medication History",
+              "url": "/dispensing/patient-med-history"
             }
           ]
         },
         {
-          "pageName": "Quotation",
+          "pageName": "Prescription Quotation",
           "url": "/dispensing/quotation"
         },
         {
-          "pageName": "Alter Script",
+          "pageName": "Modify Prescription",
           "url": "/dispensing/script-maintenance"
         },
         {
-          "pageName": "Reprint Script",
+          "pageName": "Reprint Prescription",
           "action": "dialog.reprint-script"
         },
         {
-          "pageName": "Labels",
+          "pageName": "Medication Labels",
           "url": "/general/labels"
         },
         {
-          "pageName": "Quick Pricing",
+          "pageName": "Quick Pricing Tool",
+          "url": "/dispensing/quick-pricing"
+        },
+        {
+          "pageName": "Suspended Prescriptions",
           "url": "/dispensing/suspended"
         },
         {
-          "pageName": "Suspended Scripts",
-          "url": "/dispensing/suspended"
+          "pageName": "Future Dated Prescriptions",
+          "url": "/dispensing/future-dated"
         },
         {
-          "pageName": "Future dated Scripts",
-          "url": "/dispensing/suspended"
+          "pageName": "Repeat Prescriptions",
+          "url": "/dispensing/repeat-scripts"
         }
       ]
     },
@@ -58,8 +66,12 @@
       "pageName": "Transactions",
       "options": [
         {
-          "pageName": "POS",
+          "pageName": "Point of Sale",
           "options": [
+            {
+              "pageName": "POS",
+              "url": "/transactions/point-of-sale"
+            },
             {
               "pageName": "Sales History",
               "url": "/transactions/history"
@@ -69,49 +81,69 @@
               "action": "modal.receipts"
             },
             {
-              "pageName": "Tender",
+              "pageName": "Payment Methods",
               "url": "/transactions/pos/tender"
             },
             {
-              "pageName": "Discounts",
+              "pageName": "Discount Management",
               "url": "/transactions/pos/discounts"
+            },
+            {
+              "pageName": "Void Transaction",
+              "url": "/transactions/pos/void"
+            },
+            {
+              "pageName": "Daily Sales Summary",
+              "url": "/transactions/pos/daily-summary"
             }
           ]
         },
         {
-          "pageName": "Petty Cash",
+          "pageName": "Petty Cash Management",
           "url": "/transactions/petty-cash"
         },
         {
-          "pageName": "Payments",
+          "pageName": "Patient Payments",
           "url": "/transactions/payments"
         },
         {
-          "pageName": "Trans Enquiry",
+          "pageName": "Transaction Inquiry",
           "url": "/transactions/trans-enquiry"
         },
         {
-          "pageName": "Invoicing",
+          "pageName": "Customer Invoicing",
           "url": "/transactions/invoicing"
         },
         {
-          "pageName": "Batch Invoicing",
+          "pageName": "Batch Invoice Processing",
           "url": "/transactions/batch-invoicing"
         },
         {
-          "pageName": "Purchases",
+          "pageName": "Accounts Receivable",
+          "url": "/transactions/accounts-receivable"
+        },
+        {
+          "pageName": "Inventory Management",
           "options": [
             {
-              "pageName": "Orders",
+              "pageName": "Purchase Orders",
               "url": "/transactions/purchases/order"
             },
             {
-              "pageName": "Stock In",
+              "pageName": "Receive Stock",
               "url": "/transactions/purchases/stock"
             },
             {
-              "pageName": "Invoices",
+              "pageName": "Supplier Invoices",
               "url": "/transactions/purchases/inv/all"
+            },
+            {
+              "pageName": "Order Tracking",
+              "url": "/transactions/purchases/order-tracking"
+            },
+            {
+              "pageName": "Back Orders",
+              "url": "/transactions/purchases/back-orders"
             }
           ]
         }
@@ -121,10 +153,10 @@
       "pageName": "Inventory",
       "options": [
         {
-          "pageName": "Stock",
+          "pageName": "Stock Management",
           "options": [
             {
-              "pageName": "Drugs",
+              "pageName": "Medication Database",
               "url": "/inventory/drugs"
             },
             {
@@ -136,7 +168,7 @@
               "url": "/inventory/receive-stock"
             },
             {
-              "pageName": "Stock Out",
+              "pageName": "Stock Adjustments",
               "url": "/inventory/stock-out"
             },
             {
@@ -144,40 +176,48 @@
               "url": "/inventory/count"
             },
             {
-              "pageName": "Add new product",
+              "pageName": "Add New Product",
               "url": "/inventory/add-drug"
+            },
+            {
+              "pageName": "Expiry Date Tracking",
+              "url": "/inventory/expiry-tracking"
             }
           ]
         },
         {
-          "pageName": "Suppliers",
+          "pageName": "Supplier Management",
           "url": "/inventory/suppliers"
         },
         {
-          "pageName": "Manufacturers",
+          "pageName": "Manufacturer Database",
           "url": "/inventory/manufacturers"
         },
         {
-          "pageName": "Inv Write Off",
+          "pageName": "Inventory Write-Off",
           "url": "/inventory/write-off"
         },
         {
-          "pageName": "I.B.T",
+          "pageName": "Inter-Branch Transfers",
           "url": "/inventory/ibt"
         },
         {
-          "pageName": "Price Changes",
+          "pageName": "Price Change Management",
           "url": "/inventory/price-change"
+        },
+        {
+          "pageName": "Low Stock Alerts",
+          "url": "/inventory/low-stock"
         },
         {
           "pageName": "Reports",
           "options": [
             {
-              "pageName": "Stocks",
+              "pageName": "Stock Reports",
               "url": "/reports/stocks"
             },
             {
-              "pageName": "Medical Aid",
+              "pageName": "Medical Aid Reports",
               "url": "/reports/medical-aid"
             },
             {
@@ -187,6 +227,14 @@
             {
               "pageName": "System Logs",
               "url": "/reports/sys-logs"
+            },
+            {
+              "pageName": "Inventory Valuation",
+              "url": "/reports/inventory-valuation"
+            },
+            {
+              "pageName": "Sales Analysis",
+              "url": "/reports/sales-analysis"
             }
           ]
         }
@@ -196,28 +244,32 @@
       "pageName": "Maintenance",
       "options": [
         {
-          "pageName": "Medical Aids",
+          "pageName": "Medical Aid Schemes",
           "url": "/maintenance/medical-aid"
         },
         {
-          "pageName": "Physicians",
+          "pageName": "Physicians Directory",
           "url": "/maintenance/physicians"
         },
         {
-          "pageName": "Locum",
+          "pageName": "Locum Pharmacists",
           "url": "/maintenance/locum"
         },
         {
-          "pageName": "Directions",
+          "pageName": "Medication Directions",
           "url": "/maintenance/directions"
         },
         {
-          "pageName": "Assistants",
+          "pageName": "Pharmacy Assistants",
           "url": "/maintenance/assistants"
         },
         {
-          "pageName": "Services",
+          "pageName": "Professional Services",
           "url": "/maintenance/services"
+        },
+        {
+          "pageName": "Drug Interactions",
+          "url": "/maintenance/drug-interactions"
         }
       ]
     },
@@ -225,43 +277,47 @@
       "pageName": "System",
       "options": [
         {
-          "pageName": "Start of Day",
-          "action": ""
+          "pageName": "Start of Day Procedure",
+          "action": "modal.start_day"
         },
         {
-          "pageName": "Cut-off (x-read)",
+          "pageName": "Mid-Day Report (X-Read)",
           "action": "modal.read_X"
         },
         {
-          "pageName": "Day End (z-read)",
+          "pageName": "End of Day Report (Z-Read)",
           "action": "modal.read_Z"
         },
         {
-          "pageName": "Backup",
+          "pageName": "System Backup",
           "action": "modal.backup"
         },
         {
-          "pageName": "Help",
+          "pageName": "Help Center",
           "options": [
             {
-              "pageName": "Documentation",
-              "url": "/admin/settings/general"
+              "pageName": "User Documentation",
+              "url": "/system/documentation"
             },
             {
-              "pageName": "License",
+              "pageName": "License Management",
               "url": "/system/license"
             },
             {
-              "pageName": "Feedback",
+              "pageName": "Submit Feedback",
               "url": "/admin/system/feedback"
             },
             {
-              "pageName": "System Updates",
+              "pageName": "Check for Updates",
               "action": "check-updates"
             },
             {
               "pageName": "Release Notes",
-              "url": "system/release-notes"
+              "url": "/system/release-notes"
+            },
+            {
+              "pageName": "Video Tutorials",
+              "url": "/system/tutorials"
             }
           ]
         }
@@ -277,32 +333,36 @@
           "url": "/admin/change-password"
         },
         {
-          "pageName": "Users",
+          "pageName": "User Management",
           "url": "/admin/users"
         },
         {
-          "pageName": "Brunches",
-          "url": "/admin/brunches"
+          "pageName": "Branches",
+          "url": "/admin/branches"
         },
         {
-          "pageName": "V.A.T codes",
+          "pageName": "VAT Codes",
           "url": "/admin/vat-codes"
         },
         {
-          "pageName": "Settings",
+          "pageName": "System Settings",
           "url": "/admin/settings/general"
         },
         {
-          "pageName": "Open Drawer",
+          "pageName": "Open Cash Drawer",
           "action": "pass.open-drawer"
         },
         {
-          "pageName": "Lock Drawer",
+          "pageName": "Lock Cash Drawer",
           "action": "pass.lock-drawer"
         },
         {
-          "pageName": "Engineer",
+          "pageName": "System Engineer Access",
           "url": "/admin/engineer"
+        },
+        {
+          "pageName": "Audit Trail",
+          "url": "/admin/audit-trail"
         }
       ]
     }

@@ -29,7 +29,7 @@ const style = {
    border: '2px solid #000',
    borderRadius: 4,
    boxShadow: 24,
-   maxHeight: '70vh',
+   maxHeight: '80vh',
    overflowY: 'auto',
    p: 4,
 };

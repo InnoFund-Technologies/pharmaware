@@ -3,7 +3,7 @@ import Header from "@components/layout/header";
 import * as React from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
-import Modal from "@components/modal";
+import Modal from "@src/renderer/components/ui/modal";
 import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
 import {IDrug} from "@src/types";
 import MedicationIcon from '@mui/icons-material/Medication';

@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+   Alert,
    Autocomplete,
    Box,
    Button,
@@ -7,6 +8,7 @@ import {
    CardContent,
    Checkbox,
    Chip,
+   Collapse,
    Divider,
    FormControlLabel,
    Grid2,
@@ -65,6 +67,8 @@ export default function DrugEditForm(
 
    // Form state
    const [formData, setFormData] = useState<IFormData>(initialFormData);
+   const [errors, setErrors] = useState<Record<keyof IDrug, string>>()
+   const [submitErorr, setSubmitErorr] = useState('');
 
    // Strength state
    const [strengthList, setStrengthList] = useState<Partial<IDrugStrength>[]>([]);
@@ -89,6 +93,8 @@ export default function DrugEditForm(
    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const {name, value} = e.target;
       setFormData(prev => ({...prev, [name]: value}));
+      setErrors(prevState => prevState && ({...prevState, [name]: ''}));
+      submitErorr && setSubmitErorr('')
    };
 
    // Handle number field changes
@@ -172,18 +178,36 @@ export default function DrugEditForm(
          if (res.status === 200) {
             clearForm()
          }
-      }).catch(e => {
-         console.log('error', e);
+      }).catch((error) => {
+         if (error.message) {
+            setSubmitErorr(error.message);
+         }
+         setErrors(error.details?.reduce((acc: { [x: string]: string; }, error: {
+            message: string;
+            field: string
+         }) => {
+            acc[error.field] = error.message; // Map field to message
+            return acc;
+         }, {}));
       })
    };
 
    return (
       <form onSubmit={handleSubmit}>
-         <Paper sx={{p: 3, bgcolor: '#1e2945', color: 'white', mb: 3}}>
-            <Typography variant="h6">
-               {isNewDrug ? 'Add New Drug' : `Edit Drug: ${drug?.tradeName}`}
-            </Typography>
-         </Paper>
+         {
+            submitErorr ?
+               (
+                  <Collapse in={Boolean(submitErorr)}>
+                     <Alert sx={{mb: 2}} severity="error">{submitErorr}.</Alert>
+                  </Collapse>
+               ) : (
+                  <Paper sx={{p: 3, bgcolor: '#1e2945', color: 'white', mb: 3}}>
+                     <Typography variant="h6">
+                        {isNewDrug ? 'Add New Drug' : `Edit Drug: ${drug?.tradeName}`}
+                     </Typography>
+                  </Paper>
+               )
+         }
 
          <Grid2 container spacing={3}>
             {/* Basic Information */}
@@ -199,6 +223,8 @@ export default function DrugEditForm(
                         <TextField
                            required
                            fullWidth
+                           error={!!errors?.tradeName}
+                           helperText={errors?.tradeName}
                            label="Trade Name"
                            name="tradeName"
                            value={formData.tradeName || ''}
@@ -208,6 +234,8 @@ export default function DrugEditForm(
                         <TextField
                            required
                            fullWidth
+                           error={!!errors?.genericName}
+                           helperText={errors?.genericName}
                            label="Generic Name"
                            name="genericName"
                            value={formData.genericName || ''}
@@ -217,6 +245,8 @@ export default function DrugEditForm(
                         <TextField
                            required
                            fullWidth
+                           error={!!errors?.registrationNo}
+                           helperText={errors?.registrationNo}
                            label="Registration Number"
                            name="registrationNo"
                            value={formData.registrationNo || ''}
@@ -225,6 +255,8 @@ export default function DrugEditForm(
 
                         <TextField
                            fullWidth
+                           error={!!errors?.qrCode}
+                           helperText={errors?.qrCode}
                            label="QR Code"
                            name="qrCode"
                            value={formData.qrCode || ''}
@@ -235,6 +267,8 @@ export default function DrugEditForm(
                            required
                            type="number"
                            fullWidth
+                           error={!!errors?.quantity}
+                           helperText={errors?.quantity}
                            label="Quantity"
                            name="quantity"
                            value={formData.quantity || ''}
@@ -297,14 +331,18 @@ export default function DrugEditForm(
 
                         <TextField
                            fullWidth
+                           error={!!errors?.applicantName}
                            label="Applicant Name"
                            name="applicantName"
+                           helperText={errors?.applicantName}
                            value={formData.applicantName || ''}
                            onChange={handleChange}
                         />
 
                         <TextField
                            fullWidth
+                           error={!!errors?.principalName}
+                           helperText={errors?.principalName}
                            label="Principal Name"
                            name="principalName"
                            value={formData.principalName || ''}
@@ -330,6 +368,7 @@ export default function DrugEditForm(
                            multiple
                            options={categories}
                            disableCloseOnSelect
+
                            getOptionLabel={(option) => option.code}
                            value={categories.filter(category => formData.categoryIds.includes(category.id))}
                            onChange={(_, newValue) => {
@@ -341,6 +380,7 @@ export default function DrugEditForm(
                            renderInput={(params) => (
                               <TextField
                                  {...params}
+                                 error={!!errors?.categories}
                                  label="Categories"
                                  fullWidth
                               />
@@ -372,6 +412,7 @@ export default function DrugEditForm(
                            renderInput={(params) => (
                               <TextField
                                  {...params}
+                                 error={!!errors?.forms}
                                  label="Drug Forms"
                                  fullWidth
                               />
@@ -403,6 +444,7 @@ export default function DrugEditForm(
                            renderInput={(params) => (
                               <TextField
                                  {...params}
+                                 error={!!errors?.manufacturers}
                                  label="Manufacturers"
                                  fullWidth
                               />
@@ -454,7 +496,7 @@ export default function DrugEditForm(
                               p: 2,
                               mb: 2,
                               bgcolor: strength.isPrimary ? 'rgba(25, 118, 210, 0.08)' : 'transparent',
-                              borderColor: strength.isPrimary ? 'primary.main' : 'divider'
+                              borderColor: strength.isPrimary ? 'primary.dashboard' : 'divider'
                            }}
                         >
                            <Box sx={{
@@ -469,6 +511,7 @@ export default function DrugEditForm(
                                     <Chip
                                        label="Primary"
                                        color="primary"
+                                       size="small"
                                        sx={{ml: 1}}
                                     />
                                  )}

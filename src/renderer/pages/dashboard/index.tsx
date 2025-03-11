@@ -1,72 +1,47 @@
 import * as React from "react";
-import { useState } from "react";
+import {useState} from "react";
 import {
-   Container,
-   Grid2 as Grid,
-   Typography,
-   Paper,
    Box,
+   Button,
+   Chip,
+   Container,
+   Divider,
+   Grid2 as Grid,
+   IconButton,
    List,
    ListItem,
    ListItemText,
-   Divider,
-   Chip,
-   Button,
-   useTheme,
-   Tabs,
+   Paper,
    Tab,
-   IconButton,
-   Tooltip
+   Tabs,
+   Tooltip,
+   Typography,
+   useTheme
 } from "@mui/material";
 import {
    Assignment as AssignmentIcon,
+   ClearOutlined as ClearIcon,
+   DescriptionOutlined as PageIcon,
    LocalPharmacy as LocalPharmacyIcon,
-   Warning as WarningIcon,
-   Search as SearchIcon,
-   RestoreOutlined as HistoryIcon,
    MedicationOutlined as MedicationIcon,
    PersonOutlineOutlined as PatientIcon,
-   DescriptionOutlined as PageIcon,
-   ClearOutlined as ClearIcon
+   RestoreOutlined as HistoryIcon,
+   RocketLaunch,
+   Search as SearchIcon,
+   Warning as WarningIcon
 } from "@mui/icons-material";
-import { Item } from "@components/ui/item";
-import QuickLinks from "@components/main/navigation";
-import MainSearch from "@components/main/searchbar";
-import ActivationStatus from "@components/main/notice";
-import StatusBar from "@components/layout/statusBar";
-import { useAppSelector } from "@renderer/lib/redux-hooks";
-// import StatusBarSpinner from "@components/main/StatusBarSpinner";
+import MainSearch from "@components/dashboard/searchbar";
+import ActivationStatus from "@components/dashboard/notice";
+import {useAppSelector} from "@renderer/lib/redux-hooks";
+import {DashboardCard} from "@components/dashboard/card";
+import QuickLinks from "@components/dashboard/navigation";
+// import StatusBarSpinner from "@components/dashboard/StatusBarSpinner";
 // import useKeyboardShortcuts from "../common/hooks/useKeyboardShortcuts";
 
-const DashboardCard = ({ title, icon, children }) => {
-   const theme = useTheme();
-
-   return (
-      <Paper
-         elevation={1}
-         sx={{
-            p: 2,
-            borderRadius: 2,
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            border: `1px solid ${theme.palette.divider}`
-         }}
-      >
-         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, pb: 1, borderBottom: `1px solid ${theme.palette.divider}` }}>
-            {icon}
-            <Typography variant="h6" component="h2" sx={{ ml: 1 }}>
-               {title}
-            </Typography>
-         </Box>
-         {children}
-      </Paper>
-   );
-};
 
 // Tab panel component for recent searches
 function TabPanel(props) {
-   const { children, value, index, ...other } = props;
+   const {children, value, index, ...other} = props;
 
    return (
       <div
@@ -77,7 +52,7 @@ function TabPanel(props) {
          {...other}
       >
          {value === index && (
-            <Box sx={{ pt: 2 }}>
+            <Box sx={{pt: 2}}>
                {children}
             </Box>
          )}
@@ -92,19 +67,19 @@ const RecentSearches = () => {
    // Mock data for recent searches
    const recentSearches = {
       drugs: [
-         { id: 1, term: "Atorvastatin", timestamp: "10:23 AM" },
-         { id: 2, term: "Metformin 500mg", timestamp: "Yesterday" },
-         { id: 3, term: "Lisinopril 20mg", timestamp: "Yesterday" },
+         {id: 1, term: "Atorvastatin", timestamp: "10:23 AM"},
+         {id: 2, term: "Metformin 500mg", timestamp: "Yesterday"},
+         {id: 3, term: "Lisinopril 20mg", timestamp: "Yesterday"},
       ],
       patients: [
-         { id: 1, term: "Rodriguez, Maria", timestamp: "11:05 AM" },
-         { id: 2, term: "Smith, John", timestamp: "09:30 AM" },
-         { id: 3, term: "Williams, Robert", timestamp: "Yesterday" },
+         {id: 1, term: "Rodriguez, Maria", timestamp: "11:05 AM"},
+         {id: 2, term: "Smith, John", timestamp: "09:30 AM"},
+         {id: 3, term: "Williams, Robert", timestamp: "Yesterday"},
       ],
       pages: [
-         { id: 1, term: "Inventory Management", timestamp: "08:45 AM" },
-         { id: 2, term: "Insurance Claims", timestamp: "Yesterday" },
-         { id: 3, term: "Prescription Reports", timestamp: "Mar 10" },
+         {id: 1, term: "Inventory Management", timestamp: "08:45 AM"},
+         {id: 2, term: "Insurance Claims", timestamp: "Yesterday"},
+         {id: 3, term: "Prescription Reports", timestamp: "Mar 10"},
       ],
    };
 
@@ -136,11 +111,11 @@ const RecentSearches = () => {
                                  size="small"
                                  onClick={() => handleClearSearch(categoryIndex, search.id)}
                               >
-                                 <ClearIcon fontSize="small" />
+                                 <ClearIcon fontSize="small"/>
                               </IconButton>
                            </Tooltip>
                         }
-                        sx={{ cursor: 'pointer' }}
+                        sx={{cursor: 'pointer'}}
                      >
                         <ListItemText
                            primary={search.term}
@@ -151,30 +126,30 @@ const RecentSearches = () => {
                            }}
                         />
                      </ListItem>
-                     {index !== searches.length - 1 && <Divider variant="inset" component="li" />}
+                     {index !== searches.length - 1 && <Divider variant="inset" component="li"/>}
                   </React.Fragment>
                ))}
             </List>
-            <Box sx={{ mt: 1, display: 'flex', justifyContent: 'flex-end' }}>
+            <Box sx={{mt: 1, display: 'flex', justifyContent: 'flex-end'}}>
                <Button
                   size="small"
                   onClick={() => handleClearAllSearches(categoryIndex)}
-                  startIcon={<ClearIcon />}
+                  startIcon={<ClearIcon/>}
                >
                   Clear All
                </Button>
             </Box>
          </>
       ) : (
-         <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
+         <Typography variant="body2" color="text.secondary" sx={{py: 2, textAlign: 'center'}}>
             No recent searches
          </Typography>
       );
    };
 
    return (
-      <Box sx={{ width: '100%' }}>
-         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <Box sx={{width: '100%'}}>
+         <Box sx={{borderBottom: 1, borderColor: 'divider'}}>
             <Tabs
                value={tabValue}
                onChange={handleTabChange}
@@ -182,21 +157,21 @@ const RecentSearches = () => {
                variant="fullWidth"
             >
                <Tab
-                  icon={<MedicationIcon fontSize="small" />}
+                  icon={<MedicationIcon fontSize="small"/>}
                   iconPosition="start"
                   label="Drugs"
                   id="search-tab-0"
                   aria-controls="search-tabpanel-0"
                />
                <Tab
-                  icon={<PatientIcon fontSize="small" />}
+                  icon={<PatientIcon fontSize="small"/>}
                   iconPosition="start"
                   label="Patients"
                   id="search-tab-1"
                   aria-controls="search-tabpanel-1"
                />
                <Tab
-                  icon={<PageIcon fontSize="small" />}
+                  icon={<PageIcon fontSize="small"/>}
                   iconPosition="start"
                   label="Pages"
                   id="search-tab-2"
@@ -218,35 +193,35 @@ const RecentSearches = () => {
 };
 
 const Main = () => {
-   const { status } = useAppSelector((state) => state.activation);
+   const {status} = useAppSelector((state) => state.activation);
 
    // Mock data for demonstration purposes
    const [pendingPrescriptions, setPendingPrescriptions] = useState(7);
    const [lowStockItems, setLowStockItems] = useState([
-      { id: 1, name: "Amoxicillin 500mg", count: 15, threshold: 20 },
-      { id: 2, name: "Metformin 850mg", count: 8, threshold: 20 },
-      { id: 3, name: "Salbutamol Inhaler", count: 5, threshold: 10 }
+      {id: 1, name: "Amoxicillin 500mg", count: 15, threshold: 20},
+      {id: 2, name: "Metformin 850mg", count: 8, threshold: 20},
+      {id: 3, name: "Salbutamol Inhaler", count: 5, threshold: 10},
    ]);
 
    const [upcomingRefills, setUpcomingRefills] = useState([
-      { id: 101, patientName: "James Wilson", medication: "Lisinopril 10mg", dueDate: "Mar 12" },
-      { id: 102, patientName: "Sarah Johnson", medication: "Atorvastatin 20mg", dueDate: "Mar 13" },
-      { id: 103, patientName: "Robert Davis", medication: "Levothyroxine 100mcg", dueDate: "Mar 14" }
+      {id: 101, patientName: "James Wilson", medication: "Lisinopril 10mg", dueDate: "Mar 12"},
+      {id: 102, patientName: "Sarah Johnson", medication: "Atorvastatin 20mg", dueDate: "Mar 13"},
+      {id: 103, patientName: "Robert Davis", medication: "Levothyroxine 100mcg", dueDate: "Mar 14"}
    ]);
 
    return (
-      <Container sx={{ overflow: "auto", py: 2 }}>
-         <ActivationStatus />
+      <Container sx={{overflow: "auto", py: 2}}>
+         <ActivationStatus/>
 
          <Grid container spacing={3}>
             {/* Search Bar with Recent Searches - Full Width */}
-            <Grid size={5}>
+            <Grid size={{xs: 6, md: 6}}>
                <DashboardCard
                   title="Patient, Drug & Page Search"
-                  icon={<SearchIcon color="primary" />}
+                  icon={<SearchIcon color="primary"/>}
                >
-                  <Box sx={{ mb: 2 }}>
-                     <MainSearch />
+                  <Box sx={{mb: 2}}>
+                     <MainSearch/>
                   </Box>
 
                   <Box sx={{
@@ -258,7 +233,7 @@ const Main = () => {
                      <HistoryIcon
                         fontSize="small"
                         color="action"
-                        sx={{ mr: 1 }}
+                        sx={{mr: 1}}
                      />
                      <Typography variant="subtitle2" color="text.secondary">
                         Recent Searches
@@ -272,54 +247,26 @@ const Main = () => {
                         mb: 1
                      }}
                   >
-                     <RecentSearches />
+                     <RecentSearches/>
                   </Paper>
                </DashboardCard>
             </Grid>
 
             {/* Quick Links - Full Width */}
-            <Grid size={5}>
+            <Grid size={{xs: 6, md: 6}}>
                <DashboardCard
-                  title="Patient, Drug & Page Search"
-                  icon={<SearchIcon color="primary" />}
+                  title="Quick links"
+                  icon={<RocketLaunch color="primary"/>}
                >
-                  <Box sx={{ mb: 2 }}>
-                     <MainSearch />
-                  </Box>
-
-                  <Box sx={{
-                     display: 'flex',
-                     alignItems: 'center',
-                     mb: 1.5,
-                     mt: 2
-                  }}>
-                     <HistoryIcon
-                        fontSize="small"
-                        color="action"
-                        sx={{ mr: 1 }}
-                     />
-                     <Typography variant="subtitle2" color="text.secondary">
-                        Recent Searches
-                     </Typography>
-                  </Box>
-
-                  <Paper
-                     variant="outlined"
-                     sx={{
-                        borderRadius: 1,
-                        mb: 1
-                     }}
-                  >
-                     <RecentSearches />
-                  </Paper>
+                  <QuickLinks/>
                </DashboardCard>
             </Grid>
 
             {/* Pending Prescriptions */}
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{xs: 12, md: 4}}>
                <DashboardCard
                   title="Pending Prescriptions"
-                  icon={<AssignmentIcon color="primary" />}
+                  icon={<AssignmentIcon color="primary"/>}
                >
                   <Box sx={{
                      display: 'flex',
@@ -329,10 +276,10 @@ const Main = () => {
                      py: 2,
                      flex: 1
                   }}>
-                     <Typography variant="h3" color="primary" sx={{ mb: 1 }}>
+                     <Typography variant="h3" color="primary" sx={{mb: 1}}>
                         {pendingPrescriptions}
                      </Typography>
-                     <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                     <Typography variant="body2" color="text.secondary" sx={{mb: 3}}>
                         Prescriptions waiting to be processed
                      </Typography>
                      <Button
@@ -349,13 +296,13 @@ const Main = () => {
             </Grid>
 
             {/* Low Stock Items */}
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{xs: 12, md: 4}}>
                <DashboardCard
                   title="Low Stock Alert"
-                  icon={<WarningIcon color="warning" />}
+                  icon={<WarningIcon color="warning"/>}
                >
-                  <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                     <List dense sx={{ flex: 1 }}>
+                  <Box sx={{flex: 1, display: 'flex', flexDirection: 'column'}}>
+                     <List dense sx={{flex: 1}}>
                         {lowStockItems.map((item, index) => (
                            <React.Fragment key={item.id}>
                               <ListItem>
@@ -370,11 +317,11 @@ const Main = () => {
                                     variant="outlined"
                                  />
                               </ListItem>
-                              {index !== lowStockItems.length - 1 && <Divider />}
+                              {index !== lowStockItems.length - 1 && <Divider/>}
                            </React.Fragment>
                         ))}
                      </List>
-                     <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
+                     <Box sx={{mt: 2, display: 'flex', justifyContent: 'center'}}>
                         <Button
                            variant="outlined"
                            color="primary"
@@ -389,13 +336,13 @@ const Main = () => {
             </Grid>
 
             {/* Upcoming Refills */}
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{xs: 12, md: 4}}>
                <DashboardCard
                   title="Upcoming Refills"
-                  icon={<LocalPharmacyIcon color="primary" />}
+                  icon={<LocalPharmacyIcon color="primary"/>}
                >
-                  <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                     <List dense sx={{ flex: 1 }}>
+                  <Box sx={{flex: 1, display: 'flex', flexDirection: 'column'}}>
+                     <List dense sx={{flex: 1}}>
                         {upcomingRefills.map((refill, index) => (
                            <React.Fragment key={refill.id}>
                               <ListItem>
@@ -410,11 +357,11 @@ const Main = () => {
                                     variant="outlined"
                                  />
                               </ListItem>
-                              {index !== upcomingRefills.length - 1 && <Divider />}
+                              {index !== upcomingRefills.length - 1 && <Divider/>}
                            </React.Fragment>
                         ))}
                      </List>
-                     <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
+                     <Box sx={{mt: 2, display: 'flex', justifyContent: 'center'}}>
                         <Button
                            variant="outlined"
                            color="primary"
@@ -429,12 +376,12 @@ const Main = () => {
             </Grid>
 
             {/* Analytics Cards - Optional */}
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={{xs: 12, md: 6}}>
                <DashboardCard
                   title="Today's Stats"
-                  icon={<AssignmentIcon color="primary" />}
+                  icon={<AssignmentIcon color="primary"/>}
                >
-                  <Grid container spacing={2} sx={{ flex: 1 }}>
+                  <Grid container spacing={2} sx={{flex: 1}}>
                      <Grid size={6}>
                         <Paper
                            elevation={0}
@@ -475,12 +422,12 @@ const Main = () => {
                </DashboardCard>
             </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={{xs: 12, md: 6}}>
                <DashboardCard
                   title="Expiring Medications"
-                  icon={<WarningIcon color="warning" />}
+                  icon={<WarningIcon color="warning"/>}
                >
-                  <List dense sx={{ flex: 1 }}>
+                  <List dense sx={{flex: 1}}>
                      <ListItem>
                         <ListItemText
                            primary="Insulin Novolog - Refrigerator 2"
@@ -493,7 +440,7 @@ const Main = () => {
                            variant="outlined"
                         />
                      </ListItem>
-                     <Divider />
+                     <Divider/>
                      <ListItem>
                         <ListItemText
                            primary="Gentamicin Eye Drops - Shelf C3"
@@ -507,7 +454,7 @@ const Main = () => {
                         />
                      </ListItem>
                   </List>
-                  <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
+                  <Box sx={{mt: 2, display: 'flex', justifyContent: 'center'}}>
                      <Button
                         variant="outlined"
                         color="primary"
@@ -520,8 +467,6 @@ const Main = () => {
                </DashboardCard>
             </Grid>
          </Grid>
-
-         <StatusBar />
       </Container>
    );
 };

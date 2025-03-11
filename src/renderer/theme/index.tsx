@@ -88,12 +88,13 @@ const getDesignTokens = (config: DesignTokensParams) => {
 
 const Theme = ({children}: { children: React.ReactNode }) => {
    const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
+   const tokens = getDesignTokens({mode: prefersDarkMode ? "dark" : "light"})
 
    // Update the theme only if the mode changes
    const theme = React.useMemo(
       () =>
          createTheme({
-            ...getDesignTokens({mode: prefersDarkMode ? "dark" : "light"}),
+            ...tokens,
             components: {
                MuiTypography: {
                   styleOverrides: {
@@ -148,9 +149,9 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                         position: "fixed",
                         overflowX: "hidden",
                         top: 84,
+                        bottom: 28,
                         backgroundColor: "transparent",
                         padding: "16px",
-                        bottom: 0,
                         right: 0,
                         left: 0,
                      },
@@ -158,7 +159,16 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                   defaultProps: {
                      disableGutters: true,
                      maxWidth: false,
+                     component: 'main'
                   },
+               },
+               MuiPaper: {
+                  styleOverrides: {
+                     root:{
+                        borderRadius: '8px',
+                        border: `1px solid ${tokens.palette.divider}`
+                     }
+                  }
                },
                MuiTooltip: {
                   styleOverrides: {

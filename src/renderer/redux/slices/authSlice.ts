@@ -107,7 +107,7 @@ export const checkSession = (): AppThunk => async (dispatch, getState) => {
       if (!getState().auth.user) return;
 
 
-      // Verify token validity from main process
+      // Verify token validity from dashboard process
       const result = await window.electron.auth('verifyToken')
 
       if ('user' in result && 'valid' in result) {

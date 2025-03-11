@@ -9,20 +9,23 @@ contextBridge.exposeInMainWorld("electron", {
    close: () => ipcRenderer.send("window-action", "close"),
    getAuthToken: () => ipcRenderer.send("auth-token", "get"),
    fetch: async (url: string, options?: RequestInit) => {
-      const response = await ipcRenderer.invoke('fetch', url, options);
+      try {
+         // Forward fetch requests to dashboard process
+         const response = await ipcRenderer.invoke('fetch', url, options);
 
-      // Create a Response-like object with familiar methods
-      return {
-         ...response,
-         // Add json method that returns a Promise
-         json: () => Promise.resolve(response.data),
-         // Add text method that returns a Promise
-         text: () => Promise.resolve(
-            typeof response.data === 'string'
-               ? response.data
-               : JSON.stringify(response.data)
-         ),
-      };
+         // Convert the response to a structure similar to fetch Response
+         return {
+            ok: response.ok,
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+            json: async () => response.data,
+            text: async () => JSON.stringify(response.data),
+         };
+      } catch (error) {
+         console.error('Fetch error in preload:', error);
+         throw error;
+      }
    },
    auth: async (channel: 'signIn' | 'clearToken' | 'verifyToken', credentials?: {
       email: string,

@@ -1,68 +1,34 @@
-import Grid2 from "@mui/material/Grid2";
-import React, {useState} from "react";
-import {Button, styled} from "@mui/material";
+import React, {RefObject} from 'react';
+import {Box, Divider, Grid2, Paper, TextField, Typography} from '@mui/material';
+import {NumPadButton} from './numPadButton';
 
-// Custom styled NumPad component
-const NumPadButton = styled(Button)(() => ({
-   minWidth: '60px',
-   height: '60px',
-   margin: '4px',
-   borderRadius: '8px',
-   fontSize: '1.25rem',
-   fontWeight: 'bold',
-}));
+interface NumPadProps {
+   numPadValue: string;
+   setNumPadValue: (value: string) => void;
+   handleNumPadClick: (value: string) => void;
+   numPadInputRef: RefObject<HTMLInputElement| null> ;
+}
 
-export default function Numpad () {
-   const [numPadValue, setNumPadValue] = useState('');
-   const [numPadTarget, setNumPadTarget] = useState<{ type: string; id?: number } | null>(null);
-
-   // Handle discount change
-   const updateDiscount = (productId: number, discountValue: string | number) => {
-      const updatedCart = cartItems.map((item) =>
-         item.id === productId
-            ? {
-               ...item,
-               discount: typeof discountValue === 'string' ? parseFloat(discountValue) || 0 : discountValue,
-            }
-            : item
-      );
-      setCartItems(updatedCart);
-   };
-
-   // Apply NumPad value to the appropriate target
-   const applyNumPadValue = () => {
-      if (!numPadTarget) return;
-
-      const value = parseFloat(numPadValue);
-      if (isNaN(value)) return;
-
-      if (numPadTarget.type === 'tendered') {
-         setAmountTendered(value.toString());
-      } else if (numPadTarget.type === 'discount' && numPadTarget.id) {
-         updateDiscount(numPadTarget.id, value);
-      } else if (numPadTarget.type === 'quantity' && numPadTarget.id) {
-         updateQuantity(numPadTarget.id, value);
-      }
-
-      setNumPadValue('');
-   };
-
-   // Handle NumPad input
-   const handleNumPadClick = (value: string) => {
-      if (value === 'backspace') {
-         setNumPadValue((prev) => prev.slice(0, -1));
-      } else if (value === 'clear') {
-         setNumPadValue('');
-      } else if (value === 'enter') {
-         applyNumPadValue();
-      } else {
-         // Don't allow multiple decimal points
-         if (value === '.' && numPadValue.includes('.')) return;
-         setNumPadValue((prev) => prev + value);
-      }
-   };
-
-   return (
+const NumPad: React.FC<NumPadProps> = ({numPadValue, setNumPadValue, handleNumPadClick, numPadInputRef}) => (
+   <Paper sx={{p: 2, position: 'sticky', top: 348}}>
+      <Typography variant="h6" gutterBottom>Numeric Keypad</Typography>
+      <Divider sx={{mb: 2}}/>
+      <Box sx={{mb: 2}}>
+         <TextField
+            variant="outlined"
+            fullWidth
+            value={numPadValue}
+            onChange={(e) => setNumPadValue(e.target.value)}
+            placeholder="Enter value..."
+            inputRef={numPadInputRef}
+            slotProps={{
+               input: {
+                  readOnly: true,
+                  sx: {fontSize: '1.25rem', textAlign: 'right'},
+               }
+            }}
+         />
+      </Box>
       <Grid2 container spacing={1}>
          {['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.'].map((num) => (
             <Grid2 size={{xs: 4}} key={num}>
@@ -72,23 +38,22 @@ export default function Numpad () {
             </Grid2>
          ))}
          <Grid2 size={{xs: 4}}>
-            <NumPadButton variant="contained" color="primary" fullWidth
-                          onClick={() => handleNumPadClick('enter')}>
+            <NumPadButton variant="contained" color="primary" fullWidth onClick={() => handleNumPadClick('enter')}>
                Enter
             </NumPadButton>
          </Grid2>
          <Grid2 size={{xs: 4}}>
-            <NumPadButton variant="contained" color="error" fullWidth
-                          onClick={() => handleNumPadClick('clear')}>
+            <NumPadButton variant="contained" color="error" fullWidth onClick={() => handleNumPadClick('clear')}>
                Clear
             </NumPadButton>
          </Grid2>
          <Grid2 size={{xs: 4}}>
-            <NumPadButton variant="outlined" color="warning" fullWidth
-                          onClick={() => handleNumPadClick('backspace')}>
+            <NumPadButton variant="outlined" color="warning" fullWidth onClick={() => handleNumPadClick('backspace')}>
                ←
             </NumPadButton>
          </Grid2>
       </Grid2>
-   )
-}
+   </Paper>
+);
+
+export default NumPad;

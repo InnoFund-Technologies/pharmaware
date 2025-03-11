@@ -10,6 +10,7 @@ import {initSessionMonitoring} from "@redux/slices/authSlice";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
 import ErrorBoundary from "@components/errorBoundary";
+import StatusBar from "@components/layout/statusBar";
 
 const Dispenser = () => {
    const dispatch = useAppDispatch();
@@ -36,6 +37,7 @@ const Dispenser = () => {
                <React.Suspense fallback={<Spinner/>}>
                   <Router/>
                </React.Suspense>
+               <StatusBar/>
             </LocalizationProvider>
          </ErrorBoundary>
       </Theme>

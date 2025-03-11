@@ -17,18 +17,18 @@ export const plugins = [
             //       __dirname,
             //       `node_modules/.prisma/client/${queryEngine}`
             //     ),
-            //     to: path.resolve(__dirname, `.webpack/main/${queryEngine}`),
+            //     to: path.resolve(__dirname, `.webpack/dashboard/${queryEngine}`),
             // },
             {
                 from: path.resolve(
                   __dirname,
                   'node_modules/.prisma/client/libquery_engine-debian-openssl-3.0.x.so.node'
                 ),
-                to: path.resolve(__dirname, '.webpack/main/libquery_engine-debian-openssl-3.0.x.so.node'),
+                to: path.resolve(__dirname, '.webpack/dashboard/libquery_engine-debian-openssl-3.0.x.so.node'),
             },
             {
                 from: path.resolve(webpackPaths.serverPath, "features/email/templates"),
-                to: path.resolve(__dirname, ".webpack/main/templates"),
+                to: path.resolve(__dirname, ".webpack/dashboard/templates"),
                 globOptions: {
                     dot: true,
                     ignore: ["**/.DS_Store"],

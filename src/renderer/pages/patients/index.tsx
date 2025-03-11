@@ -5,7 +5,7 @@ import * as React from 'react';
 import {DataGrid, GridColDef,} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
 import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
-import Modal from "@components/modal";
+import Modal from "@src/renderer/components/ui/modal";
 import {fetchPatients} from "@redux/slices/patientsSlice";
 
 const columns: GridColDef<IPatient>[] = [
