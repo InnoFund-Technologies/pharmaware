@@ -32,7 +32,7 @@ export const mainConfig: Configuration = {
     helmet: "commonjs helmet",
     express: "commonjs express",
   },
-  target: "electron-dashboard",
+  target: "electron-main",
   node: {
     __dirname: false,
     __filename: false,
