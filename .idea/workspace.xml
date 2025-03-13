@@ -5,42 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="WP">
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/card/index.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/cartTable.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/cartTotals.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/data.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/filter/categotyFilters.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/filter/productGrid.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/numPad.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/numPadButton.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/numPadDialog.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/paymentDialog.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/posActions.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/posHeader.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/prescriptionTable.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/productSearch.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/renderer/pages/pointOfSale/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/preload.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/preload.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugEditForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugEditForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/data.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/data.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/statusBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/statusBar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/main/navigation/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/navigation/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/main/notice/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/notice/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/main/searchbar/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/searchbar/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/modal/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/ui/modal/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/layout/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/layout/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/drugs/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/drugs/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/main/index.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/not-found.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/not-found.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/patients/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/patients/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/routes/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/routes/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/theme/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/theme/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.main.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/webpack.main.config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.plugins.ts" beforeDir="false" afterPath="$PROJECT_DIR$/webpack.plugins.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/schema.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/database/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/database/seeds/drugs.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seeds/drugs.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/middleware/drugMiddleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/middleware/drugMiddleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugFormService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugFormService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/lib/prisma.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/lib/prisma.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -96,6 +70,15 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
     &quot;ts.external.directory.path&quot;: &quot;/home/tatenda/projects/pharmaware/node_modules/typescript/lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;postgresql&quot;,
+      &quot;mongo&quot;,
+      &quot;sqlite&quot;,
+      &quot;mysql&quot;,
+      &quot;couchbase_query&quot;
+    ]
   }
 }</component>
   <component name="RecentsManager">
@@ -195,6 +178,8 @@
       <workItem from="1741595553515" duration="2287000" />
       <workItem from="1741597849474" duration="34000" />
       <workItem from="1741597892667" duration="36950000" />
+      <workItem from="1741801650689" duration="4654000" />
+      <workItem from="1741860799969" duration="6000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />

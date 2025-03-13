@@ -21,7 +21,7 @@ model DrugForm {
 
 model Manufacturer {
   id        Int       @id @default(autoincrement())
-  name      String
+  name      String    @unique
   drugs     Drug[]
   addresses Address[]
 }

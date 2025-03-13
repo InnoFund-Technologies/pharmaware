@@ -6,12 +6,33 @@ import {DrugCategoryService} from "./DrugCategoryService";
 import {ManufacturerService} from "./ManufacturerService";
 import {StrengthService} from "./StrengthService";
 import {Prisma} from "@prisma/client";
-import {IDrugCategory, IDrugForm} from "@src/types";
+import chalk from "chalk";
+import {chunk} from 'lodash';
 
-interface DrugCreationResult {
-   count: number;
-   failedRegistrations: Array<{
-      registrationNo: string;
+interface DrugSeedData {
+   registrationNo: string;
+   tradeName: string;
+   genericName: string;
+   dateRegistered: string;
+   expiryDate: string;
+   quantity?: number;
+   negativeDispense?: boolean;
+   hasPrePacks?: boolean;
+   qrCode?: string;
+   applicantName?: string;
+   principalName?: string;
+   strength: string | string[]; // Can be single string or array for multiple strengths
+   forms: string[]; // Form codes
+   categories: string; // Category codes
+   dosages?: string[]; // Dosage codes
+   manufacturers: string[]; // Manufacturer names
+}
+
+interface SeedResult {
+   succeeded: number;
+   failed: number;
+   errors: Array<{
+      drug: DrugSeedData;
       error: string;
    }>;
 }
@@ -125,374 +146,225 @@ export class DrugService {
       return []
    }
 
-   async createDrugs(drugs: TDrug[]): Promise<DrugCreationResult> {
-      let created = 0;
-      const BATCH_SIZE = 25;
-      const failedRegistrations: Array<{ registrationNo: string; error: string }> = [];
+   /**
+    * Seeds drugs in batches with progress tracking and error handling
+    * @param drugs Array of drug data to seed
+    * @returns Result of the seeding operation
+    */
+   public async seedDrugs(drugs: DrugSeedData[]): Promise<SeedResult> {
+      const BATCH_SIZE = 50;
+      const result: SeedResult = {
+         succeeded: 0,
+         failed: 0,
+         errors: []
+      };
 
-      // Function to display a loader with progress
+      console.log(chalk.blue.bold(`\nSeeding ${drugs.length} drugs in batches of ${BATCH_SIZE}...`));
+
+      // Create progress bar
       const showLoader = (current: number, total: number) => {
          const progress = ((current / total) * 100).toFixed(2);
          process.stdout.write(`\rProcessing... ${progress}% complete`);
       };
 
-      // Helper function to parse strength strings (e.g., "400mg" -> { value: 400, unit: "mg" })
-      const parseStrength = async (tx: Prisma.TransactionClient, strengthStr: string) => {
-         // Normalize the strength string by trimming and removing any extra spaces
-         const normalizedStr = strengthStr.trim().replace(/\s+/g, ' ');
+      // Process drugs in batches
+      const batches = chunk(drugs, BATCH_SIZE);
 
-         // Handle multiple strengths (take the first one as primary)
-         if (normalizedStr.includes(';')) {
-            const firstStrength = normalizedStr.split(';')[0].trim();
-            return parseStrength(tx, firstStrength);
-         }
+      for (const [batchIndex, batch] of batches.entries()) {
+         showLoader(Math.min(batchIndex + BATCH_SIZE, batches.length), drugs.length);
+         console.log(chalk.cyan(`\nProcessing batch ${batchIndex + 1}/${batches.length}`));
 
-         // Handle fraction-style strengths (like 250mg/5ml)
-         if (normalizedStr.includes('/')) {
-            // For cases like "250mg/5ml"
-            const fractionalMatch = normalizedStr.match(/^(\d+(?:\.\d+)?)([a-zA-Z]+)\/(\d+(?:\.\d+)?)([a-zA-Z]+)$/);
-            if (fractionalMatch) {
-               const [, valueStr, unitName] = fractionalMatch;
-               const value = parseFloat(valueStr);
-
-               // Create a combined unit name like "mg/ml"
-               const combinedUnitName = `${unitName}/${fractionalMatch[4]}`;
-
-               // Find or create the unit
-               let unit = await tx.unit.findUnique({
-                  where: {name: combinedUnitName}
-               });
-
-               if (!unit) {
-                  unit = await tx.unit.create({
-                     data: {name: combinedUnitName}
-                  });
-               }
-
-               return {value, unitId: unit.id};
-            }
-
-            // For cases like "250/200 mg"
-            const ratioMatch = normalizedStr.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\s*([a-zA-Z]+)$/);
-            if (ratioMatch) {
-               const [, numeratorStr, , unitName] = ratioMatch;
-               const value = parseFloat(numeratorStr);
-
-               // Find or create the unit
-               let unit = await tx.unit.findUnique({
-                  where: {name: unitName}
-               });
-
-               if (!unit) {
-                  unit = await tx.unit.create({
-                     data: {name: unitName}
-                  });
-               }
-
-               return {value, unitId: unit.id};
-            }
-         }
-
-         // Handle percentage notations
-         if (normalizedStr.includes('%')) {
-            const percentMatch = normalizedStr.match(/^([\d.]+)\s*%\s*(?:\(([a-z]\/[a-z])\))?$/i);
-            if (percentMatch) {
-               const value = parseFloat(percentMatch[1]);
-               // Use "% w/v" or "%" as unit name
-               const unitName = percentMatch[2] ? `% ${percentMatch[2]}` : '%';
-
-               // Find or create the unit
-               let unit = await tx.unit.findUnique({
-                  where: {name: unitName}
-               });
-
-               if (!unit) {
-                  unit = await tx.unit.create({
-                     data: {name: unitName}
-                  });
-               }
-
-               return {value, unitId: unit.id};
-            }
-         }
-
-         // Standard format with or without spaces
-         const standardMatch = normalizedStr.match(/^(\d+(?:\.\d+)?)\s*([a-zA-Z]+)$/);
-         if (standardMatch) {
-            const [, valueStr, unitName] = standardMatch;
-            const value = parseFloat(valueStr);
-
-            // Find or create the unit
-            let unit = await tx.unit.findUnique({
-               where: {name: unitName}
-            });
-
-            if (!unit) {
-               unit = await tx.unit.create({
-                  data: {name: unitName}
-               });
-            }
-
-            return {value, unitId: unit.id};
-         }
-
-         throw new Error(`Invalid strength format: ${strengthStr}`);
-      };
-
-      for (let i = 0; i < drugs.length; i += BATCH_SIZE) {
-         const batch = drugs.slice(i, i + BATCH_SIZE);
-         showLoader(Math.min(i + BATCH_SIZE, drugs.length), drugs.length);
-
-         try {
-            // Pre-validate the batch before starting transaction
-            const invalidDrugs = this.validateDrugBatch(batch);
-            invalidDrugs.forEach(({registrationNo, error}) => {
-               failedRegistrations.push({registrationNo, error});
-            });
-
-            // Filter out invalid drugs
-            const validDrugs = batch.filter(drug =>
-               !invalidDrugs.some(invalid => invalid.registrationNo === drug.registrationNo)
-            );
-
-            if (validDrugs.length === 0) {
-               console.warn(`\nSkipping batch starting at index ${i}: No valid drugs found`);
-               continue;
-            }
-
-            await prisma.$transaction(async (tx) => {
-               // Create base drug records
-               const createdDrugs = await tx.drug.createMany({
-                  data: validDrugs.map((
-                     {
-                        forms: _,
-                        categories: __,
-                        manufacturers: ___,
-                        strength: ____,
-                        dosages: _____,
-                        ...drug
-                     }) => ({
-                     ...drug,
-                     dateRegistered: drug.dateRegistered ? new Date(drug.dateRegistered) : new Date(),
-                     expiryDate: drug.expiryDate ? new Date(drug.expiryDate) : new Date(),
-                  })),
-                  skipDuplicates: true,
-               });
-
-               created += createdDrugs.count;
-
-               // Process each drug individually within the transaction
-               for (const drugData of validDrugs) {
-                  // Find the created drug
-                  const drug = await tx.drug.findUnique({
-                     where: {registrationNo: drugData.registrationNo},
-                  });
-                  try {
-
-                     if (!drug) {
-                        failedRegistrations.push({
-                           registrationNo: drugData.registrationNo,
-                           error: 'Failed to create base drug record or drug already exists',
+         for (const drug of batch) {
+            try {
+               // Process individual drug within a transaction
+               await prisma.$transaction(async (tx) => {
+                  // Find or create manufacturers
+                  const manufacturerIds = await Promise.all(
+                     drug.manufacturers.map(async (name) => {
+                        const manufacturer = await tx.manufacturer.upsert({
+                           where: {name},
+                           update: {},
+                           create: {name}
                         });
-                        continue;
-                     }
+                        return manufacturer.id;
+                     })
+                  );
 
-                     // Process forms
-                     let forms: IDrugForm[] = [];
-                     if (drugData.forms && drugData.forms.length > 0) {
-                        forms = await Promise.all(drugData.forms.map(async (formCode) => {
-                           let form = await tx.drugForm.findUnique({
-                              where: {code: formCode}
-                           });
+                  // Parse and validate strengths
+                  const strengthData = await this.parseStrengths(tx, drug.strength,);
 
-                           if (!form) {
-                              // Create form if it doesn't exist
-                              form = await tx.drugForm.create({
-                                 data: {
-                                    code: formCode,
-                                    name: formCode,
-                                    description: `Form: ${formCode}`,
-                                    category: 'DEFAULT'
-                                 }
-                              });
-                           }
-                           return form;
-                        }));
-                     }
-
-                     // Process category
-                     let category: IDrugCategory | null = null;
-                     if (drugData.categories) {
-                        category = await tx.drugCategory.findUnique({
-                           where: {code: drugData.categories}
-                        });
-
-                        if (!category) {
-                           // Create category if it doesn't exist
-                           category = await tx.drugCategory.create({
-                              data: {
-                                 code: drugData.categories,
-                                 name: drugData.categories,
-                                 description: `Category: ${drugData.categories}`
-                              }
-                           });
+                  // Find form IDs by code
+                  const forms = await tx.drugForm.findMany({
+                     where: {
+                        code: {
+                           in: drug.forms
                         }
                      }
+                  });
 
-                     // Process manufacturers
-                     const manufacturers = await Promise.all(
-                        (drugData.manufacturers || []).map(async (manufacturerName) => {
-                           let manufacturer = await tx.manufacturer.findFirst({
-                              where: {name: manufacturerName}
-                           });
-
-                           if (!manufacturer) {
-                              // Create manufacturer if it doesn't exist
-                              manufacturer = await tx.manufacturer.create({
-                                 data: {name: manufacturerName}
-                              });
-                           }
-                           return manufacturer;
-                        })
-                     );
-
-                     // Track missing relations to provide better error messages
-                     const missingRelations: string[] = [];
-                     if (drugData.forms && drugData.forms.length > 0 && forms.length === 0) missingRelations.push('forms');
-                     if (drugData.categories && !category) missingRelations.push('category');
-                     if (!drugData.strength) missingRelations.push('strength');
-                     if (drugData.manufacturers && drugData.manufacturers.length > 0 && manufacturers.length === 0) missingRelations.push('manufacturers');
-
-                     if (missingRelations.length > 0) {
-                        // If any relations are missing, delete the drug record
-                        await tx.drug.delete({
-                           where: {id: drug.id}
-                        });
-
-                        failedRegistrations.push({
-                           registrationNo: drugData.registrationNo,
-                           error: `Missing relationships: ${missingRelations.join(', ')}`
-                        });
-                        continue;
+                  // Find category IDs by code
+                  const category = await tx.drugCategory.findUnique({
+                     where: {
+                        code: drug.categories
                      }
+                  });
 
-                     // Create connections within single transaction
-                     // 1. Connect forms
-                     if (forms.length > 0) {
-                        for (const form of forms) {
-                           await tx.drugForm.update({
-                              where: {id: form.id},
-                              data: {drugId: drug.id}
-                           });
+                  // Find dosage IDs by code (if provided)
+                  const dosages = drug.dosages
+                     ? await tx.dosage.findMany({
+                        where: {
+                           code: {
+                              in: drug.dosages
+                           }
                         }
+                     })
+                     : [];
+
+                  // Create the drug record
+                  const createdDrug = await tx.drug.create({
+                     data: {
+                        registrationNo: drug.registrationNo,
+                        tradeName: drug.tradeName,
+                        genericName: drug.genericName,
+                        dateRegistered: drug.dateRegistered,
+                        expiryDate: drug.expiryDate,
+                        quantity: drug.quantity,
+                        negativeDispense: drug.negativeDispense || false,
+                        hasPrePacks: drug.hasPrePacks || false,
+                        qrCode: drug.qrCode,
+                        applicantName: drug.applicantName,
+                        principalName: drug.principalName,
+                        // Connect to manufacturers
+                        manufacturers: {
+                           connect: manufacturerIds.map(id => ({id}))
+                        },
+                        // Connect to forms
+                        forms: {
+                           connect: forms.map(form => ({id: form.id}))
+                        },
+                        // Connect to categories
+                        categories: {
+                           connect: {id: category?.id}
+                        },
                      }
+                  });
 
-                     // 2. Connect category
-                     if (category) {
-                        await tx.drugCategory.update({
-                           where: {id: category.id},
-                           data: {drugId: drug.id}
-                        });
-                     }
-
-                     // 3. Connect manufacturers
-                     if (manufacturers.length > 0) {
-                        await tx.drug.update({
-                           where: {id: drug.id},
-                           data: {
-                              manufacturers: {
-                                 connect: manufacturers.map(m => ({id: m.id}))
-                              }
-                           }
-                        });
-                     }
-
-                     // 4. Create and connect strength
-                     if (drugData.strength) {
-                        try {
-                           const {
-                              value,
-                              unitId
-                           } = await parseStrength(tx as unknown as Prisma.TransactionClient, drugData.strength);
-
-                           // Check if this strength already exists for this drug
-                           const existingStrength = await tx.drugStrength.findFirst({
-                              where: {
-                                 drugId: drug.id,
-                                 value: value,
-                                 unitId: unitId
-                              }
-                           });
-
-                           // Only create if it doesn't exist
-                           if (!existingStrength) {
-                              await tx.drugStrength.create({
-                                 data: {
-                                    drugId: drug.id,
-                                    value: value,
-                                    unitId: unitId,
-                                    isPrimary: true
-                                 }
-                              });
-                           } else {
-                              // Optionally update the existing strength if needed
-                              // For example, you might want to set isPrimary to true
-                              await tx.drugStrength.update({
-                                 where: {id: existingStrength.id},
-                                 data: {isPrimary: true}
-                              });
-                           }
-                        } catch (strengthError) {
-                           if (strengthError instanceof Error)
-                              throw new Error(`Failed to process strength "${drugData.strength}": ${strengthError.message}`);
+                  // Create strengths
+                  for (const [index, strengthItem] of strengthData.entries()) {
+                     await tx.drugStrength.create({
+                        data: {
+                           drugId: createdDrug.id,
+                           value: strengthItem.value,
+                           unitId: strengthItem.unitId,
+                           isPrimary: index === 0, // First strength is primary
+                           description: strengthItem.description
                         }
-                     }
-
-                  } catch (drugError) {
-                     // If processing a specific drug fails, try to delete it and continue with the next one
-                     try {
-                        await tx.drug.delete({
-                           where: {id: drug?.id}
-                        }).catch(() => {
-                           // Ignore delete errors, as the record might not exist
-                        });
-                     } catch (deleteError) {
-                        // If deleting fails, just log it
-                        if (deleteError instanceof Error)
-                           console.warn(`Failed to rollback drug: ${deleteError.message}`);
-                     }
-
-                     failedRegistrations.push({
-                        registrationNo: drugData.registrationNo,
-                        error: drugError instanceof Error ? drugError.message : 'Unknown error during drug processing'
                      });
                   }
-               }
-            }, {
-               timeout: 60000, // Increased timeout for larger batches
-               maxWait: 10000, // Maximum wait time for transaction to start
-               isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted // Add isolation level
-            });
 
-         } catch (batchError) {
-            console.error(`\nError processing batch starting at index ${i}:`, batchError);
-            // Add all drugs in the failed batch to failedRegistrations
-            batch.forEach((drug) => {
-               failedRegistrations.push({
-                  registrationNo: drug.registrationNo,
-                  error: batchError instanceof Error ? batchError.message : 'Batch processing failed'
+                  // Create dosage relations if any
+                  if (dosages.length > 0) {
+                     await Promise.all(
+                        dosages.map(dosage =>
+                           tx.drugDosage.create({
+                              data: {
+                                 drugId: createdDrug.id,
+                                 dosageId: dosage.id
+                              }
+                           })
+                        )
+                     );
+                  }
                });
-            });
+
+               // Update success count
+               result.succeeded++;
+
+            } catch (error) {
+               // Handle and record error
+               result.failed++;
+               result.errors.push({
+                  drug,
+                  error: error instanceof Error ? error.message : String(error)
+               });
+
+               console.error(chalk.red(`Error seeding drug ${drug.registrationNo} (${drug.tradeName}): ${error instanceof Error ? error.message : String(error)}`));
+            }
          }
       }
 
-      // Clear the loader and display final message
-      process.stdout.write('\n'); // Move to a new line after loader
-      console.log(`Drug creation process completed: ${created} drugs created, ${failedRegistrations.length} failed.`);
+
+      // Summary
+      console.log(chalk.green.bold(`\n✓ Successfully seeded ${result.succeeded} drugs`));
+      if (result.failed > 0) {
+         console.log(chalk.red.bold(`✗ Failed to seed ${result.failed} drugs`));
+      }
+
+      return result;
+   }
+
+   /**
+    * Parse strength strings into structured data
+    * Handles both single strengths and multiple strengths
+    */
+   private async parseStrengths(tx: any, strengthInput?: string | string[]): Promise<Array<{
+      value: number,
+      unitId: number,
+      description?: string
+   }>> {
+      if (!strengthInput) return [];
+      const strengthStrings = Array.isArray(strengthInput) ? strengthInput : [strengthInput];
+      const results: Array<{ value: number, unitId: number, description?: string }> = [];
+
+      for (const strengthStr of strengthStrings) {
+         // Parse the strength string
+         const parsed = this.parseStrengthString(strengthStr);
+
+         // Find or create the unit
+         const unit = await tx.unit.upsert({
+            where: {name: parsed.unit},
+            update: {},
+            create: {name: parsed.unit}
+         });
+
+         results.push({
+            value: parsed.value,
+            unitId: unit.id,
+            description: parsed.description || strengthStr
+         });
+      }
+
+      return results;
+   }
+
+   /**
+    * Parse a strength string into value and unit
+    * Handles formats like "500mg", "10 mg/ml", "60 g", etc.
+    */
+   private parseStrengthString(str: string): { value: number, unit: any, description?: string } {
+      // Remove any parentheses and text within
+      const cleanStr = str.replace(/\(.*?\)/g, '').trim();
+
+      // Find the first number in the string
+      const numberMatch = cleanStr.match(/(\d+(\.\d+)?)/);
+      if (!numberMatch) {
+         throw new Error(`Could not parse strength value from "${str}"`);
+      }
+
+      const value = parseFloat(numberMatch[0]);
+
+      // Extract the unit - everything after the number, trimmed
+      let unit = numberMatch.index && cleanStr.substring(numberMatch.index + numberMatch[0].length).trim();
+
+      // Handle case where there's no space between number and unit (e.g., "500mg")
+      if (unit === '') {
+         unit = cleanStr.replace(/^[\d\s.]+/, '').trim();
+      }
 
       return {
-         count: created,
-         failedRegistrations,
+         value,
+         unit,
+         description: str // Keep the original string as description
       };
    }
 

@@ -6,7 +6,6 @@ import drugs from "@database/seeds/drugs.json"
 import drugCategories from "@database/seeds/drugCategories.json"
 import prisma from "@server/lib/prisma";
 // import {AuthService} from "@features/auth/service";
-import {TDrug} from "@features/drugs/middleware/drugMiddleware";
 import {ServiceFactory} from "@features/drugs/services";
 
 const service = ServiceFactory.getInstance();
@@ -29,7 +28,7 @@ async function main() {
    }).register('manufacturer', async () => {
       await manufacturerService.createManufacturers(manufacturers);
    }).register('drugs', async () => {
-      await drugService.createDrugs(drugs as TDrug[]).then((res) => {
+      await drugService.seedDrugs(drugs).then((res) => {
          console.log(res)
       })
    }).cleanAll()

@@ -17,7 +17,7 @@ export const drugSchema = z.object({
    manufacturers: z.array(z.string()).min(1, {message: "Manufacturer is required and cannot be empty."}).optional(),
    applicantName: z.string().min(1, {message: "Applicant name is required and cannot be empty."}),
    principalName: z.string().min(1, {message: "Principal name is required and cannot be empty."}),
-   dosages: z.array(z.number()).optional(),
+   dosages: z.array(z.string()).optional(),
    strengths: z.array(z.object({
       value: z.number().min(1, {message: "Strength value is required and cannot be empty."}),
       unitId: z.number().min(1, {message: "Strength unit Id is required and cannot be empty."}),

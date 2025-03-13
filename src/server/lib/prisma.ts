@@ -1,5 +1,4 @@
 import {PrismaClient} from "@prisma/client";
-import {withOptimize} from "@prisma/extension-optimize";
 
 const prisma = new PrismaClient({
     datasources: {
@@ -8,7 +7,7 @@ const prisma = new PrismaClient({
         },
     },
     log: ['error', 'warn'], // Added warn level for more comprehensive logging
-}).$extends(withOptimize({apiKey: process.env.PRISMA_OPTIMIZE_API_KEY as string}))
+})
 
 // Improved shutdown handling
 const gracefulShutdown = async () => {
