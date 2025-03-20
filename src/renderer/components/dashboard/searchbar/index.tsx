@@ -1,86 +1,299 @@
 import * as React from "react";
 import TextField from "@mui/material/TextField";
-import Autocomplete, { createFilterOptions } from "@mui/material/Autocomplete";
-import { IDrug } from "@src/types";
-import { useAppSelector } from "@renderer/lib/redux-hooks";
+import Autocomplete, {AutocompleteRenderGroupParams} from "@mui/material/Autocomplete";
+import CircularProgress from "@mui/material/CircularProgress";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import Chip from "@mui/material/Chip";
+import Divider from "@mui/material/Divider";
+import MedicationIcon from "@mui/icons-material/Medication";
+import PersonIcon from "@mui/icons-material/Person";
+import {IDrug, IPatient} from "@src/types";
+import {useAppDispatch, useAppSelector} from "@renderer/lib/redux-hooks";
+import Fuse from "fuse.js";
+import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
+import {PersonOutlineOutlined as PatientIcon, Search as SearchIcon} from "@mui/icons-material";
 
-const filter = createFilterOptions<IDrug>();
+// Interface for combined search results
+type SearchResult = {
+   id: number;
+   label: string;
+   type: "drug" | "patient" | "history";
+   data: IDrug | IPatient | string;
+};
 
-export default function MainSearch() {
-  const { patients, status, error } = useAppSelector((state) => state.patients);
-  const [value, setValue] = React.useState<IDrug | null>(null);
-  const [open, toggleOpen] = React.useState(false);
+export default function MainSearch({addToHistory}) {
+   const dispatch = useAppDispatch();
+   const {drugs, status: drugsStatus} = useAppSelector((state) => state.drugs);
+   const {patients, status: patientsStatus} = useAppSelector((state) => state.patients);
 
-  const [dialogValue, setDialogValue] = React.useState({
-    title: "",
-    year: "",
-  });
+   const [value, setValue] = React.useState<SearchResult | null>(null);
+   const [inputValue, setInputValue] = React.useState("");
+   const [options, setOptions] = React.useState<SearchResult[]>([]);
+   const [searchType, setSearchType] = React.useState<"drugs" | "patients" | "all">("all");
+   const [open, setOpen] = React.useState(false);
 
-  return (
-    <>
-      <Autocomplete
-        value={value}
-        fullWidth
-        onChange={(event, newValue) => {
-          if (typeof newValue === "string") {
-            // timeout to avoid instant validation of the dialog's form.
-            setTimeout(() => {
-              toggleOpen(true);
-              setDialogValue({
-                title: newValue,
-                year: "",
-              });
-            });
-          } else if (newValue && newValue.tradeName) {
-            toggleOpen(true);
-            setDialogValue({
-              title: newValue.tradeName,
-              year: "",
-            });
-          } else {
-            setValue(newValue);
-          }
-        }}
-        filterOptions={(options, params) => {
-          const filtered = filter(options, params);
+   const loading = drugsStatus === "loading" || patientsStatus === "loading";
 
-          // if (params.inputValue !== "") {
-          //   filtered.push({
-          //     tradeName: params.inputValue,
+   React.useEffect(() => {
+      if (drugsStatus !== "succeeded" && open) dispatch(fetchDrugs());
+   }, [dispatch, open]);
 
-          //   });
-          // }
+   // Create Fuse instances for fuzzy search
+   const drugFuse = React.useMemo(
+      () =>
+         new Fuse(drugs as IDrug[], {
+            keys: ["tradeName", "genericName", "registrationNo"],
+            threshold: 0.4,
+            includeScore: true,
+         }),
+      [drugs]
+   );
 
-          return filtered;
-        }}
-        options={[]}
-        getOptionLabel={(option) => {
-          // e.g value selected with enter, right from the input
-          if (typeof option === "string") {
-            return option;
-          }
-          if (option.tradeName) {
-            return option.tradeName;
-          }
-          return option.tradeName;
-        }}
-        selectOnFocus
-        clearOnBlur
-        handleHomeEndKeys
-        renderOption={(props, option) => (
-          <li {...props} key={option.id}>
-            {option.tradeName}
-          </li>
-        )}
-        freeSolo
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            onFocus={(e) => e.currentTarget.select()}
-            label="Search here..."
-          />
-        )}
-      />
-    </>
-  );
+   const patientFuse = React.useMemo(
+      () =>
+         new Fuse(patients as IPatient[], {
+            keys: ["name", "email", "mobile"],
+            threshold: 0.4,
+            includeScore: true,
+         }),
+      [patients]
+   );
+
+   // Function to get default options when input is empty
+   const getDefaultOptions = React.useCallback(() => {
+      let defaultOptions: SearchResult[] = [];
+
+      if (searchType === "drugs" || searchType === "all") {
+         const defaultDrugs = drugs.slice(0, 5).map((drug) => ({
+            id: drug.id,
+            label: `${drug.tradeName} (${drug.genericName})`,
+            type: "drug" as const,
+            data: drug,
+         }));
+         defaultOptions = [...defaultOptions, ...defaultDrugs];
+      }
+
+      if (searchType === "patients" || searchType === "all") {
+         const defaultPatients = patients.slice(0, 5).map((patient) => ({
+            id: patient.id,
+            label: `${patient.prefix} ${patient.name}`,
+            type: "patient" as const,
+            data: patient,
+         }));
+         defaultOptions = [...defaultOptions, ...defaultPatients];
+      }
+
+      return defaultOptions;
+   }, [drugs, patients, searchType]);
+
+   // Handle search with debounce and default options
+   React.useEffect(() => {
+      if (!open) {
+         setOptions([]);
+         return undefined;
+      }
+
+      if (!inputValue.trim()) {
+         // Show default options when input is empty and dropdown is open
+         setOptions(getDefaultOptions());
+         return undefined;
+      }
+
+      let active = true;
+      const timer = setTimeout(() => {
+         if (active) {
+            let newOptions: SearchResult[] = [];
+
+            // Search drugs if needed
+            if (searchType === "drugs" || searchType === "all") {
+               const drugResults = drugFuse.search(inputValue, {limit: 30});
+               const mappedDrugResults = drugResults.map((result) => ({
+                  id: (result.item as IDrug).id,
+                  label: `${(result.item as IDrug).tradeName} (${(result.item as IDrug).genericName})`,
+                  type: "drug" as const,
+                  data: result.item,
+               }));
+               newOptions = [...newOptions, ...mappedDrugResults];
+            }
+
+            // Search patients if needed
+            if (searchType === "patients" || searchType === "all") {
+               const patientResults = patientFuse.search(inputValue, {limit: 30});
+               const mappedPatientResults = patientResults.map((result) => ({
+                  id: (result.item as IPatient).id,
+                  label: `${(result.item as IPatient).prefix} ${(result.item as IPatient).name}`,
+                  type: "patient" as const,
+                  data: result.item,
+               }));
+               newOptions = [...newOptions, ...mappedPatientResults];
+            }
+
+            // Limit combined results to improve performance
+            setOptions(newOptions.slice(0, 60));
+         }
+      }, 300);
+
+      return () => {
+         active = false;
+         clearTimeout(timer);
+      };
+   }, [inputValue, searchType, drugFuse, patientFuse, open, getDefaultOptions]);
+
+   // Handle search type change
+   const handleTabChange = (_: unknown, newValue: "drugs" | "patients" | "all") => {
+      setSearchType(newValue);
+      setInputValue(""); // Clear search when changing tabs
+      setOptions([]);
+   };
+
+   // Render option with type indicator
+   const renderOption = (props: React.HTMLAttributes<HTMLLIElement>, option: SearchResult) => {
+      if (option.type === "drug") {
+         const drug = option.data as IDrug;
+         return (
+            <ListItem {...props} key={`drug-${drug.id}`} dense>
+               <MedicationIcon fontSize="small" sx={{mr: 1, color: "primary.main"}}/>
+               <ListItemText
+                  primary={drug.tradeName}
+                  secondary={
+                     <>
+                        Generic: {drug.genericName}
+                        <Chip
+                           label={`Qty: ${drug.quantity?.toString()}`}
+                           size="small"
+                           component="span"
+                           variant="outlined"
+                           sx={{ml: 1}}
+                        />
+                     </>
+                  }
+               />
+            </ListItem>
+         );
+      } else {
+         const patient = option.data as IPatient;
+         return (
+            <ListItem {...props} key={`patient-${patient.id}`} dense>
+               <PersonIcon fontSize="small" sx={{mr: 1, color: "secondary.main"}}/>
+               <ListItemText
+                  primary={`${patient.prefix} ${patient.name}`}
+                  secondary={`${patient.email} • ${patient.mobile}`}
+               />
+            </ListItem>
+         );
+      }
+   };
+
+   // Group header rendering
+   const renderGroup = (params: AutocompleteRenderGroupParams) => {
+      const {group} = params;
+      const icon = group === "drug" ? (
+         <MedicationIcon fontSize="small"/>
+      ) : (
+         <PersonIcon fontSize="small"/>
+      );
+
+      return (
+         <React.Fragment key={group}>
+            <Box sx={{p: 1, backgroundColor: "background.default"}}>
+               <Typography variant="overline" display="flex" alignItems="center">
+                  {icon}
+                  <Box component="span" sx={{ml: 1}}>
+                     {group === "drug" ? "Drugs" : "Patients"}
+                  </Box>
+               </Typography>
+            </Box>
+            <Divider/>
+            {params.children}
+         </React.Fragment>
+      );
+   };
+
+   // Handle selection
+   const handleSelectionChange = (_: unknown, newValue: SearchResult | null) => {
+      setValue(newValue);
+      if (newValue) {
+         // Add the selection to appropriate history based on type
+         addToHistory(newValue.label, newValue.type === "drug" ? "drugs" : "patients");
+         console.log(`Selected ${newValue.type}:`, newValue.data);
+         // Here you can navigate or perform actions based on the selection
+      }
+   };
+
+   return (
+      <Box sx={{width: "100%"}}>
+         <Box sx={{mb: 2, display: "flex", gap: 1}}>
+            <Chip
+               label="All"
+               icon={<SearchIcon/>}
+               onClick={() => handleTabChange(null, "all")}
+               color={searchType === "all" ? "primary" : "default"}
+               clickable
+               sx={{borderRadius: 1}}
+            />
+            <Chip
+               label="Drugs"
+               icon={<MedicationIcon/>}
+               onClick={() => handleTabChange(null, "drugs")}
+               color={searchType === "drugs" ? "primary" : "default"}
+               clickable
+               sx={{borderRadius: 1}}
+            />
+            <Chip
+               label="Patients"
+               icon={<PatientIcon/>}
+               onClick={() => handleTabChange(null, "patients")}
+               color={searchType === "patients" ? "primary" : "default"}
+               clickable
+               sx={{borderRadius: 1}}
+            />
+         </Box>
+
+         <Autocomplete
+            id="main-search"
+            sx={{width: "100%"}}
+            open={open}
+            onOpen={() => setOpen(true)}
+            onClose={() => setOpen(false)}
+            value={value}
+            onChange={handleSelectionChange}
+            inputValue={inputValue}
+            onInputChange={(_, newInputValue) => {
+               setInputValue(newInputValue);
+            }}
+            isOptionEqualToValue={(option, value) =>
+               option.id === value.id && option.type === value.type
+            }
+            getOptionLabel={(option) => option.label}
+            renderOption={renderOption}
+            groupBy={(option) => option.type}
+            renderGroup={renderGroup}
+            options={options}
+            loading={loading}
+            filterOptions={(x) => x} // Disable built-in filtering - we're using Fuse.js
+            noOptionsText={loading ? "Loading..." : "No results found"}
+            renderInput={(params) => (
+               <TextField
+                  {...params}
+                  label={`Search ${searchType === "all" ? "drugs and patients" : searchType}`}
+                  onFocus={(e) => e.currentTarget.select()}
+                  slotProps={{
+                     input: {
+                        ...params.InputProps,
+                        endAdornment: (
+                           <React.Fragment>
+                              {loading ? <CircularProgress color="inherit" size={20}/> : null}
+                              {params.InputProps.endAdornment}
+                           </React.Fragment>
+                        ),
+                     },
+                  }}
+               />
+            )}
+         />
+      </Box>
+   );
 }

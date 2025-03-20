@@ -23,12 +23,12 @@ async function main() {
       await dosageService.createDosages(dosages)
    }).register('drugCategory', async () => {
       await categoryService.createCategories(drugCategories)
-   }).register('drugForms', async () => {
+   }).register('drugForm', async () => {
       await formService.createForms(drugForms)
    }).register('manufacturer', async () => {
       await manufacturerService.createManufacturers(manufacturers);
-   }).register('drugs', async () => {
-      await drugService.seedDrugs(drugs).then((res) => {
+   }).register('drug', async () => {
+      await drugService.createDrugs(drugs).then((res) => {
          console.log(res)
       })
    }).cleanAll()

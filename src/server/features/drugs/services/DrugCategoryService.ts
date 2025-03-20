@@ -25,7 +25,7 @@ export class DrugCategoryService {
       return prisma.drugCategory.create({
          data: {
             ...category,
-            drug: {
+            drugs: {
                connect: drugId ? {
                   id: drugId
                } : undefined
@@ -41,7 +41,7 @@ export class DrugCategoryService {
             const {drugId, ...category} = data
             return ({
                ...category,
-               drug: drugId ? {
+               drugs: drugId ? {
                   connect: {
                      id: drugId
                   }
@@ -51,26 +51,4 @@ export class DrugCategoryService {
       });
    }
 
-   // Connect category to a drug
-   async connectCategoryToDrug(drugId: number, categoryId?: number | null) {
-      if (!categoryId) return null;
-
-      // Check if the Drug record exists
-      const drug = await prisma.drug.findUnique({
-         where: {id: drugId},
-      });
-
-      if (!drug) {
-         throw new Error(`Drug with ID ${drugId} not found.`);
-      }
-
-      return prisma.drug.update({
-         where: {id: drugId},
-         data: {
-            categories: {
-               connect: {id: categoryId}
-            }
-         }
-      });
-   }
 }

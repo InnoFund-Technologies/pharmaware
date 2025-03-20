@@ -57,7 +57,6 @@ export class DrugService {
       return prisma.drug.findMany({
          include: {
             forms: true,
-            categories: true,
             dosages: true,
             manufacturers: true,
             strength: {
@@ -96,6 +95,12 @@ export class DrugService {
 
    // Single drug creation method
    async createDrug(drug: TDrug) {
+      const category = await prisma.drugCategory.findUnique({
+         where: {
+            id: drug.category as unknown as number
+         }
+      })
+
       return prisma.drug.create({
          data: {
             registrationNo: drug.registrationNo,
@@ -111,8 +116,10 @@ export class DrugService {
             forms: {
                connect: drug.formIds?.map((id) => ({id}))
             },
-            categories: {
-               connect: drug.categoryIds?.map((id) => ({id}))
+            category: {
+               connect: category ? {
+                  id: category?.id
+               } : undefined
             },
             manufacturers: {
                connect: drug.manufacturerIds?.map((id) => ({id}))
@@ -132,7 +139,6 @@ export class DrugService {
          },
          include: {
             forms: true,
-            categories: true,
             manufacturers: true,
             strength: true,
             dosages: true,
@@ -151,7 +157,7 @@ export class DrugService {
     * @param drugs Array of drug data to seed
     * @returns Result of the seeding operation
     */
-   public async seedDrugs(drugs: DrugSeedData[]): Promise<SeedResult> {
+   public async createDrugs(drugs: DrugSeedData[]): Promise<SeedResult> {
       const BATCH_SIZE = 50;
       const result: SeedResult = {
          succeeded: 0,
@@ -159,7 +165,6 @@ export class DrugService {
          errors: []
       };
 
-      console.log(chalk.blue.bold(`\nSeeding ${drugs.length} drugs in batches of ${BATCH_SIZE}...`));
 
       // Create progress bar
       const showLoader = (current: number, total: number) => {
@@ -172,8 +177,6 @@ export class DrugService {
 
       for (const [batchIndex, batch] of batches.entries()) {
          showLoader(Math.min(batchIndex + BATCH_SIZE, batches.length), drugs.length);
-         console.log(chalk.cyan(`\nProcessing batch ${batchIndex + 1}/${batches.length}`));
-
          for (const drug of batch) {
             try {
                // Process individual drug within a transaction
@@ -191,7 +194,7 @@ export class DrugService {
                   );
 
                   // Parse and validate strengths
-                  const strengthData = await this.parseStrengths(tx, drug.strength,);
+                  // const strengthData = await this.parseStrengths(tx, drug.strength);
 
                   // Find form IDs by code
                   const forms = await tx.drugForm.findMany({
@@ -226,9 +229,9 @@ export class DrugService {
                         registrationNo: drug.registrationNo,
                         tradeName: drug.tradeName,
                         genericName: drug.genericName,
-                        dateRegistered: drug.dateRegistered,
-                        expiryDate: drug.expiryDate,
-                        quantity: drug.quantity,
+                        dateRegistered: drug.dateRegistered ? new Date(drug.dateRegistered) : new Date(),
+                        expiryDate: drug.expiryDate ? new Date(drug.expiryDate) : new Date(),
+                        quantity: drug.quantity??0,
                         negativeDispense: drug.negativeDispense || false,
                         hasPrePacks: drug.hasPrePacks || false,
                         qrCode: drug.qrCode,
@@ -242,25 +245,25 @@ export class DrugService {
                         forms: {
                            connect: forms.map(form => ({id: form.id}))
                         },
-                        // Connect to categories
-                        categories: {
+                        // Connect a category
+                        category: {
                            connect: {id: category?.id}
                         },
                      }
                   });
 
                   // Create strengths
-                  for (const [index, strengthItem] of strengthData.entries()) {
-                     await tx.drugStrength.create({
-                        data: {
-                           drugId: createdDrug.id,
-                           value: strengthItem.value,
-                           unitId: strengthItem.unitId,
-                           isPrimary: index === 0, // First strength is primary
-                           description: strengthItem.description
-                        }
-                     });
-                  }
+                  // for (const [index, strengthItem] of strengthData.entries()) {
+                  //    await tx.drugStrength.create({
+                  //       data: {
+                  //          drugId: createdDrug.id,
+                  //          value: strengthItem.value,
+                  //          unitId: strengthItem.unitId,
+                  //          isPrimary: index === 0, // First strength is primary
+                  //          description: strengthItem.description
+                  //       }
+                  //    });
+                  // }
 
                   // Create dosage relations if any
                   if (dosages.length > 0) {
@@ -293,9 +296,6 @@ export class DrugService {
          }
       }
 
-
-      // Summary
-      console.log(chalk.green.bold(`\n✓ Successfully seeded ${result.succeeded} drugs`));
       if (result.failed > 0) {
          console.log(chalk.red.bold(`✗ Failed to seed ${result.failed} drugs`));
       }

@@ -31,8 +31,8 @@ model DrugCategory {
   code        String @unique
   name        String
   description String
-  drug        Drug?  @relation(fields: [drugId], references: [id], onDelete: SetNull)
   drugId      Int?
+  drugs       Drug[]
 }
 
 model Unit {
@@ -82,7 +82,8 @@ model Drug {
   // ====== Drug Classification ======
   strength   DrugStrength[]
   forms      DrugForm[]
-  categories DrugCategory[]
+  categoryId Int
+  category   DrugCategory   @relation(fields: [categoryId], references: [id])
   dosages    DrugDosage[] // List of dosage information for this drug
 
   // ====== Manufacturer Information ======

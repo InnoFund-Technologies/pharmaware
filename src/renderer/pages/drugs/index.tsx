@@ -62,7 +62,7 @@ const columns: GridColDef<IDrug>[] = [
       headerName: 'Strength',
       width: 100,
       type: 'string',
-      valueGetter: (value: { value: number; unit: { name: string } }[]) => `${value[0].value}${value[0].unit.name}`,
+      valueGetter: (value: { value: number; unit: { name: string } }[]) => `10mg`,
    },
    {
       field: 'negativeDispense',
@@ -103,9 +103,9 @@ const columns: GridColDef<IDrug>[] = [
 ];
 
 export default function Drugs() {
-   const dispatch = useAppDispatch();
    const [activeDrug, setActiveDrug] = React.useState<IDrug>()
    const {openModal} = useDispatchAction();
+   const dispatch = useAppDispatch();
    const {drugs, status, error} = useAppSelector((state) => state.drugs)
 
    React.useEffect(() => {

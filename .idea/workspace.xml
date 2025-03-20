@@ -5,16 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="WP">
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prisma/migrations/20250310081948_/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/prisma/migrations/20250312185046_/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/prisma/migrations/migration_lock.toml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/schema.prisma" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/database/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seed.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/database/seeds/drugs.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seeds/drugs.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/database/spawnCommand.ts" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/server/features/drugs/middleware/drugMiddleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/middleware/drugMiddleware.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugFormService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugFormService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugCategoryService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugCategoryService.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/lib/prisma.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/lib/prisma.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -89,7 +90,7 @@
       <recent name="$PROJECT_DIR$/src/renderer/redux/slices/drugs" />
     </key>
   </component>
-  <component name="RunManager" selected="npm.seed">
+  <component name="RunManager" selected="npm.start">
     <configuration name="docs:build" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
       <package-json value="$PROJECT_DIR$/package.json" />
       <command value="run" />
@@ -142,9 +143,9 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="npm.start" />
         <item itemvalue="npm.seed" />
         <item itemvalue="npm.server:dev" />
-        <item itemvalue="npm.start" />
         <item itemvalue="npm.docs:build" />
         <item itemvalue="npm.docs:dev" />
       </list>
@@ -153,7 +154,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-WS-243.25659.40" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-WS-243.26053.12" />
       </set>
     </attachedChunks>
   </component>
@@ -180,6 +181,14 @@
       <workItem from="1741597892667" duration="36950000" />
       <workItem from="1741801650689" duration="4654000" />
       <workItem from="1741860799969" duration="6000" />
+      <workItem from="1742215679913" duration="1778000" />
+      <workItem from="1742217758146" duration="1281000" />
+      <workItem from="1742219051523" duration="813000" />
+      <workItem from="1742240813492" duration="3331000" />
+      <workItem from="1742253625218" duration="1706000" />
+      <workItem from="1742299767942" duration="728000" />
+      <workItem from="1742328473137" duration="8000" />
+      <workItem from="1742421951269" duration="902000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />
@@ -202,6 +211,17 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="WP" />
