@@ -12,9 +12,8 @@ export const signIn = async (credentials: { email: string, password: string }) =
       });
 
       const data = await response.json();
-
       // Check if this is a successful login response
-      if (data.message === "Login successful" && data.token) {
+      if (data.user && data.token) {
          // Store the JWT token securely in the cookie
          await session.defaultSession.cookies.set({
             url: 'http://localhost:3001',
@@ -28,6 +27,7 @@ export const signIn = async (credentials: { email: string, password: string }) =
          // Return only the user data, excluding the token
          return {user: data.user};
       }
+
 
       return data;
    } catch (error) {
@@ -97,7 +97,42 @@ export const verifyToken = async () => {
    }
 };
 
-// Clear token handler
+export const refreshToken = async () => {
+   try {
+
+      const token = await getAuthToken('http://localhost:3001');
+
+      const response = await fetch('http://localhost:3001/api/auth/refresh', {
+         method: 'POST',
+         headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+         }
+      });
+
+      if (response.ok) {
+         const refreshData = await response.json();
+
+         // Update the token in cookie
+         await session.defaultSession.cookies.set({
+            url: 'http://localhost:3001',
+            name: 'jwtToken',
+            value: refreshData.token,
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            expirationDate: Math.floor(Date.now() / 1000) + 3600 // Current time + 1 hour
+         });
+
+         return {valid: true, user: refreshData.user};
+      }
+      return {valid: false};
+
+   } catch (error) {
+      console.error('Token verification failed:', error);
+      return {valid: false, error: error instanceof Error ? error.message : 'Unknown error'};
+   }
+};
+
 export const clearToken = async () => {
    try {
       await session.defaultSession.cookies.remove('http://localhost:3001', 'jwtToken');

@@ -18,7 +18,7 @@ declare global {
          getAuthToken: () => void;
          setAuthToken: (token: string) => string;
          fetch: (endpoint: RequestInfo, data?: RequestInit) => Promise<Response>;
-         auth: (channel: 'signIn' | 'clearToken' | 'verifyToken', credentials?: {
+         auth: (channel: 'signIn' | 'clearToken' | 'verifyToken' | 'refreshToken', credentials?: {
             email: string,
             password: string
          }) => Promise<{
@@ -58,30 +58,41 @@ export type IDrug = Omit<Prisma.DrugGetPayload<any>, 'quantity'> & {
    quantity: number;
    strength: IDrugStrength[];
    forms: IDrugForm[];
-   dosages: IDosage[];
-   categories: IDrugCategory[];
+   dosages: IDrugDosage[];
+   prices: IDrugPrice[];
+   category: IDrugCategory;
    manufacturers: IManufacturer[];
 };
 
-export type IDosage = Prisma.DosageGetPayload<{
-   include: {
-      _count: true;
-   };
-}>;
 
 export type IDrugCategory = Prisma.DrugCategoryGetPayload<any>;
 
 export type IUnit = Prisma.UnitGetPayload<any>;
 
-export type IDrugForm = Prisma.DrugFormGetPayload<any>;
+export type IDrugForm = Prisma.DrugFormGetPayload<any>
 
-export type IDrugStrength = Prisma.DrugStrengthGetPayload<any>;
+export type IDrugStrength = Prisma.DrugStrengthGetPayload<any> & {
+   unit: IUnit;
+};
 
-export type IPatient = Prisma.PatientGetPayload<{
-   include: {
-      _count: true;
-   };
-}>;
+export type IDrugDosage = Prisma.DosageGetPayload<any>;
+
+export type IDrugPrice = Prisma.DrugPriceGetPayload<any>;
+
+export type INextOfKin = Prisma.NextOfKinGetPayload<any>;
+
+export type IPrescription = Prisma.PrescriptionGetPayload<any>;
+
+export type ISale = Prisma.SaleGetPayload<any>;
+
+export type IMedicalRecord = Prisma.MedicalRecordGetPayload<any>;
+
+export type IPatient = Prisma.PatientGetPayload<any> & {
+   nextOfKin?: INextOfKin;
+   medicalRecord: IMedicalRecord;
+   prescriptions?: IPrescription;
+   sales?: ISale[];
+};
 
 export type IManufacturer = Prisma.ManufacturerGetPayload<{
    include: {

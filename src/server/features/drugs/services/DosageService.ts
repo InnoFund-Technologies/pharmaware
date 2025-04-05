@@ -17,8 +17,8 @@ export class DosageService {
 
    // Update dosage all dosages
    async updateDosage(
-     id: number,
-     data: TDosageForm
+      id: number,
+      data: TDosageForm
    ) {
 
       return prisma.dosage.update({
@@ -52,24 +52,5 @@ export class DosageService {
          data,
       });
    }
-
-   async connectDosagesToDrug(drugId: number, dosages?: number[]) {
-      if (!dosages || dosages.length === 0) return null;
-
-      return prisma.drug.update({
-         where: { id: drugId },
-         data: {
-            dosages: {
-               // Create new DrugDosage records to connect the drug to the dosages
-               create: dosages.map((dosageId) => ({
-                  dosage: {
-                     connect: { id: dosageId },
-                  },
-               })),
-            },
-         },
-      });
-   }
-
 
 }

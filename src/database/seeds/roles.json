@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Pharmacist",
+    "description": "Manages prescriptions and inventory"
+  },
+  {
+    "name": "Technician",
+    "description": "Assists with dispensing"
+  },
+  {
+    "name": "Admin",
+    "description": "Manages system and users"
+  },
+  {
+    "name": "Clerk",
+    "description": "Handles billing and sales"
+  },
+  {
+    "name": "Manager",
+    "description": "Oversees operations"
+  }
+]

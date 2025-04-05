@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import {UserService} from "../service";
+import {UserService} from "../services/userService";
 
 export default async function getUsers(req: Request, res: Response) {
   const service = new UserService();

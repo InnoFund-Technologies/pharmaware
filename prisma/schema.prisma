@@ -10,20 +10,23 @@ datasource db {
 }
 
 model DrugForm {
-  id          Int    @id @default(autoincrement())
-  code        String @unique
+  id          Int         @id @default(autoincrement())
+  code        String      @unique
   name        String
   description String
   category    String
-  drug        Drug?  @relation(fields: [drugId], references: [id], onDelete: SetNull)
+  drug        Drug?       @relation(fields: [drugId], references: [id], onDelete: SetNull)
   drugId      Int?
+  drugPrice   DrugPrice[]
+  saleDrug    SaleDrug[]
 }
 
 model Manufacturer {
-  id        Int       @id @default(autoincrement())
-  name      String    @unique
+  id        Int         @id @default(autoincrement())
+  name      String      @unique
   drugs     Drug[]
   addresses Address[]
+  DrugPrice DrugPrice[]
 }
 
 model DrugCategory {
@@ -46,20 +49,42 @@ model Unit {
 }
 
 model DrugStrength {
-  id          Int      @id @default(autoincrement())
+  id          Int         @id @default(autoincrement())
   drugId      Int // Foreign key to Drug
-  drug        Drug     @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  drug        Drug        @relation(fields: [drugId], references: [id], onDelete: Cascade)
   value       Float // Strength value (e.g., 60, 500, 5)
   unitId      Int // Foreign key to Unit
-  unit        Unit     @relation(fields: [unitId], references: [id])
-  isPrimary   Boolean  @default(false) // Indicates if this is the primary strength
+  unit        Unit        @relation(fields: [unitId], references: [id])
+  isPrimary   Boolean     @default(false) // Indicates if this is the primary strength
   description String? // Added for context
   // ====== Timestamps ======
-  updatedAt   DateTime @updatedAt
-  createdAt   DateTime @default(now())
+  updatedAt   DateTime    @updatedAt
+  createdAt   DateTime    @default(now())
+  DrugPrice   DrugPrice[]
+  SaleDrug    SaleDrug[]
 
   // ====== Unique Constraint ======
   @@unique([drugId, value, unitId])
+}
+
+model DrugPrice {
+  id             Int           @id @default(autoincrement())
+  drugId         Int
+  drug           Drug          @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  costPrice      Decimal // Current cost price per unit
+  sellingPrice   Decimal // Current selling price per unit
+  strengthId     Int? // Optional: Link to specific strength
+  strength       DrugStrength? @relation(fields: [strengthId], references: [id])
+  formId         Int? // Optional: Link to specific form
+  form           DrugForm?     @relation(fields: [formId], references: [id])
+  effectiveDate  DateTime // When this price takes effect
+  manufacturerId Int? // Optional: Link to manufacturer for cost price
+  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Unique constraint to avoid duplicate prices for the same drug/strength/form combo
+  @@unique([drugId, strengthId, formId, effectiveDate])
 }
 
 model Drug {
@@ -84,7 +109,6 @@ model Drug {
   forms      DrugForm[]
   categoryId Int
   category   DrugCategory   @relation(fields: [categoryId], references: [id])
-  dosages    DrugDosage[] // List of dosage information for this drug
 
   // ====== Manufacturer Information ======
   manufacturers Manufacturer[] // Manufacturer of the drug
@@ -94,6 +118,7 @@ model Drug {
   // ====== Related Entities ======
   prescriptions PrescriptionDrug[] // List of prescriptions associated with this drug
   sales         SaleDrug[] // List of sales associated with this drug
+  prices        DrugPrice[]
 
   // ====== Timestamps ======
   updatedAt DateTime @updatedAt // Timestamp for the last update
@@ -101,22 +126,13 @@ model Drug {
 }
 
 model Dosage {
-  id          Int          @id @default(autoincrement())
-  code        String       @unique
+  id          Int    @id @default(autoincrement())
+  code        String @unique
   instruction String
-  drugs       DrugDosage[]
-}
-
-model DrugDosage {
-  id       String @id @default(cuid())
-  drugId   Int
-  drug     Drug   @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  dosageId Int
-  dosage   Dosage @relation(fields: [dosageId], references: [id], onDelete: Cascade)
 }
 
 model Role {
-  id          String       @id @default(cuid())
+  id          Int          @id @default(autoincrement())
   name        String       @unique // e.g., "Pharmacist", "Pharmacy Technician"
   description String?
   users       User[]
@@ -124,18 +140,18 @@ model Role {
 }
 
 model Permission {
-  id          String  @id @default(cuid())
+  id          Int     @id @default(autoincrement())
   name        String  @unique // e.g., "DISPENSE_MEDICATION", "MANAGE_INVENTORY"
   description String?
   roles       Role[]
 }
 
 model User {
-  id             String          @id @default(cuid())
+  id             Int             @id @default(autoincrement())
   email          String          @unique
   firstName      String
   lastName       String
-  roleId         String
+  roleId         Int
   password       String
   role           Role            @relation(fields: [roleId], references: [id])
   salt           String
@@ -145,11 +161,12 @@ model User {
   updatedAt      DateTime        @updatedAt
   patient        Patient[]
   lastLogin      DateTime?
+  Prescription   Prescription[]
 }
 
 model UserSession {
-  id           String   @id @default(cuid())
-  userId       String
+  id           Int      @id @default(autoincrement())
+  userId       Int
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   deviceInfo   String?
   lastActiveAt DateTime
@@ -158,8 +175,8 @@ model UserSession {
 }
 
 model PasswordReset {
-  id        String   @id @default(cuid())
-  userId    String
+  id        Int      @id @default(autoincrement())
+  userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String
   expiresAt DateTime
@@ -190,84 +207,94 @@ model Patient {
   primaryLanguage String
   religion        String
   suffix          String?
-  mobile          String
-  email           String         @unique
+  mobile          String?
+  email           String?        @unique
   healthTelephone String
-  addedBy         String
+  addedBy         Int
+  deletedAt       DateTime?
   user            User           @relation(fields: [addedBy], references: [id])
   medicalRecord   MedicalRecord?
   addresses       Address[]
   nextOfKin       NextOfKin?
   account         Account?
-  prescription    Prescription[]
-  sale            Sale[]
+  prescriptions   Prescription[]
+  sales           Sale[]
 }
 
 model Address {
-  id             String        @id @default(cuid())
+  id             Int           @id @default(autoincrement())
   house          String
   city           String
   state          String?
-  petientId      Int
-  patient        Patient       @relation(fields: [petientId], references: [id], onDelete: Cascade)
-  Manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
+  patientId      Int
+  patient        Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
   manufacturerId Int?
 }
 
 model NextOfKin {
-  id        String  @id @default(cuid())
+  id        Int     @id @default(autoincrement())
   name      String
   telephone String
-  petientId Int     @unique
-  patient   Patient @relation(fields: [petientId], references: [id], onDelete: Cascade)
+  patientId Int     @unique
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@unique([name, patientId])
 }
 
 model Physician {
-  id             String          @id @default(cuid())
+  id             Int             @id @default(autoincrement())
   name           String          @unique
   medicalRecords MedicalRecord[]
-  Prescription   Prescription[]
+  prescription   Prescription[]
 }
 
 model MedicalRecord {
-  id               String    @id @default(cuid())
+  id               Int       @id @default(autoincrement())
   weight           Float
   height           Float
-  medicalAidNumber String    @unique
+  medicalAidNumber String?   @unique
+  bloodPressure    String
   notes            String?
-  petientId        Int       @unique
-  patient          Patient   @relation(fields: [petientId], references: [id], onDelete: Cascade)
-  physicianId      String
+  lastVisit        DateTime
+  patientId        Int       @unique
+  patient          Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  physicianId      Int
   physician        Physician @relation(fields: [physicianId], references: [id], onDelete: Cascade)
 }
 
 model Account {
-  id        String  @id @default(cuid())
+  id        Int       @id @default(autoincrement())
   balance   Decimal
   status    String
-  petientId Int     @unique
-  patient   Patient @relation(fields: [petientId], references: [id], onDelete: Cascade)
+  patientId Int       @unique
+  deletedAt DateTime?
+  patient   Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
 }
 
 model Prescription {
-  id           String             @id
-  date         DateTime
-  rx           Int
-  patientId    Int
-  patient      Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  repeats      Int
-  prescribedBy String?
-  physician    Physician?         @relation(fields: [prescribedBy], references: [id], onDelete: Cascade)
-  operator     String
-  status       String // pending, approved, rejected, completed
-  tender       String // Currency
-  drugs        PrescriptionDrug[]
-  sales        Sale[] // Link to sales when drugs are dispensed
+  id               Int                @id @default(autoincrement())
+  date             DateTime
+  rx               Int
+  patientId        Int
+  patient          Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  repeats          Int
+  prescribedBy     Int?
+  physician        Physician?         @relation(fields: [prescribedBy], references: [id], onDelete: Cascade)
+  user             User               @relation(fields: [userId], references: [id])
+  instructions     String
+  expirationDate   DateTime
+  refillsRemaining Int
+  status           String // pending, approved, rejected, completed
+  tender           String // Currency
+  drugs            PrescriptionDrug[]
+  sales            Sale[] // Link to sales when drugs are dispensed
+  userId           Int
 }
 
 model PrescriptionDrug {
-  id             String       @id @default(cuid())
-  prescriptionId String
+  id             Int          @id @default(autoincrement())
+  prescriptionId Int
   prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
   drugId         Int
   drug           Drug         @relation(fields: [drugId], references: [id], onDelete: Cascade)
@@ -278,26 +305,39 @@ model PrescriptionDrug {
   discount       Decimal
 }
 
+enum SaleStatus {
+  PENDING
+  REFUNDED
+  COMPLETED
+}
+
 model Sale {
-  id             String        @id
+  id             Int           @id @default(autoincrement())
   date           DateTime
-  prescriptionId String? // Optional, in case of over-the-counter sales
+  prescriptionId Int? // Optional, in case of over-the-counter sales
   prescription   Prescription? @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
   customerId     Int
   customer       Patient       @relation(fields: [customerId], references: [id], onDelete: Cascade)
   totalAmount    Decimal
   paymentMethod  String
-  status         String // pending, completed, refunded
+  status         SaleStatus
   saleDrugs      SaleDrug[]
 }
 
 model SaleDrug {
-  id       String  @id @default(cuid())
-  saleId   String
-  sale     Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
-  drugId   Int
-  drug     Drug    @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  quantity Int
-  price    Decimal
-  discount Decimal
+  id                Int          @id @default(autoincrement())
+  drugId            Int
+  drug              Drug         @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  saleId            Int
+  dosageCode        String
+  dosageInstruction String
+  repeats           Int
+  sale              Sale         @relation(fields: [saleId], references: [id])
+  quantity          Decimal
+  sellingPrice      Decimal // Price per unit at the time of sale
+  totalPrice        Decimal // Calculated as quantity * sellingPrice
+  strengthId        Int // Optional: Link to strength sold
+  strength          DrugStrength @relation(fields: [strengthId], references: [id])
+  formId            Int // Optional: Link to form sold
+  form              DrugForm     @relation(fields: [formId], references: [id])
 }

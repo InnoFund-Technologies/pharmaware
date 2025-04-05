@@ -11,10 +11,10 @@ import Divider from "@mui/material/Divider";
 import MedicationIcon from "@mui/icons-material/Medication";
 import PersonIcon from "@mui/icons-material/Person";
 import {IDrug, IPatient} from "@src/types";
-import {useAppDispatch, useAppSelector} from "@renderer/lib/redux-hooks";
+import {useAppSelector} from "@renderer/lib/redux-hooks";
 import Fuse from "fuse.js";
-import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
 import {PersonOutlineOutlined as PatientIcon, Search as SearchIcon} from "@mui/icons-material";
+import {useSearchHistory} from "@lib/hooks/useSearchHistory";
 
 // Interface for combined search results
 type SearchResult = {
@@ -24,8 +24,8 @@ type SearchResult = {
    data: IDrug | IPatient | string;
 };
 
-export default function MainSearch({addToHistory}) {
-   const dispatch = useAppDispatch();
+export default function MainSearch() {
+   const {addToHistory} = useSearchHistory();
    const {drugs, status: drugsStatus} = useAppSelector((state) => state.drugs);
    const {patients, status: patientsStatus} = useAppSelector((state) => state.patients);
 
@@ -36,10 +36,6 @@ export default function MainSearch({addToHistory}) {
    const [open, setOpen] = React.useState(false);
 
    const loading = drugsStatus === "loading" || patientsStatus === "loading";
-
-   React.useEffect(() => {
-      if (drugsStatus !== "succeeded" && open) dispatch(fetchDrugs());
-   }, [dispatch, open]);
 
    // Create Fuse instances for fuzzy search
    const drugFuse = React.useMemo(

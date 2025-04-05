@@ -1,5 +1,5 @@
 import * as React from "react";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import {
    Box,
    Button,
@@ -35,19 +35,17 @@ import ActivationStatus from "@components/dashboard/notice";
 import {useAppSelector} from "@renderer/lib/redux-hooks";
 import {DashboardCard} from "@components/dashboard/card";
 import QuickLinks from "@components/dashboard/navigation";
-
-// Max number of history items to store per category
-const MAX_HISTORY_ITEMS = 5;
+import {SearchType, useSearchHistory} from "@lib/hooks/useSearchHistory";
 
 // Tab panel component for recent searches
-function TabPanel(props) {
+function TabPanel(props: { children: React.ReactNode, value: number, index: number }) {
    const {children, value, index, ...other} = props;
 
    return (
       <div
          role="tabpanel"
          hidden={value !== index}
-         id={`search-tabpanel-${index}`}
+         id={`search-tab-panel-${index}`}
          aria-labelledby={`search-tab-${index}`}
          {...other}
       >
@@ -55,8 +53,6 @@ function TabPanel(props) {
       </div>
    );
 }
-
-type SearchType = 'drugs' | 'patients' | 'pages'
 
 const RecentSearches = () => {
    const [tabValue, setTabValue] = useState(0);
@@ -170,73 +166,9 @@ const RecentSearches = () => {
 };
 
 // Custom hook to manage search history (to avoid prop drilling)
-function useSearchHistory() {
-   const [searchHistory, setSearchHistory] = useState<Record<SearchType, {
-      id: number,
-      timestamp: string;
-      term: string
-   }[]>>({
-      drugs: [],
-      patients: [],
-      pages: [],
-   });
-
-   useEffect(() => {
-      const savedDrugHistory = localStorage.getItem("searchHistory_drugs");
-      const savedPatientHistory = localStorage.getItem("searchHistory_patients");
-      const savedPageHistory = localStorage.getItem("searchHistory_pages");
-
-      const newHistory: Record<SearchType, { id: number, timestamp: string; term: string }[]> = {
-         drugs: savedDrugHistory ? JSON.parse(savedDrugHistory) : [],
-         patients: savedPatientHistory ? JSON.parse(savedPatientHistory) : [],
-         pages: savedPageHistory ? JSON.parse(savedPageHistory) : [],
-      };
-
-      setSearchHistory(newHistory);
-   }, []);
-
-   const addToHistory = (query: string, type: SearchType) => {
-      if (!query.trim() || query.length < 3) return;
-
-      const now = new Date();
-      const timestamp =
-         now.getHours() > 12
-            ? `${now.getHours() - 12}:${now.getMinutes().toString().padStart(2, "0")} PM`
-            : `${now.getHours()}:${now.getMinutes().toString().padStart(2, "0")} AM`;
-
-      const newItem = {id: Date.now(), term: query, timestamp};
-      const newHistory = {...searchHistory};
-      newHistory[type] = [newItem, ...newHistory[type].filter((item) => item.term !== query)].slice(
-         0,
-         MAX_HISTORY_ITEMS
-      );
-
-      setSearchHistory(newHistory);
-      localStorage.setItem(`searchHistory_${type}`, JSON.stringify(newHistory[type]));
-   };
-
-   const clearHistoryItem = (type: SearchType, id: number) => {
-      const newHistory = {...searchHistory};
-      newHistory[type] = newHistory[type].filter((item) => item.id !== id);
-
-      setSearchHistory(newHistory);
-      localStorage.setItem(`searchHistory_${type}`, JSON.stringify(newHistory[type]));
-   };
-
-   const clearAllHistory = (type: SearchType) => {
-      const newHistory = {...searchHistory};
-      newHistory[type] = [];
-
-      setSearchHistory(newHistory);
-      localStorage.removeItem(`searchHistory_${type}`);
-   };
-
-   return {searchHistory, addToHistory, clearHistoryItem, clearAllHistory};
-}
 
 const Main = () => {
    const {status} = useAppSelector((state) => state.activation);
-   const {addToHistory} = useSearchHistory();
 
    // Mock data for demonstration purposes
    const [pendingPrescriptions] = useState(7);
@@ -260,7 +192,7 @@ const Main = () => {
             <Grid size={{xs: 6, md: 6}}>
                <DashboardCard title="Patient, Drug & Page Search" icon={<SearchIcon color="primary"/>}>
                   <Box sx={{mb: 2}}>
-                     <MainSearch addToHistory={addToHistory}/>
+                     <MainSearch/>
                   </Box>
 
                   <Box sx={{display: "flex", alignItems: "center", mb: 1.5, mt: 2}}>

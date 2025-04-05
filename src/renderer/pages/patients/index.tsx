@@ -2,11 +2,11 @@ import {Button, Container, Toolbar} from "@mui/material";
 import Header from "@components/layout/header";
 import {PersonAdd} from "@mui/icons-material";
 import * as React from 'react';
-import {DataGrid, GridColDef,} from '@mui/x-data-grid';
+import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
-import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
+import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@src/renderer/components/ui/modal";
-import {fetchPatients} from "@redux/slices/patientsSlice";
+import {useNavigate} from "react-router-dom";
 
 const columns: GridColDef<IPatient>[] = [
    {
@@ -52,14 +52,9 @@ const columns: GridColDef<IPatient>[] = [
 ];
 
 export default function Patients() {
-   const dispatch = useAppDispatch()
+   const navigate = useNavigate();
    const {openModal} = useDispatchAction();
-   const {patients, status, error} = useAppSelector((state) => state.patients)
-
-   React.useEffect(() => {
-      console.log({patients, status, error});
-      if (status !== "succeeded") dispatch(fetchPatients());
-   }, [dispatch]);
+   const {patients} = useAppSelector((state) => state.patients)
 
    return (
       <Container>
@@ -87,11 +82,9 @@ export default function Patients() {
                      paginationModel: {page: 0, pageSize: 10},
                   },
                }}
-               isRowSelectable={(d) => {
-                  console.log(d.row)
-                  return true
+               onRowDoubleClick={(params) => {
+                  navigate(`/dispensing/patients/${params.id}`)
                }}
-               // onRowDoubleClick={onDbClick}
                pageSizeOptions={[5, 10]}
                checkboxSelection
             />

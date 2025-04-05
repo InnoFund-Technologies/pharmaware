@@ -1,15 +1,15 @@
-import {Button, Toolbar} from "@mui/material";
-import Header from "@components/layout/header";
+import {Paper} from "@mui/material";
 import * as React from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
-import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
+import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@src/renderer/components/ui/modal";
-import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
 import {IDrug} from "@src/types";
 import MedicationIcon from '@mui/icons-material/Medication';
 import DrugDetailView from "@components/drugs/drugDetailView";
 import Container from "@components/ui/container";
 import EditDrug from "@renderer/pages/drugs/editDrug";
+import PageHeader from "@components/ui/pageHeader";
+import AddIcon from "@mui/icons-material/Add";
 
 const columns: GridColDef<IDrug>[] = [
    {
@@ -61,8 +61,12 @@ const columns: GridColDef<IDrug>[] = [
       field: 'strength',
       headerName: 'Strength',
       width: 100,
-      type: 'string',
-      valueGetter: (value: { value: number; unit: { name: string } }[]) => `10mg`,
+      align: 'right',
+      type: 'number',
+      valueGetter: (values: {
+         value: number;
+         unit: { name: string }
+      }[]) => values ? values?.map(str => `${str?.value}${str?.unit.name}`) : 'N/A',
    },
    {
       field: 'negativeDispense',
@@ -105,12 +109,7 @@ const columns: GridColDef<IDrug>[] = [
 export default function Drugs() {
    const [activeDrug, setActiveDrug] = React.useState<IDrug>()
    const {openModal} = useDispatchAction();
-   const dispatch = useAppDispatch();
-   const {drugs, status, error} = useAppSelector((state) => state.drugs)
-
-   React.useEffect(() => {
-      if (status !== "succeeded") dispatch(fetchDrugs());
-   }, [dispatch]);
+   const {drugs} = useAppSelector((state) => state.drugs)
 
    const onRowClick = (params: { row: IDrug }) => {
       setActiveDrug(params.row)
@@ -119,23 +118,18 @@ export default function Drugs() {
 
    return (
       <Container>
-         <Header
-            header="Drugs"
-         />
+         <PageHeader icon={<MedicationIcon/>} header="Drugs" action={{
+            label: 'Add New Drug',
+            startIcon: <AddIcon/>,
+            cb: () => openModal('CREATE_DRUG')
+         }}/>
 
-         <Toolbar>
-            <Button
-               variant="contained"
-               endIcon={<MedicationIcon/>}
-               onClick={() => openModal('CREATE_DRUG')}
-            >
-               Add New Drug
-            </Button>
-         </Toolbar>
-
-         <div style={{height: '100%', width: '100%'}}>
+         <Paper sx={{height: '100%', width: '100%'}}>
             <DataGrid<IDrug>
                rows={drugs}
+               sx={{
+                  border: 0,
+               }}
                columns={columns}
                initialState={{
                   pagination: {
@@ -146,12 +140,12 @@ export default function Drugs() {
                pageSizeOptions={[25, 50, 100]}
                checkboxSelection
             />
-         </div>
-         <Modal open={"VIEW_DRUG"} maxWidth="md" title={activeDrug?.tradeName}>
-            <DrugDetailView drug={activeDrug as IDrug}/>
+         </Paper>
+         <Modal open={"VIEW_DRUG"} maxWidth="lg" title={activeDrug?.tradeName}>
+            <DrugDetailView drugId={activeDrug?.id as number}/>
          </Modal>
          <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>
-            <EditDrug/>
+            <EditDrug isModal/>
          </Modal>
       </Container>
    );

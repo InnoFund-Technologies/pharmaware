@@ -3,7 +3,7 @@ import * as crypto from 'crypto';
 import {EmailService} from '@features/email/service';
 import prisma from "@server/lib/prisma";
 import {IUser} from "@src/types";
-import {UserService} from "@features/users/service";
+import {UserService} from "@features/users/services/userService";
 
 export class AuthService extends UserService {
   private emailService: EmailService;
@@ -40,7 +40,7 @@ export class AuthService extends UserService {
   }
 
   // Password management methods
-  async verifyPassword(userId: string, password: string): Promise<boolean> {
+  async verifyPassword(userId: number, password: string): Promise<boolean> {
     const user = await prisma.user.findUnique({
       where: {id: userId},
     });
@@ -52,7 +52,7 @@ export class AuthService extends UserService {
     return bcrypt.compare(password, user.password);
   }
 
-  async updatePassword(userId: string, newPassword: string): Promise<void> {
+  async updatePassword(userId: number, newPassword: string): Promise<void> {
     // Generate new salt and hash for the new password
     const salt = await bcrypt.genSalt(12);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
@@ -146,7 +146,7 @@ export class AuthService extends UserService {
   }
 
   // Token management methods
-  async invalidateToken(userId: string): Promise<void> {
+  async invalidateToken(userId: number): Promise<void> {
     // Add token to blacklist or revoke refresh tokens
     await prisma.userSession.updateMany({
       where: {userId},
@@ -155,7 +155,7 @@ export class AuthService extends UserService {
   }
 
   // Session management methods
-  async createSession(userId: string, deviceInfo?: string): Promise<string> {
+  async createSession(userId: number, deviceInfo?: string): Promise<number> {
     const session = await prisma.userSession.create({
       data: {
         userId,
@@ -168,7 +168,7 @@ export class AuthService extends UserService {
     return session.id;
   }
 
-  async validateSession(sessionId: string): Promise<boolean> {
+  async validateSession(sessionId: number): Promise<boolean> {
     const session = await prisma.userSession.findUnique({
       where: {id: sessionId},
     });

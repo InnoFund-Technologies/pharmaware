@@ -1,7 +1,7 @@
 import * as jwt from "jsonwebtoken";
 import {ISafeUser} from "@src/types";
 import {NextFunction, Request, Response} from "express";
-import {UserService} from "@features/users/service";
+import {UserService} from "@features/users/services/userService";
 import {JWT_SECRET} from "@server/lib/env";
 
 interface TokenPayload {
@@ -28,7 +28,7 @@ export async function verifyToken(
     if (decoded) {
       const service = new UserService();
       // Query the database to check if the user exists
-      const user = await service.getUserById(decoded.id);
+      const user = await service.getUserById(+decoded.id);
 
       if (user) {
         return user;

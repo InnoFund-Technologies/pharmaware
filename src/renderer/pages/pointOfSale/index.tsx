@@ -1,15 +1,17 @@
-import React, { useRef, useState } from 'react';
-import Container  from '@components/ui/container';
-import { Grid2 } from '@mui/material';
-import { CartItem, productCategories, quickAccessProducts, waitingPrescriptions } from '@components/pointOfSale/data';
+import React, {useRef, useState} from 'react';
+import Container from '@components/ui/container';
+import {Grid2} from '@mui/material';
+import {CartItem, quickAccessProducts, waitingPrescriptions} from '@components/pointOfSale/data';
 import NumPad from "@components/pointOfSale/numPad";
 import POSActions from "@components/pointOfSale/posActions";
 import CartTotals from "@components/pointOfSale/cartTotals";
 import CartTable from "@components/pointOfSale/cartTable";
-import POSHeader from "@components/pointOfSale/posHeader";
 import ProductSearch from "@components/pointOfSale/productSearch";
 import PaymentDialog from "@components/pointOfSale/paymentDialog";
 import NumPadDialog from "@components/pointOfSale/numPadDialog";
+import PageHeader from "@components/ui/pageHeader";
+import PointOfSaleIcon from "@mui/icons-material/PointOfSale";
+import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 
 export default function PointOfSale() {
    // State and logic remain the same as in the original code
@@ -177,13 +179,20 @@ export default function PointOfSale() {
    );
 
    return (
-      <Container sx={{ pt: 0 }}>
-         <POSHeader
-            cartItems={cartItems}
-            setPaymentDialogOpen={setPaymentDialogOpen}
+      <Container sx={{pt: 0}}>
+         <PageHeader
+            sticky
+            header={"Pharmacy Point of Sale"}
+            icon={<PointOfSaleIcon/>}
+            action={{
+               startIcon: <ShoppingBagIcon/>,
+               disabled: cartItems.length > 0,
+               label: 'Process Transaction',
+               cb: () => setPaymentDialogOpen(true)
+            }}
          />
          <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 8 }}>
+            <Grid2 size={{xs: 8}}>
                <ProductSearch
                   searchTerm={searchTerm}
                   setSearchTerm={setSearchTerm}
@@ -213,8 +222,8 @@ export default function PointOfSale() {
                   formatMoney={formatMoney}
                />
             </Grid2>
-            <Grid2 size={{ xs: 4 }}>
-               <POSActions cartItems={cartItems} setCartItems={setCartItems} />
+            <Grid2 size={{xs: 4}}>
+               <POSActions cartItems={cartItems} setCartItems={setCartItems}/>
                <NumPad
                   numPadValue={numPadValue}
                   setNumPadValue={setNumPadValue}

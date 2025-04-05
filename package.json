@@ -82,7 +82,7 @@
     "@emotion/styled": "^11.14.0",
     "@mui/icons-material": "^6.4.4",
     "@mui/lab": "^6.0.0-beta.27",
-    "@mui/material": "^6.4.4",
+    "@mui/material": "^6.4.8",
     "@mui/x-data-grid": "^7.27.0",
     "@mui/x-date-pickers": "^7.27.3",
     "@prisma/client": "^6.5.0",

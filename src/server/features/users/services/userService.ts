@@ -1,9 +1,10 @@
 import prisma from "@server/lib/prisma";
 import {ISafeUser, IUser} from "@src/types";
 import * as bcrypt from "bcryptjs";
+import {TUser} from "@features/users/validators/userValidator";
 
 export class UserService {
-   getUserById(id: string, includePassword?: boolean) {
+   getUserById(id: number, includePassword?: boolean) {
       return prisma.user.findUnique({
          where: {
             id,
@@ -19,13 +20,13 @@ export class UserService {
       return prisma.user.findMany({});
    }
 
-   async createUser(user: Omit<IUser, 'salt' | 'updatedAt' | 'createdAt' | 'id' | 'lastLogin'>): Promise<Omit<IUser, 'salt' | 'password'>> {
+   async createUser(user: TUser): Promise<Omit<IUser, 'salt' | 'password'>> {
       // Generate a secure salt and hash the password
       const salt = await bcrypt.genSalt(12);
       const hashedPassword = await bcrypt.hash(user.password, salt);
 
-      // Create the user in the database with the hashed password
-      // Remove sensitive data before returning
+      const roles = await prisma.role.findMany()
+      const roleIds = roles.map((role) => role.id)
 
       return prisma.user.create({
          data: {
@@ -36,7 +37,7 @@ export class UserService {
             salt,
             role: {
                connect: {
-                  id: user.roleId
+                  id: roleIds[Math.floor(Math.random() * roleIds.length)],
                }
             }
          },
@@ -47,7 +48,7 @@ export class UserService {
       });
    }
 
-   async createUsers(users: Omit<IUser, 'updatedAt' | 'createdAt' | 'id'>[]) {
+   async createUsers(users: TUser[]) {
       return Promise.all(users.map((user) => this.createUser(user)))
    }
 

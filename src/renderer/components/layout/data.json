@@ -5,7 +5,7 @@
       "options": [
         {
           "pageName": "New Prescription",
-          "url": "/dispensing/dispense/n"
+          "url": "/dispensing/new-prescription"
         },
         {
           "pageName": "Patients",

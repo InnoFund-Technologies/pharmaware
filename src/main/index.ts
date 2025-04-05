@@ -3,7 +3,7 @@ import * as dotenv from "dotenv";
 import * as path from "path"
 import * as reduxDevTools from 'electron-devtools-installer';
 import webpackPaths from "@root/webpack.paths";
-import {clearToken, signIn, verifyToken} from "@main/ipcHandlers/auth";
+import {clearToken, refreshToken, signIn, verifyToken} from "@main/ipcHandlers/auth";
 import fetchApi from "@main/ipcHandlers/fetchApi";
 
 dotenv.config({
@@ -148,7 +148,7 @@ ipcMain.handle("window-is-maximized", () => {
 ipcMain.handle("fetch", fetchApi);
 
 // auth handler
-ipcMain.handle("auth", (_: unknown, action: 'signIn' | 'clearToken' | 'verifyToken', data: {
+ipcMain.handle("auth", (_: unknown, action: 'signIn' | 'clearToken' | 'verifyToken' | 'refreshToken', data: {
    email: string,
    password: string
 }) => {
@@ -157,6 +157,8 @@ ipcMain.handle("auth", (_: unknown, action: 'signIn' | 'clearToken' | 'verifyTok
          return signIn(data);
       case "verifyToken":
          return verifyToken();
+      case "refreshToken":
+         return refreshToken();
       case "clearToken":
       default:
          return clearToken();

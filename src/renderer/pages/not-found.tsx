@@ -1,31 +1,13 @@
-import {
-   alpha,
-   Box,
-   Button,
-   Container,
-   InputBase,
-   Paper,
-   Typography,
-   useTheme
-} from "@mui/material";
+import {alpha, Box, Button, Container, Paper, Typography, useTheme} from "@mui/material";
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
-import SearchIcon from "@mui/icons-material/Search";
+import {useNavigate} from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import HomeIcon from "@mui/icons-material/Home";
 
 export default function NotFound() {
    const navigate = useNavigate();
    const theme = useTheme();
-   const [searchValue, setSearchValue] = React.useState("");
    const isDarkMode = theme.palette.mode === 'dark';
-
-   const handleSearch = (e) => {
-      e.preventDefault();
-      if (searchValue.trim()) {
-         navigate(`/?q=${encodeURIComponent(searchValue)}`);
-      }
-   };
 
    return (
       <Container maxWidth="md" sx={{
@@ -70,7 +52,7 @@ export default function NotFound() {
                      fontFamily: 'monospace',
                      fontWeight: 'bold',
                      mb: 3,
-                     fontSize: { xs: '3rem', sm: '4rem' }
+                     fontSize: {xs: '3rem', sm: '4rem'}
                   }}
                >
                   404
@@ -80,7 +62,7 @@ export default function NotFound() {
                   Page Not Found
                </Typography>
 
-               <Typography variant="body1" color="textSecondary" sx={{ mb: 4, maxWidth: 450 }}>
+               <Typography variant="body1" color="textSecondary" sx={{mb: 4, maxWidth: 450}}>
                   We couldn't find the page you're looking for. It might have been moved, deleted,
                   or perhaps it never existed.
                </Typography>
@@ -103,14 +85,14 @@ export default function NotFound() {
                      display: 'flex',
                      flexWrap: 'wrap',
                      gap: 2,
-                     justifyContent: { xs: 'center', sm: 'flex-start' }
+                     justifyContent: {xs: 'center', sm: 'flex-start'}
                   }}>
                      {[
-                        { name: 'Alter script', path: '/' },
-                        { name: 'Quotation', path: '/quotation' },
-                        { name: 'Patients', path: '/patients' },
-                        { name: 'Settings', path: '/settings' },
-                        { name: 'Help', path: '/help' }
+                        {name: 'Alter script', path: '/'},
+                        {name: 'Quotation', path: '/quotation'},
+                        {name: 'Patients', path: '/patients'},
+                        {name: 'Settings', path: '/settings'},
+                        {name: 'Help', path: '/help'}
                      ].map((item) => (
                         <Button
                            key={item.name}
@@ -129,13 +111,13 @@ export default function NotFound() {
                </Box>
             </Box>
 
-            <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
+            <Box sx={{display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap'}}>
                <Button
                   variant="contained"
                   color="primary"
-                  startIcon={<ArrowBackIcon />}
+                  startIcon={<ArrowBackIcon/>}
                   onClick={() => navigate(-1)}
-                  sx={{ px: 3 }}
+                  sx={{px: 3}}
                >
                   Go Back
                </Button>
@@ -143,9 +125,9 @@ export default function NotFound() {
                <Button
                   variant="outlined"
                   color="primary"
-                  startIcon={<HomeIcon />}
+                  startIcon={<HomeIcon/>}
                   onClick={() => navigate("/")}
-                  sx={{ px: 3 }}
+                  sx={{px: 3}}
                >
                   Home Page
                </Button>

@@ -20,7 +20,8 @@ const palette = (mode: PaletteMode) =>
             contrastText: "#fff",
          },
          background: {
-            tile: "#3b3b3b",
+            tile: "#262626",
+            default: "#191919"
          },
          primary: {main: "#64748B"},
          secondary: {main: "#8fbdb9"},

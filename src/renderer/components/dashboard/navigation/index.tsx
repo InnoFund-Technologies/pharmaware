@@ -124,7 +124,7 @@ const QuickLinks = () => {
          <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
-               href="/transactions/pos/tender"
+               href="/transactions/point-of-sale"
                variant="outlined"
                color="inherit"
             >

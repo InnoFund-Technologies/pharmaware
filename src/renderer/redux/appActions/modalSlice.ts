@@ -4,7 +4,8 @@ import {createSlice, PayloadAction} from "@reduxjs/toolkit";
 const modalTypes = [
    'CREATE_DRUG',
    'CREATE_PATIENT',
-   'VIEW_DRUG'
+   'VIEW_DRUG',
+   'QUOTATION'
 ] as const;
 
 // Infer the type of modalTypes

@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import {PatientService} from "../service";
+import {PatientService} from "../services/patientService";
 
 export default async function getPatients(req: Request, res: Response) {
   const service = new PatientService()

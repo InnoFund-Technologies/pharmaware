@@ -31,7 +31,7 @@ export default function EditDrug(props: Props) {
    // Fetch all necessary data
    useEffect(() => {
       if (drugId) {
-         dispatch(fetchDrug(drugId));
+         dispatch(fetchDrug(Number(drugId)));
       }
       dispatch(fetchCategories());
       dispatch(fetchForms());

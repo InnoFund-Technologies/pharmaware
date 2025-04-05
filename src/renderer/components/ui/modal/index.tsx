@@ -1,6 +1,6 @@
 import MuiModal, {ModalProps} from "@mui/material/Modal";
 import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
-import {backdropClasses, Box, Fade} from "@mui/material";
+import {backdropClasses, Fade, Paper} from "@mui/material";
 import {ModalType} from "@redux/appActions/modalSlice";
 import Backdrop from "@mui/material/Backdrop";
 
@@ -25,9 +25,6 @@ const style = {
    width: '100%',
    left: '50%',
    transform: 'translate(-50%, -50%)',
-   bgcolor: 'background.paper',
-   border: '2px solid #000',
-   borderRadius: 4,
    boxShadow: 24,
    maxHeight: '80vh',
    overflowY: 'auto',
@@ -62,9 +59,9 @@ export default function Modal({open, maxWidth = 'sm', sx, children, persistent, 
          }}
       >
          <Fade in={Boolean(show)}>
-            <Box sx={[style, {maxWidth: resolvedMaxWidth}]}>
+            <Paper sx={[style, {maxWidth: resolvedMaxWidth}]}>
                {children}
-            </Box>
+            </Paper>
          </Fade>
       </MuiModal>
    );

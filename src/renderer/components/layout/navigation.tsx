@@ -30,6 +30,7 @@ const Navigation = ({sysActStatus}: NavigationProps) => {
          component="nav"
          sx={{
             borderRadius: 0,
+            border: 0,
             display: 'flex',
             justifyContent: 'space-between',
             position: 'fixed',

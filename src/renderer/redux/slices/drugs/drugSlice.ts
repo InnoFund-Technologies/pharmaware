@@ -5,7 +5,7 @@ import {IFormData} from "@components/drugs/types";
 
 export const fetchDrug = createAsyncThunk(
    "drug/fetchDrug",
-   async (id: string) => {
+   async (id: number) => {
       try {
          const response = await api.get(`drugs/${id}`);
          return response.json()

@@ -48,7 +48,13 @@ const initialFormData: IFormData = {
    hasPrePacks: false,
    applicantName: '',
    principalName: '',
-   categoryIds: [],
+   category: {
+      name: '',
+      code: '',
+      description: '',
+      id: -1,
+      drugId: -1
+   },
    formIds: [],
    manufacturerIds: [],
 };
@@ -68,7 +74,7 @@ export default function DrugEditForm(
    // Form state
    const [formData, setFormData] = useState<IFormData>(initialFormData);
    const [errors, setErrors] = useState<Record<keyof IDrug, string>>()
-   const [submitErorr, setSubmitErorr] = useState('');
+   const [submitError, setSubmitError] = useState('');
 
    // Strength state
    const [strengthList, setStrengthList] = useState<Partial<IDrugStrength>[]>([]);
@@ -78,7 +84,7 @@ export default function DrugEditForm(
       if (drug) {
          setFormData({
             ...drug,
-            categoryIds: drug.categories?.map(c => c.id) || [],
+            category: drug.category,
             formIds: drug.forms?.map(f => f.id) || [],
             manufacturerIds: drug.manufacturers?.map(m => m.id) || []
          });
@@ -94,7 +100,7 @@ export default function DrugEditForm(
       const {name, value} = e.target;
       setFormData(prev => ({...prev, [name]: value}));
       setErrors(prevState => prevState && ({...prevState, [name]: ''}));
-      submitErorr && setSubmitErorr('')
+      submitError && setSubmitError('')
    };
 
    // Handle number field changes
@@ -180,7 +186,7 @@ export default function DrugEditForm(
          }
       }).catch((error) => {
          if (error.message) {
-            setSubmitErorr(error.message);
+            setSubmitError(error.message);
          }
          setErrors(error.details?.reduce((acc: { [x: string]: string; }, error: {
             message: string;
@@ -195,10 +201,10 @@ export default function DrugEditForm(
    return (
       <form onSubmit={handleSubmit}>
          {
-            submitErorr ?
+            submitError ?
                (
-                  <Collapse in={Boolean(submitErorr)}>
-                     <Alert sx={{mb: 2}} severity="error">{submitErorr}.</Alert>
+                  <Collapse in={Boolean(submitError)}>
+                     <Alert sx={{mb: 2}} severity="error">{submitError}.</Alert>
                   </Collapse>
                ) : (
                   <Paper sx={{p: 3, bgcolor: '#1e2945', color: 'white', mb: 3}}>
@@ -365,23 +371,24 @@ export default function DrugEditForm(
                      <Stack spacing={3}>
                         {/* Categories Autocomplete */}
                         <Autocomplete
-                           multiple
                            options={categories}
-                           disableCloseOnSelect
-
+                           autoHighlight
+                           autoSelect
                            getOptionLabel={(option) => option.code}
-                           value={categories.filter(category => formData.categoryIds.includes(category.id))}
+                           value={drug?.category}
                            onChange={(_, newValue) => {
-                              setFormData(prev => ({
-                                 ...prev,
-                                 categoryIds: newValue.map(category => category.id),
-                              }));
+                              if (newValue) {
+                                 setFormData(prev => ({
+                                    ...prev,
+                                    category: newValue,
+                                 }));
+                              }
                            }}
                            renderInput={(params) => (
                               <TextField
                                  {...params}
-                                 error={!!errors?.categories}
-                                 label="Categories"
+                                 error={!!errors?.category}
+                                 label="Category"
                                  fullWidth
                               />
                            )}

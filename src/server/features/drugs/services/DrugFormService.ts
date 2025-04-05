@@ -4,7 +4,7 @@ import {IDrugForm} from "@src/types";
 
 export class DrugFormService {
    async getForms(): Promise<IDrugForm[] | null> {
-      return prisma.drugForm.findMany({})
+      return prisma.drugForm.findMany()
    }
 
    // Get forms by code
