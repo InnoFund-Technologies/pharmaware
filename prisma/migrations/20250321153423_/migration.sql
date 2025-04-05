@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "Account" ALTER COLUMN "deletedAt" DROP NOT NULL;
+
+-- AlterTable
+ALTER TABLE "Patient" ALTER COLUMN "mobile" DROP NOT NULL,
+ALTER COLUMN "email" DROP NOT NULL,
+ALTER COLUMN "deletedAt" DROP NOT NULL;
