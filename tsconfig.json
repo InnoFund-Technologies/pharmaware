@@ -27,10 +27,9 @@
       "@renderer/*": ["src/renderer/*"],
       "@main/*": ["src/main/*"],
       "@src/*": ["src/*"],
-      "@root/*": ["./*"],
-      "@prisma/client": ["./node_modules/.prisma/client"]
+      "@root/*": ["./*"]
     },
-    "types": ["node", "@prisma/client"],
+    "types": ["node"],
     "typeRoots": ["./node_modules/@types", "./src/types"]
   },
   "include": ["src/**/*"]

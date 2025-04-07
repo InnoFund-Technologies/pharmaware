@@ -7,7 +7,6 @@ contextBridge.exposeInMainWorld("electron", {
    maximize: () => ipcRenderer.send("window-action", "maximize"),
    isMaximized: () => ipcRenderer.invoke("window-is-maximized"),
    close: () => ipcRenderer.send("window-action", "close"),
-   getAuthToken: () => ipcRenderer.send("auth-token", "get"),
    fetch: async (url: string, options?: RequestInit) => {
       try {
          // Forward fetch requests to dashboard process

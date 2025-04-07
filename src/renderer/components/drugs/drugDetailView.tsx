@@ -10,10 +10,10 @@ import {
    Stack,
    Tab,
    Tabs,
+   Grid,
    TextField,
    Typography
 } from '@mui/material';
-import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";

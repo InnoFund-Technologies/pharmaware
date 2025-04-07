@@ -8,7 +8,7 @@ import {
    DialogTitle,
    FormControl,
    FormControlLabel,
-   Grid2,
+   Grid,
    InputAdornment,
    InputLabel,
    MenuItem,
@@ -96,14 +96,14 @@ const PaymentDialog: React.FC<PaymentDialogProps> = (
                </FormControl>
                <TextField label="Card Number" variant="outlined" fullWidth placeholder="XXXX XXXX XXXX XXXX"
                           sx={{mb: 2}}/>
-               <Grid2 container spacing={2}>
-                  <Grid2 size={{xs: 6}}>
+               <Grid container spacing={2}>
+                  <Grid size={{xs: 6}}>
                      <TextField label="Expiry Date" variant="outlined" fullWidth placeholder="MM/YY"/>
-                  </Grid2>
-                  <Grid2 size={{xs: 6}}>
+                  </Grid>
+                  <Grid size={{xs: 6}}>
                      <TextField label="CVV" variant="outlined" fullWidth placeholder="XXX"/>
-                  </Grid2>
-               </Grid2>
+                  </Grid>
+               </Grid>
             </Box>
          )}
          {paymentMethod === 'insurance' && (

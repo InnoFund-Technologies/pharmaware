@@ -9,7 +9,7 @@ import {
    DialogContent,
    DialogTitle,
    Divider,
-   Grid2,
+   Grid,
    IconButton,
    Paper,
    Stack,
@@ -209,7 +209,7 @@ const Quotation = () => {
          setQuotation({...quotation, items: updatedItems});
       } else {
          // Add new item
-         const newItem: IQuotationItem = {
+         const newItem: any = {
             ...drug,
             quotationQuantity: 1,
             lineTotal: (drug.sellingPrice || 0)
@@ -277,8 +277,8 @@ const Quotation = () => {
                />
             </Stack>
 
-            <Grid2 container spacing={2} mb={2}>
-               <Grid2 size={{xs: 12, md: 6}}>
+            <Grid container spacing={2} mb={2}>
+               <Grid size={{xs: 12, md: 6}}>
                   <TextField
                      fullWidth
                      label="Patient Name"
@@ -295,8 +295,8 @@ const Quotation = () => {
                      size="small"
                      margin="dense"
                   />
-               </Grid2>
-               <Grid2 size={{xs: 12, md: 6}}>
+               </Grid>
+               <Grid size={{xs: 12, md: 6}}>
                   <TextField
                      fullWidth
                      label="Doctor Name"
@@ -313,8 +313,8 @@ const Quotation = () => {
                      size="small"
                      margin="dense"
                   />
-               </Grid2>
-            </Grid2>
+               </Grid>
+            </Grid>
          </Paper>
 
          {/* Quotation Items */}
@@ -366,7 +366,6 @@ const Quotation = () => {
                                        variant="outlined"
                                        size="small"
                                     />
-                                    {console.log(row)}
                                     <Divider flexItem orientation={'vertical'} sx={{mx: 2}}/>
                                     <Stack>
                                        <Typography variant="body2">{row.tradeName}</Typography>
@@ -439,8 +438,8 @@ const Quotation = () => {
 
          {/* Notes and Actions */}
          <Paper elevation={2} sx={{p: 2, borderRadius: 2}}>
-            <Grid2 container spacing={2}>
-               <Grid2 size={{xs: 12, md: 8}}>
+            <Grid container spacing={2}>
+               <Grid size={{xs: 12, md: 8}}>
                   <TextField
                      fullWidth
                      label="Notes"
@@ -449,8 +448,8 @@ const Quotation = () => {
                      value={quotation.notes || ''}
                      onChange={(e) => handleQuotationDetailChange('notes', e.target.value)}
                   />
-               </Grid2>
-               <Grid2 size={{xs: 12, md: 4}}>
+               </Grid>
+               <Grid size={{xs: 12, md: 4}}>
                   <Stack spacing={2} height="100%" alignItems="stretch" justifyContent="flex-end">
                      <Button
                         variant="outlined"
@@ -468,8 +467,8 @@ const Quotation = () => {
                         Generate Quotation
                      </Button>
                   </Stack>
-               </Grid2>
-            </Grid2>
+               </Grid>
+            </Grid>
          </Paper>
 
          {/* Search Drug Dialog */}
@@ -497,8 +496,8 @@ const Quotation = () => {
                         {editingItem.tradeName} {formatStrength(editingItem.strength)}
                      </Typography>
 
-                     <Grid2 container spacing={2} mt={1}>
-                        <Grid2 size={{xs: 6}}>
+                     <Grid container spacing={2} mt={1}>
+                        <Grid size={{xs: 6}}>
                            <TextField
                               fullWidth
                               label="Quantity"
@@ -512,8 +511,8 @@ const Quotation = () => {
                                  input: {inputProps: {min: 1}}
                               }}
                            />
-                        </Grid2>
-                        <Grid2 size={{xs: 6}}>
+                        </Grid>
+                        <Grid size={{xs: 6}}>
                            <TextField
                               fullWidth
                               label="Price"
@@ -530,8 +529,8 @@ const Quotation = () => {
                                  }
                               }}
                            />
-                        </Grid2>
-                        <Grid2 size={{xs: 12}}>
+                        </Grid>
+                        <Grid size={{xs: 12}}>
                            <TextField
                               fullWidth
                               label="Dosage"
@@ -541,8 +540,8 @@ const Quotation = () => {
                                  dosageCode: e.target.value
                               })}
                            />
-                        </Grid2>
-                     </Grid2>
+                        </Grid>
+                     </Grid>
                   </Box>
                )}
             </DialogContent>

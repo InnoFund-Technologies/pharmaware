@@ -1,5 +1,5 @@
 import {session} from "electron";
-import {getAuthToken} from "@main/ipcHandlers/getAuthToken";
+import {getAuthToken} from "@main/getAuthToken";
 
 export const signIn = async (credentials: { email: string, password: string }) => {
    try {

@@ -1,5 +1,5 @@
 import React, {RefObject} from 'react';
-import {Box, Divider, Grid2, Paper, TextField, Typography} from '@mui/material';
+import {Box, Divider, Grid, Paper, TextField, Typography} from '@mui/material';
 import {NumPadButton} from './numPadButton';
 
 interface NumPadProps {
@@ -29,30 +29,30 @@ const NumPad: React.FC<NumPadProps> = ({numPadValue, setNumPadValue, handleNumPa
             }}
          />
       </Box>
-      <Grid2 container spacing={1}>
+      <Grid container spacing={1}>
          {['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.'].map((num) => (
-            <Grid2 size={{xs: 4}} key={num}>
+            <Grid size={{xs: 4}} key={num}>
                <NumPadButton variant="outlined" fullWidth onClick={() => handleNumPadClick(num)}>
                   {num}
                </NumPadButton>
-            </Grid2>
+            </Grid>
          ))}
-         <Grid2 size={{xs: 4}}>
+         <Grid size={{xs: 4}}>
             <NumPadButton variant="contained" color="primary" fullWidth onClick={() => handleNumPadClick('enter')}>
                Enter
             </NumPadButton>
-         </Grid2>
-         <Grid2 size={{xs: 4}}>
+         </Grid>
+         <Grid size={{xs: 4}}>
             <NumPadButton variant="contained" color="error" fullWidth onClick={() => handleNumPadClick('clear')}>
                Clear
             </NumPadButton>
-         </Grid2>
-         <Grid2 size={{xs: 4}}>
+         </Grid>
+         <Grid size={{xs: 4}}>
             <NumPadButton variant="outlined" color="warning" fullWidth onClick={() => handleNumPadClick('backspace')}>
                ←
             </NumPadButton>
-         </Grid2>
-      </Grid2>
+         </Grid>
+      </Grid>
    </Paper>
 );
 

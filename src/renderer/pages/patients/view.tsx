@@ -14,10 +14,10 @@ import {
    TableHead,
    TableRow,
    Tabs,
-   Typography
+   Typography,
+   Grid
 } from '@mui/material';
 import {Add, ExpandMore, Fullscreen, KeyboardArrowLeft, KeyboardArrowRight, Print, Save} from '@mui/icons-material';
-import Grid from '@mui/material/Grid2';
 import {useParams} from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
 import {fetchPatient} from "@redux/slices/patients/patientSlice";

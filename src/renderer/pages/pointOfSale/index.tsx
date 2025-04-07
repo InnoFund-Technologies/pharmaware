@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react';
 import Container from '@components/ui/container';
-import {Grid2} from '@mui/material';
+import {Grid} from '@mui/material';
 import {CartItem, quickAccessProducts, waitingPrescriptions} from '@components/pointOfSale/data';
 import NumPad from "@components/pointOfSale/numPad";
 import POSActions from "@components/pointOfSale/posActions";
@@ -191,8 +191,8 @@ export default function PointOfSale() {
                cb: () => setPaymentDialogOpen(true)
             }}
          />
-         <Grid2 container spacing={2}>
-            <Grid2 size={{xs: 8}}>
+         <Grid container spacing={2}>
+            <Grid size={{xs: 8}}>
                <ProductSearch
                   searchTerm={searchTerm}
                   setSearchTerm={setSearchTerm}
@@ -221,8 +221,8 @@ export default function PointOfSale() {
                   totalItems={totalItems}
                   formatMoney={formatMoney}
                />
-            </Grid2>
-            <Grid2 size={{xs: 4}}>
+            </Grid>
+            <Grid size={{xs: 4}}>
                <POSActions cartItems={cartItems} setCartItems={setCartItems}/>
                <NumPad
                   numPadValue={numPadValue}
@@ -230,8 +230,8 @@ export default function PointOfSale() {
                   handleNumPadClick={handleNumPadClick}
                   numPadInputRef={numPadInputRef}
                />
-            </Grid2>
-         </Grid2>
+            </Grid>
+         </Grid>
          <PaymentDialog
             open={paymentDialogOpen}
             onClose={() => setPaymentDialogOpen(false)}

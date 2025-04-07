@@ -11,7 +11,7 @@ import {
    Collapse,
    Divider,
    FormControlLabel,
-   Grid2,
+   Grid,
    IconButton,
    Paper,
    Stack,
@@ -215,9 +215,9 @@ export default function DrugEditForm(
                )
          }
 
-         <Grid2 container spacing={3}>
+         <Grid container spacing={3}>
             {/* Basic Information */}
-            <Grid2 size={{xs: 6, md: 6}}>
+            <Grid size={{xs: 6, md: 6}}>
                <Card variant="outlined" sx={{height: '100%'}}>
                   <CardContent>
                      <Typography variant="h6" gutterBottom>
@@ -309,10 +309,10 @@ export default function DrugEditForm(
                      </Stack>
                   </CardContent>
                </Card>
-            </Grid2>
+            </Grid>
 
             {/* Dates and Additional Info */}
-            <Grid2 size={{xs: 6, md: 6}}>
+            <Grid size={{xs: 6, md: 6}}>
                <Card variant="outlined" sx={{height: '100%'}}>
                   <CardContent>
                      <Typography variant="h6" gutterBottom>
@@ -357,10 +357,10 @@ export default function DrugEditForm(
                      </Stack>
                   </CardContent>
                </Card>
-            </Grid2>
+            </Grid>
 
             {/* Drug Categories & Forms */}
-            <Grid2 size={{xs: 6, md: 6}}>
+            <Grid size={{xs: 6, md: 6}}>
                <Card variant="outlined">
                   <CardContent>
                      <Typography variant="h6" gutterBottom>
@@ -469,10 +469,10 @@ export default function DrugEditForm(
                      </Stack>
                   </CardContent>
                </Card>
-            </Grid2>
+            </Grid>
 
             {/* Drug Strengths */}
-            <Grid2 size={{xs: 6, md: 6}}>
+            <Grid size={{xs: 6, md: 6}}>
                <Card variant="outlined">
                   <CardContent>
                      <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2}}>
@@ -531,8 +531,8 @@ export default function DrugEditForm(
                               </IconButton>
                            </Box>
 
-                           <Grid2 container spacing={2}>
-                              <Grid2 size={{xs: 6}}>
+                           <Grid container spacing={2}>
+                              <Grid size={{xs: 6}}>
                                  <TextField
                                     required
                                     fullWidth
@@ -541,8 +541,8 @@ export default function DrugEditForm(
                                     value={strength.value || ''}
                                     onChange={(e) => handleStrengthChange(index, 'value', e.target.value)}
                                  />
-                              </Grid2>
-                              <Grid2 size={{xs: 6}}>
+                              </Grid>
+                              <Grid size={{xs: 6}}>
                                  <Autocomplete
                                     options={units}
                                     autoSelect
@@ -552,16 +552,16 @@ export default function DrugEditForm(
                                     fullWidth
                                     renderInput={(params) => <TextField {...params} label="Unit"/>}
                                  />
-                              </Grid2>
-                              <Grid2 size={{xs: 12}}>
+                              </Grid>
+                              <Grid size={{xs: 12}}>
                                  <TextField
                                     fullWidth
                                     label="Description"
                                     value={strength.description || ''}
                                     onChange={(e) => handleStrengthChange(index, 'description', e.target.value)}
                                  />
-                              </Grid2>
-                              <Grid2 size={{xs: 12}}>
+                              </Grid>
+                              <Grid size={{xs: 12}}>
                                  <FormControlLabel
                                     control={
                                        <Checkbox
@@ -572,14 +572,14 @@ export default function DrugEditForm(
                                     }
                                     label="Set as Primary Strength"
                                  />
-                              </Grid2>
-                           </Grid2>
+                              </Grid>
+                           </Grid>
                         </Paper>
                      ))}
                   </CardContent>
                </Card>
-            </Grid2>
-         </Grid2>
+            </Grid>
+         </Grid>
 
          <Box sx={{mt: 3, display: 'flex', justifyContent: 'flex-end'}}>
             <Button variant="outlined" color="inherit" onClick={onCancel} sx={{mr: 2}}>

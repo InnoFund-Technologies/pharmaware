@@ -8,7 +8,7 @@ import {
    PersonAddOutlined,
    PersonOutlineOutlined,
 } from "@mui/icons-material";
-import {Button, Grid2, styled,} from "@mui/material";
+import {Button, Grid, styled,} from "@mui/material";
 import {grey} from "@mui/material/colors";
 import {useAppSelector} from "@renderer/lib/redux-hooks";
 
@@ -36,12 +36,12 @@ const QuickLinks = () => {
    const {status} = useAppSelector((state) => state.activation);
 
    return (
-      <Grid2
+      <Grid
          container
          spacing={2}
          columns={{xs: 12, xl: 10}}
       >
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/dispensing/patients"
@@ -51,8 +51,8 @@ const QuickLinks = () => {
                <PersonOutlineOutlined sx={{fontSize: 50, mb: 0.3}}/>
                Patients
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/transactions/history"
@@ -62,8 +62,8 @@ const QuickLinks = () => {
                <History sx={{fontSize: 50, mb: 0.3}}/>
                History
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/dispensing/patients/manage/add"
@@ -73,8 +73,8 @@ const QuickLinks = () => {
                <PersonAddOutlined sx={{fontSize: 50, mb: 0.3}}/>
                New Patients
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/dispensing/quotation"
@@ -84,8 +84,8 @@ const QuickLinks = () => {
                <NoteOutlined sx={{fontSize: 50, mb: 0.3}}/>
                Quotation
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/dispensing/alter-script"
@@ -95,8 +95,8 @@ const QuickLinks = () => {
                <DescriptionOutlined sx={{fontSize: 50, mb: 0.3}}/>
                Alter Script
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/general/labels"
@@ -106,8 +106,8 @@ const QuickLinks = () => {
                <LabelOutlined sx={{fontSize: 55}}/>
                Labels
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                onClick={() => {
@@ -120,8 +120,8 @@ const QuickLinks = () => {
             >
                <BookOutlined sx={{fontSize: 50, mb: 0.3}}/>Z Read
             </CustomButton>
-         </Grid2>
-         <Grid2 size={{xs: 4, lg: 3, xl: 2}}>
+         </Grid>
+         <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
                href="/transactions/point-of-sale"
@@ -131,8 +131,8 @@ const QuickLinks = () => {
                <CurrencyExchangeOutlined sx={{fontSize: 50, mb: 0.3}}/>
                POS
             </CustomButton>
-         </Grid2>
-      </Grid2>
+         </Grid>
+      </Grid>
    );
 };
 

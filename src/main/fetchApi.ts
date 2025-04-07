@@ -1,4 +1,4 @@
-import { getAuthToken } from "@main/ipcHandlers/getAuthToken";
+import { getAuthToken } from "@main/getAuthToken";
 
 const cleanUrl = (baseUrl: string, url: string): string => {
    // Ensure baseUrl ends with a single slash and url starts without a slash

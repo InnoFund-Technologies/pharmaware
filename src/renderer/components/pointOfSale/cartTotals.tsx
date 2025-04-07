@@ -1,5 +1,5 @@
 import React from 'react';
-import {Box, Divider, Typography, Grid2, alpha} from '@mui/material';
+import {Box, Divider, Typography, Grid, alpha} from '@mui/material';
 import { green } from '@mui/material/colors';
 
 interface CartTotalsProps {
@@ -13,8 +13,8 @@ interface CartTotalsProps {
 
 const CartTotals: React.FC<CartTotalsProps> = ({ subtotal, discountTotal, tax, total, totalItems, formatMoney }) => (
    <Box sx={{ p: 2 }}>
-      <Grid2 container spacing={2}>
-         <Grid2 size={{ xs: 7 }}>
+      <Grid container spacing={2}>
+         <Grid size={{ xs: 7 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                <Divider />
                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -37,8 +37,8 @@ const CartTotals: React.FC<CartTotalsProps> = ({ subtotal, discountTotal, tax, t
                   <Typography variant="body1">{totalItems}</Typography>
                </Box>
             </Box>
-         </Grid2>
-         <Grid2 size={{ xs: 5 }}>
+         </Grid>
+         <Grid size={{ xs: 5 }}>
             <Box
                sx={{
                   height: '100%',
@@ -56,8 +56,8 @@ const CartTotals: React.FC<CartTotalsProps> = ({ subtotal, discountTotal, tax, t
                   {formatMoney(total)}
                </Typography>
             </Box>
-         </Grid2>
-      </Grid2>
+         </Grid>
+      </Grid>
    </Box>
 );
 

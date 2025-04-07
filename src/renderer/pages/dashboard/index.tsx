@@ -6,7 +6,7 @@ import {
    Chip,
    Container,
    Divider,
-   Grid2 as Grid,
+   Grid,
    IconButton,
    List,
    ListItem,

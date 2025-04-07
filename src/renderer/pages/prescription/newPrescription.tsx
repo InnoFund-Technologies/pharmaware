@@ -34,8 +34,8 @@ import {
    PrintOutlined,
    SaveOutlined,
    WarningAmber,
+   Grid
 } from '@mui/icons-material';
-import Grid from '@mui/material/Grid2';
 import Container from "@components/ui/container";
 import DrugSearch from "@components/search/drugs";
 import FormsSearch from "@components/search/forms";
