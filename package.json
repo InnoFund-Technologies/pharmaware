@@ -41,7 +41,6 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@types/shortid": "^2.2.0",
-    "@types/ws": "^8.5.14",
     "@typescript-eslint/eslint-plugin": "^5.0.0",
     "@typescript-eslint/parser": "^5.0.0",
     "@vercel/webpack-asset-relocator-loader": "1.7.3",
@@ -117,7 +116,6 @@
     "react-swipeable-views": "^0.14.0",
     "shortid": "^2.2.17",
     "uuid": "^11.1.0",
-    "ws": "^8.18.0",
     "zod": "^3.24.2"
   }
 }
