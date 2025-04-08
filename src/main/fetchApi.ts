@@ -19,7 +19,7 @@ function headersToPlainObject(headers: Headers): Record<string, string> {
 }
 
 export default async function fetchApi(_: unknown, url: string, options?: RequestInit) {
-   const baseUrl = `http://localhost:3001/api`;
+   const baseUrl = `http://localhost:3000/api`;
    const fullUrl = cleanUrl(baseUrl, url);
    const token = await getAuthToken(baseUrl);
 

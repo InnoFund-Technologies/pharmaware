@@ -15,14 +15,14 @@ const router = Router();
 
 // Public authentication routes
 router.post("/register", validateRegisterInput, register);
-router.post("/signIn", validateLoginInput, signIn);
+router.post("/sign-in", validateLoginInput, signIn);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 
-router.post("/signOut", authMiddleware, signOut);
+router.post("/sign-out", authMiddleware, signOut);
 router.get("/me", authMiddleware, getCurrentUser);
 router.put("/change-password", authMiddleware, changePassword);
-router.post("/refresh", authMiddleware, refreshUserToken);
+router.post("/refresh", refreshUserToken);
 router.get("/verify", authMiddleware, verifyUserToken);
 
 export const authRoutes = router;

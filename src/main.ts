@@ -1,8 +1,10 @@
 import {app, BrowserWindow, ipcMain, nativeTheme} from 'electron';
 import path from 'node:path';
+import 'dotenv';
 import started from 'electron-squirrel-startup';
 import fetchApi from "@main/fetchApi";
 import {clearToken, refreshToken, signIn, verifyToken} from "@main/auth";
+import {installExtension, REDUX_DEVTOOLS} from 'electron-devtools-installer';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string;
 declare const MAIN_WINDOW_VITE_NAME: string;
@@ -11,7 +13,6 @@ declare const MAIN_WINDOW_VITE_NAME: string;
 if (started) {
    app.quit();
 }
-
 
 const createWindow = async () => {
    // Create the browser window.
@@ -31,6 +32,17 @@ const createWindow = async () => {
       await mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
    } else {
       await mainWindow.loadFile(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
+   }
+
+   if (process.env.NODE_ENV === 'development') {
+      try {
+         installExtension(REDUX_DEVTOOLS).then((s) => {
+            console.log('Redux DevTools installed successfully', s);
+         });
+
+      } catch (err) {
+         console.log('Error installing Redux DevTools: ', err);
+      }
    }
 
    // Open the DevTools.
@@ -76,18 +88,18 @@ ipcMain.handle("window-is-maximized", (event) => {
 ipcMain.handle("fetch", fetchApi);
 
 // auth handler
-ipcMain.handle("auth", (_: unknown, action: 'signIn' | 'clearToken' | 'verifyToken' | 'refreshToken', data: {
+ipcMain.handle("auth", (_: unknown, action: 'sign-in' | 'clear-token' | 'verify-token' | 'refresh-token', data: {
    email: string,
    password: string
 }) => {
    switch (action) {
-      case "signIn":
+      case "sign-in":
          return signIn(data);
-      case "verifyToken":
+      case "verify-token":
          return verifyToken();
-      case "refreshToken":
+      case "refresh-token":
          return refreshToken();
-      case "clearToken":
+      case "clear-token":
       default:
          return clearToken();
    }

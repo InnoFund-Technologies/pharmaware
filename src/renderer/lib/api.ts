@@ -1,4 +1,4 @@
-import {ApiClient} from "@src/types";
+import { ApiClient } from "@src/types/apiClient";
 
 // Helper function to convert data object to query string
 const toQueryString = (data: Record<string, unknown>): string => {
@@ -23,7 +23,7 @@ const handleResponse = async (endpoint: string, options: {
 
    const response = await window.electron.fetch(url, {
       method: options.method,
-      ...(isGetRequest ? {} : {body: JSON.stringify(options.data)})
+      ...(isGetRequest ? {} : { body: JSON.stringify(options.data) })
    });
 
    if (!response.ok) {
@@ -35,19 +35,19 @@ const handleResponse = async (endpoint: string, options: {
 
 const api: ApiClient = {
    get: async function (endpoint: string, data: Record<string, unknown> = {}) {
-      return handleResponse(endpoint, {method: 'GET', data})
+      return handleResponse(endpoint, { method: 'GET', data })
    },
 
    post: async function (endpoint: string, data: Record<string, unknown> = {}) {
-      return handleResponse(endpoint, {method: 'POST', data})
+      return handleResponse(endpoint, { method: 'POST', data })
    },
 
    delete: async function (endpoint: string, data: Record<string, unknown> = {}) {
-      return handleResponse(endpoint, {method: 'DELETE', data})
+      return handleResponse(endpoint, { method: 'DELETE', data })
    },
 
    patch: async function (endpoint: string, data: Record<string, unknown> = {}) {
-      return handleResponse(endpoint, {method: 'PATCH', data})
+      return handleResponse(endpoint, { method: 'PATCH', data })
    },
    fetchFn: async (input: RequestInfo, init?: RequestInit): Promise<Response> => {
       // Extract the URL from input (which can be a string or Request object)
@@ -65,25 +65,7 @@ const api: ApiClient = {
             headers: new Headers(response.headers || {}),
             // Add the json method that returns the pre-parsed data
             json: () => Promise.resolve(data),
-            text: () => Promise.resolve(JSON.stringify(data)),
-            // These methods are not typically used by RTK Query, but added for completeness
-            blob: () => {
-               throw new Error('blob() not implemented');
-            },
-            formData: () => {
-               throw new Error('formData() not implemented');
-            },
-            arrayBuffer: () => {
-               throw new Error('arrayBuffer() not implemented');
-            },
-            // Add the clone method for completeness
-            clone: () => ({...response}),
-            // Add other required Response properties
-            redirected: false,
-            type: 'basic',
-            url: url,
-            body: null,
-            bodyUsed: true,
+
          } as Response;
       } catch (error) {
          // Create a Response representing a network error

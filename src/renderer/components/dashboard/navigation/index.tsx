@@ -55,9 +55,12 @@ const QuickLinks = () => {
          <Grid size={{xs: 4, lg: 3, xl: 2}}>
             <CustomButton
                disabled={!status}
-               href="/transactions/history"
+               // href="/transactions/history"
                variant="outlined"
                color="inherit"
+               onClick={() => {
+                  window.electron.auth('verify-token').then(console.log)
+               }}
             >
                <History sx={{fontSize: 50, mb: 0.3}}/>
                History

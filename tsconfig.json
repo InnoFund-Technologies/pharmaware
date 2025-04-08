@@ -13,7 +13,7 @@
     "sourceMap": true,
     "baseUrl": ".",
     "outDir": "dist",
-    "noImplicitAny": true,
+    "noImplicitAny": false,
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "paths": {
@@ -29,8 +29,11 @@
       "@src/*": ["src/*"],
       "@root/*": ["./*"]
     },
-    "types": ["node"],
-    "typeRoots": ["./node_modules/@types", "./src/types"]
+    "types": ["node", "electron"],
+    "typeRoots": [
+      "node_modules/@types",
+      "./src/types"
+    ]
   },
   "include": ["src/**/*"]
 }

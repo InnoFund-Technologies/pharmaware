@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld("electron", {
          throw error;
       }
    },
-   auth: async (channel: 'signIn' | 'clearToken' | 'verifyToken', credentials?: {
+   auth: async (channel: 'sign-in' | 'clear-token' | 'verify-token', credentials?: {
       email: string,
       password: string
    }): Promise<{ user: IUser } | { error: string }> => {

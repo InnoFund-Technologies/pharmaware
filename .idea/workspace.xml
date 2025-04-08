@@ -4,46 +4,38 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="WP">
+    <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="Vite">
+      <change afterPath="$PROJECT_DIR$/docs/.vitepress/config.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/api-examples.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/express/status-codes.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/index.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/markdown-examples.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/package.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/yarn.lock" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/auth/middleware/signInLimiter.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/.vitepress/config.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/api-examples.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/express/status-codes.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/index.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/markdown-examples.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/package.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/yarn.lock" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/forge.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/forge.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/index.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/ipcHandlers/auth.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/ipcHandlers/fetchApi.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/ipcHandlers/getAuthToken.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/schema.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/database/seeds/users.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seeds/users.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/auth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/fetchApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/fetchApi.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/preload.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/preload.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/app.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/app.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/auth/login.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/auth/login.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/components/dashboard/navigation/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/navigation/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/dashboard/notice/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/notice/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugDetailView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugDetailView.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugEditForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugEditForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/mainMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/mainMenu.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/pointOfSale/cartTotals.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/cartTotals.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/pointOfSale/numPad.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/numPad.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/pointOfSale/paymentDialog.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/pointOfSale/paymentDialog.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/index.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/patients/view.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/patients/view.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/pointOfSale/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/pointOfSale/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/prescription/newPrescription.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/prescription/newPrescription.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/quotation/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/quotation/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/renderer.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/features/docs/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/docs/routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/index.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/lib/api.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/lib/api.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/auth/controllers/refreshToken.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/controllers/refreshToken.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/auth/controllers/signIn.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/controllers/signIn.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/auth/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/middleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/auth/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/auth/service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/middleware/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/middleware/auth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/index.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/tsconfig.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.main.config.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.paths.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.plugins.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.renderer.config.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/webpack.rules.ts" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -79,38 +71,38 @@
     <option name="openDirectoriesWithSingleClick" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/tatenda/projects/my-new-app&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;yarn&quot;,
-    &quot;npm.docs:build.executor&quot;: &quot;Run&quot;,
-    &quot;npm.docs:dev.executor&quot;: &quot;Run&quot;,
-    &quot;npm.seed.executor&quot;: &quot;Run&quot;,
-    &quot;npm.server:dev.executor&quot;: &quot;Run&quot;,
-    &quot;npm.start.executor&quot;: &quot;Run&quot;,
-    &quot;run.code.analysis.last.selected.profile&quot;: &quot;pProject Default&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/home/tatenda/projects/pharmaware/node_modules/typescript/lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "/home/tatenda/projects/my-new-app",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "yarn",
+    "npm.docs:build.executor": "Run",
+    "npm.docs:dev.executor": "Run",
+    "npm.seed.executor": "Run",
+    "npm.server:dev.executor": "Run",
+    "npm.start.executor": "Run",
+    "run.code.analysis.last.selected.profile": "pProject Default",
+    "settings.editor.selected.configurable": "settings.sync",
+    "ts.external.directory.path": "/home/tatenda/projects/pharmaware/node_modules/typescript/lib",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;postgresql&quot;,
-      &quot;mongo&quot;,
-      &quot;sqlite&quot;,
-      &quot;mysql&quot;,
-      &quot;couchbase_query&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "postgresql",
+      "mongo",
+      "sqlite",
+      "mysql",
+      "couchbase_query"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/renderer/redux/slices/patients" />
@@ -238,7 +230,13 @@
       <workItem from="1744027353840" duration="5000" />
       <workItem from="1744028558925" duration="59000" />
       <workItem from="1744030306443" duration="565000" />
-      <workItem from="1744030883096" duration="484000" />
+      <workItem from="1744030883096" duration="3059000" />
+      <workItem from="1744037346573" duration="34000" />
+      <workItem from="1744056857719" duration="607000" />
+      <workItem from="1744059602766" duration="282000" />
+      <workItem from="1744060017670" duration="5927000" />
+      <workItem from="1744066430886" duration="5126000" />
+      <workItem from="1744138660936" duration="11381000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />
@@ -264,7 +262,15 @@
       <option name="project" value="LOCAL" />
       <updated>1744028583955</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Vite">
+      <option name="closed" value="true" />
+      <created>1744031806034</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1744031806034</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -283,6 +289,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="WP" />
-    <option name="LAST_COMMIT_MESSAGE" value="WP" />
+    <MESSAGE value="Vite" />
+    <option name="LAST_COMMIT_MESSAGE" value="Vite" />
   </component>
 </project>

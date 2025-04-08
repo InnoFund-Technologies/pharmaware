@@ -1,79 +1,70 @@
-import {
-   Action,
-   createAsyncThunk,
-   createSlice,
-   Dispatch,
-   Middleware,
-   MiddlewareAPI,
-   ThunkDispatch
-} from "@reduxjs/toolkit";
+import {Action, createAsyncThunk, createSlice, Middleware, MiddlewareAPI, ThunkDispatch,} from "@reduxjs/toolkit";
 import {ISafeUser} from "@src/types";
-import {AppThunk} from "@redux/store";
+import {AppDispatch, AppThunk, RootState} from "@redux/store";
 import {fetchDosages} from "@redux/slices/drugs/dosagesSlice";
 import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
 import {fetchPatients} from "@redux/slices/patients/patientsSlice";
 import {fetchUsers} from "@redux/slices/userSlice";
 import {fetchForms} from "@redux/slices/drugs/formsSlice";
 
+// Define Electron IPC response types
+interface AuthResponse {
+   user?: ISafeUser;
+   error?: string;
+   valid?: boolean; // For verify-token
+}
+
 interface AuthState {
-   user?: ISafeUser | null;
+   user: ISafeUser | null;
    loading: boolean;
-   error: string | null;
+   error: { message: string } | null; // Simplified error type
    lastActivity: number;
+   lastCheckTime: number,
+   monitoring: boolean; // Flag to track if monitoring is active
 }
 
 const initialState: AuthState = {
-   user: {
-      email: 'tchirume14@gamil.com',
-      id: 1,
-      createdAt: new Date().toDateString() as unknown as Date,
-      roleId: 1,
-      firstName: "Tatenda",
-      lastName: "Chirume",
-      updatedAt: new Date().toDateString() as unknown as Date,
-      lastLogin: new Date().toDateString() as unknown as Date,
-   },
+   user: null,
    loading: false,
    error: null,
    lastActivity: Date.now(),
+   lastCheckTime: 0,
+   monitoring: false,
 };
 
-// Async Thunk for Signing In
-export const signIn = createAsyncThunk(
-   "auth/signIn",
-   async (credentials: { email: string; password: string }, {rejectWithValue}) => {
-      try {
-         const response = await window.electron.auth("signIn", credentials);
-         if ("user" in response) {
-            return response.user;
-         }
-         return null;
-      } catch (err) {
-         const errorMessage = err instanceof Error ? err.message : "An error occurred";
-         return rejectWithValue(errorMessage);
+// Sign-in thunk
+export const signIn = createAsyncThunk<ISafeUser, { email: string; password: string }, {
+   rejectValue: { message: string }
+}>(
+   "auth/sign-in",
+   async (credentials, {rejectWithValue}) => {
+      const response = (await window.electron.auth("sign-in", credentials)) as AuthResponse;
+      if ("user" in response && response.user) {
+         return response.user;
       }
+      return rejectWithValue({message: response.error || "Sign-in failed"});
    }
 );
 
-// Async Thunk for Refreshing Session
-export const refreshSessionThunk = createAsyncThunk(
+// Refresh session thunk
+export const refreshSessionThunk = createAsyncThunk<ISafeUser, void, { rejectValue: { message: string } }>(
    "auth/refreshSession",
    async (_, {rejectWithValue}) => {
       try {
-         const result = await window.electron.auth("refreshToken"); // Assume this API exists
+         const result = (await window.electron.auth("refresh-token")) as AuthResponse;
          if ("user" in result && result.user) {
             return result.user;
          }
-         throw new Error("No user data in refresh response");
-      } catch (err) {
-         const errorMessage = err instanceof Error ? err.message : "Failed to refresh session";
-         return rejectWithValue(errorMessage);
+         return rejectWithValue({message: result.error || "Failed to refresh session"});
+      } catch (error) {
+         console.error("Session refresh failed:", error);
+         return rejectWithValue({message: error instanceof Error ? error.message : "Unknown refresh error"});
       }
    }
 );
 
-const INACTIVITY_CHECK_THRESHOLD = 5 * 60 * 1000; // 5 minutes of inactivity before checking
-const INACTIVITY_LOGOUT_THRESHOLD = 30 * 60 * 1000; // 30 minutes of inactivity before logout
+const INACTIVITY_CHECK_THRESHOLD = 10 * 1000; // 10 seconds
+const INACTIVITY_LOGOUT_THRESHOLD = 30 * 60 * 1000; // 30 minutes
 
 const authSlice = createSlice({
    name: "auth",
@@ -82,16 +73,34 @@ const authSlice = createSlice({
       signOut(state) {
          state.user = null;
          state.error = null;
-         window.electron.auth("clearToken").then();
+         state.monitoring = false;
+         window.electron.auth("clear-token").catch((err) => console.error("Clear token failed:", err));
       },
       updateActivity(state) {
-         state.lastActivity = Date.now();
-      },
-      refreshSession(state, action) {
-         if (action.payload) {
-            state.user = action.payload;
+         if (state.user) {
+            state.lastActivity = Date.now();
          }
       },
+      refreshSession(state, action: { payload: ISafeUser }) {
+         state.user = action.payload;
+         state.error = null;
+         state.lastActivity = Date.now();
+         state.monitoring = true;
+      },
+      sessionCheckStarted(state) {
+         if (state.user) {
+            state.lastCheckTime = Date.now();
+         }
+      },
+      startMonitoring(state) {
+         if (state.user) {
+            state.monitoring = true;
+            state.lastActivity = Date.now();
+         }
+      },
+      stopMonitoring(state) {
+         state.monitoring = false;
+      }
    },
    extraReducers: (builder) => {
       builder
@@ -103,89 +112,150 @@ const authSlice = createSlice({
             state.user = action.payload;
             state.loading = false;
             state.lastActivity = Date.now();
+            state.monitoring = true;
          })
          .addCase(signIn.rejected, (state, action) => {
-            state.error = action.payload as string;
+            state.error = action.payload || {message: "Unknown error"};
             state.loading = false;
+            state.monitoring = false;
          })
          .addCase(refreshSessionThunk.fulfilled, (state, action) => {
             state.user = action.payload;
             state.error = null;
+            state.lastActivity = Date.now();
+            state.monitoring = true;
          })
          .addCase(refreshSessionThunk.rejected, (state, action) => {
-            state.error = action.payload as string;
-            state.user = null; // Logout on refresh failure
+            state.error = action.payload || {message: "Unknown error"};
+            state.user = null;
+            state.monitoring = false;
          });
    },
 });
 
-export const {signOut, updateActivity, refreshSession} = authSlice.actions;
+export const {
+   signOut,
+   updateActivity,
+   refreshSession,
+   sessionCheckStarted,
+   startMonitoring,
+   stopMonitoring
+} = authSlice.actions;
 
 export default authSlice.reducer;
 
 // Check session validity
-export const checkSession = (): AppThunk => async (dispatch, getState) => {
-   const {auth} = getState();
-   if (!auth.user) return;
+export const checkSession = (): AppThunk<Promise<boolean>> => async (dispatch, getState) => {
+   // Skip checking if no user or monitoring is disabled
+   if (!getState().auth.user && !getState().auth.monitoring) {
+      return false;
+   }
 
    try {
-      const result = await window.electron.auth("verifyToken");
-      if ("user" in result && "valid" in result) {
-         if (result.valid && result.user) {
-            dispatch(refreshSession(result.user));
-         } else {
-            dispatch(signOut());
-         }
+      const result = (await window.electron.auth("verify-token")) as AuthResponse;
+      console.log("Session check result:", result);
+
+      if (result && "valid" in result && result.valid && result.user) {
+         dispatch(refreshSession(result.user));
+         return true;
+      } else {
+         console.log("Session invalid, signing out");
+         dispatch(signOut());
+         return false;
       }
    } catch (error) {
       console.error("Session check failed:", error);
       dispatch(signOut());
+      return false;
    }
 };
 
-// Handle session check and refresh after inactivity
+// Handle inactivity
 export const handleInactivity = (): AppThunk => (dispatch, getState) => {
    const {auth} = getState();
-   if (!auth.user) return;
+
+   // Skip if no user or monitoring is disabled
+   if (!auth.user || !auth.monitoring) {
+      return;
+   }
 
    const now = Date.now();
    const timeSinceLastActivity = now - auth.lastActivity;
+   console.log("Time since last activity:", Math.round(timeSinceLastActivity / 1000), "seconds");
 
-   // Check session if inactive for more than the threshold
-   if (timeSinceLastActivity >= INACTIVITY_CHECK_THRESHOLD) {
-      dispatch(checkSession());
-   }
-
-   // Logout if inactive for too long
    if (timeSinceLastActivity >= INACTIVITY_LOGOUT_THRESHOLD) {
       console.log("Logging out due to prolonged inactivity");
       dispatch(signOut());
-   }
-};
-
-// Middleware to handle activity and auto-refresh
-export const activityMiddleware: Middleware = (store: MiddlewareAPI<Dispatch<any>>) => (next) => (action: unknown) => {
-   const typedAction = action as Action;
-   const state = store.getState().auth;
-
-   if (typedAction.type !== "auth/updateActivity" && state.user) {
-      const now = Date.now();
-      const timeSinceLastActivity = now - state.lastActivity;
-
-      // If user is active after a long inactivity, try to refresh the session
-      if (timeSinceLastActivity >= INACTIVITY_CHECK_THRESHOLD) {
-         store.dispatch(refreshSessionThunk());
-      } else {
-         store.dispatch(updateActivity());
+   } else if (timeSinceLastActivity >= INACTIVITY_CHECK_THRESHOLD) {
+      // Only check if we haven't checked recently (add throttling)
+      const timeSinceLastCheck = now - auth.lastCheckTime;
+      if (timeSinceLastCheck > 60000) { // Only check once per minute max
+         console.log("Checking session due to inactivity");
+         dispatch(sessionCheckStarted());
+         dispatch(checkSession()).then();
       }
    }
-   return next(action);
 };
 
-async function getSessionData(dispatch: ThunkDispatch<never, never, never>): Promise<string> {
+// Middleware for activity monitoring
+export const activityMiddleware: Middleware =
+   (store: MiddlewareAPI<AppDispatch, RootState>) =>
+      (next: (action: unknown) => unknown) =>
+         (action: unknown) => {
+            // Process the action first
+            const result = next(action);
+
+            // Skip everything if no user is logged in or monitoring is disabled
+            if (!store.getState().auth.user || !store.getState().auth.monitoring) {
+               return result;
+            }
+
+            const actionType = (action as Action).type;
+
+            // Skip activity tracking for our own actions to prevent loops
+            const skipActions = [
+               "auth/updateActivity",
+               "auth/refreshSession",
+               "auth/sessionCheckStarted",
+               "auth/signOut",
+               "auth/startMonitoring",
+               "auth/stopMonitoring",
+               "auth/refreshSessionThunk/pending",
+               "auth/refreshSessionThunk/fulfilled",
+               "auth/refreshSessionThunk/rejected"
+            ];
+
+            if (!skipActions.includes(actionType)) {
+               console.log("Activity detected from action:", actionType);
+
+               const now = Date.now();
+               const timeSinceLastActivity = now - store.getState().auth.lastActivity;
+
+               // If inactive for a while, refresh session
+               if (timeSinceLastActivity >= INACTIVITY_CHECK_THRESHOLD) {
+                  // Use setTimeout to avoid synchronous dispatch
+                  setTimeout(() => {
+                     console.log("Refreshing session after inactivity");
+                     store.dispatch(refreshSessionThunk());
+                  }, 0);
+               } else {
+                  store.dispatch(updateActivity());
+               }
+            }
+
+            return result;
+         };
+
+// Fetch session data
+async function getSessionData(dispatch: ThunkDispatch<RootState, unknown, Action>): Promise<void> {
    try {
-      await Promise.all([dispatch(fetchUsers()), dispatch(fetchDosages()), dispatch(fetchDrugs()), dispatch(fetchForms()), dispatch(fetchPatients())]);
-      return "Fetched session data";
+      await Promise.all([
+         dispatch(fetchUsers()),
+         dispatch(fetchDosages()),
+         dispatch(fetchDrugs()),
+         dispatch(fetchForms()),
+         dispatch(fetchPatients()),
+      ]);
    } catch (error) {
       console.error("Failed to fetch session data:", error);
       throw error;
@@ -193,25 +263,63 @@ async function getSessionData(dispatch: ThunkDispatch<never, never, never>): Pro
 }
 
 // Initialize session monitoring
-export const initSessionMonitoring = (): AppThunk<() => void> => (dispatch) => {
-   // Initial session check and data fetch
-   dispatch(checkSession());
-   getSessionData(dispatch).then(console.log);
+export const initSessionMonitoring = (): AppThunk<() => void> => (dispatch, getState) => {
+   console.log("Initializing session monitoring");
 
-   // Set up event listeners for user activity
+   // Check session immediately and wait for result
+   dispatch(checkSession()).then(isValid => {
+      console.log("Session check result:", isValid ? "valid" : "invalid");
+
+      // Only set up monitoring if we have a valid session
+      if (isValid && getState().auth.user) {
+         dispatch(startMonitoring());
+         console.log("Session monitoring started");
+
+         // Fetch data after session check completes and is valid
+         getSessionData(dispatch).catch(err => console.error("Error fetching session data:", err));
+      } else {
+         console.log("No valid session, monitoring not started");
+      }
+   }).catch(error => {
+      console.error("Error during initial session check:", error);
+   });
+
+   // Use debounced handler for activity to prevent too many dispatches
+   const activityHandler = debounce(() => {
+      // Only update activity if user is logged in and monitoring is active
+      if (getState().auth.user && getState().auth.monitoring) {
+         dispatch(updateActivity());
+         console.log("User activity detected");
+      }
+   }, 1000); // Update at most once per second
+
    const activityEvents = ["keydown", "click", "scroll", "touchstart"];
-   const activityHandler = () => {
-      dispatch(handleInactivity()); // Check inactivity on each activity
-   };
-
    activityEvents.forEach((event) => {
       window.addEventListener(event, activityHandler, {passive: true});
    });
 
-   // Cleanup function
+   // Set up inactivity check interval - this will only process if user is logged in
+   const intervalId = setInterval(() => {
+      dispatch(handleInactivity());
+   }, INACTIVITY_CHECK_THRESHOLD / 2);
+
+   // Return cleanup function
    return () => {
       activityEvents.forEach((event) => {
          window.removeEventListener(event, activityHandler);
       });
+      clearInterval(intervalId);
+      dispatch(stopMonitoring());
    };
 };
+
+// Simple debounce implementation if you don't have lodash
+function debounce(fn: any, delay: number) {
+   let timeout: ReturnType<typeof setTimeout> | null = null;
+   return function (...args: any[]) {
+      if (timeout) clearTimeout(timeout);
+      timeout = setTimeout(() => {
+         fn(...args);
+      }, delay);
+   };
+}

@@ -18,7 +18,7 @@ declare global {
          getAuthToken: () => void;
          setAuthToken: (token: string) => string;
          fetch: (endpoint: RequestInfo, data?: RequestInit) => Promise<Response>;
-         auth: (channel: 'signIn' | 'clearToken' | 'verifyToken' | 'refreshToken', credentials?: {
+         auth: (channel: 'sign-in' | 'clear-token' | 'verify-token' | 'refresh-token', credentials?: {
             email: string,
             password: string
          }) => Promise<{
@@ -36,14 +36,6 @@ declare global {
 
       };
    }
-}
-
-export interface ApiClient {
-   get: (endpoint: string, data?: any) => Promise<Response>;
-   post: (endpoint: string, data: any) => Promise<Response>;
-   patch: (endpoint: string, data: any) => Promise<Response>;
-   delete: (endpoint: string, data: any) => Promise<Response>;
-   fetchFn: (input: RequestInfo, init?: RequestInit) => Promise<Response>;
 }
 
 export type ISafeUser = Omit<IUser, "password" | "salt">
