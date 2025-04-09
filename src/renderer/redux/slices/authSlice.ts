@@ -63,8 +63,8 @@ export const refreshSessionThunk = createAsyncThunk<ISafeUser, void, { rejectVal
    }
 );
 
-const INACTIVITY_CHECK_THRESHOLD = 10 * 1000; // 10 seconds
-const INACTIVITY_LOGOUT_THRESHOLD = 30 * 60 * 1000; // 30 minutes
+const INACTIVITY_CHECK_THRESHOLD = 30 * 60 * 1000; // 30 minutes
+const INACTIVITY_LOGOUT_THRESHOLD = 60 * 60 * 1000; // 1 hour
 
 const authSlice = createSlice({
    name: "auth",

@@ -2,9 +2,10 @@ import * as React from "react";
 import {
    Alert,
    Autocomplete,
+   Avatar,
    Box,
    Button,
-   Divider,
+   Divider, IconButton, InputAdornment,
    Link as MuiLink,
    ListItem,
    ListItemText,
@@ -12,11 +13,15 @@ import {
    Stack,
    TextField,
    Typography,
+   useTheme,
 } from "@mui/material";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
 import {fetchUsers} from "@redux/slices/userSlice";
 import {signIn} from "@redux/slices/authSlice";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 interface LocationState {
    from: string;
@@ -28,6 +33,8 @@ interface AuthError {
 }
 
 const Login = () => {
+   const theme = useTheme();
+   const [showPassword, setShowPassword] = React.useState(false);
    const dispatch = useAppDispatch();
    const {
       loading,
@@ -83,6 +90,15 @@ const Login = () => {
          });
    };
 
+   const handleTogglePasswordVisibility = () => {
+      setShowPassword(!showPassword);
+   };
+
+   const isLockedOut =
+      error &&
+      'message' in error &&
+      error.message.includes('attempts');
+
    return (
       <Paper
          component="form"
@@ -102,9 +118,21 @@ const Login = () => {
          }}
       >
          <Stack spacing={4} sx={{position: "relative"}}>
-            <Typography variant="h4" sx={{textTransform: "initial"}}>
-               Log in
-            </Typography>
+            <Box
+               sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  mb: 2,
+               }}
+            >
+               <Avatar sx={{bgcolor: theme.palette.primary.main, mb: 1}}>
+                  <LockOutlinedIcon/>
+               </Avatar>
+               <Typography variant="h4" component="h1" fontWeight="600">
+                  Log in
+               </Typography>
+            </Box>
             <Box marginTop={3} marginBottom={5}>
                <Divider/>
             </Box>
@@ -154,7 +182,7 @@ const Login = () => {
                error={!!authError?.password}
                name="password"
                id="password"
-               type="password"
+               type={showPassword ? "text" : "password"}
                required
                label="Password"
                onChange={() => {
@@ -165,11 +193,26 @@ const Login = () => {
                }}
                variant="outlined"
                helperText={authError?.password}
+               slotProps={{
+                  input: {
+                     endAdornment: (
+                        <InputAdornment position="end">
+                           <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleTogglePasswordVisibility}
+                              edge="end"
+                           >
+                              {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                           </IconButton>
+                        </InputAdornment>
+                     ),
+                  }
+               }}
             />
             <Button
                type="submit"
                variant="contained"
-               disabled={loading || !!(error && 'message' in error && error.message.includes('attempts'))}
+               disabled={loading || !!isLockedOut}
                sx={{my: 3, px: 4}}
                color="primary"
             >

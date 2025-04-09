@@ -5,38 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="Vite">
-      <change afterPath="$PROJECT_DIR$/docs/.vitepress/config.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/api-examples.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/express/status-codes.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/index.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/markdown-examples.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/package.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/yarn.lock" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/server/features/auth/middleware/signInLimiter.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/schema.prisma" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/database/seeds/users.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seeds/users.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/auth.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/fetchApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/fetchApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/preload.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/preload.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/app.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/app.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/auth/login.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/auth/login.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/dashboard/navigation/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/navigation/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/index.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/lib/api.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/lib/api.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/features/auth/controllers/refreshToken.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/controllers/refreshToken.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/server/features/auth/controllers/signIn.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/controllers/signIn.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/features/auth/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/middleware.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/features/auth/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/features/auth/service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/server/middleware/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/middleware/auth.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/tsconfig.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -236,7 +208,7 @@
       <workItem from="1744059602766" duration="282000" />
       <workItem from="1744060017670" duration="5927000" />
       <workItem from="1744066430886" duration="5126000" />
-      <workItem from="1744138660936" duration="11381000" />
+      <workItem from="1744138660936" duration="14199000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />

@@ -14,7 +14,7 @@ export async function signIn(req: Request, res: Response): Promise<void> {
          return;
       }
 
-      const token = generateToken(user, '1m');
+      const token = generateToken(user, '30m');
       const refreshToken = generateToken(user, '1d');
 
       await service.createToken(user.id, refreshToken);
