@@ -10,6 +10,7 @@ import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
 import ErrorBoundary from "@components/errorBoundary";
 import StatusBar from "@components/layout/statusBar";
+import {SnackbarProvider} from "@components/ui/Snackbar";
 
 const Dispenser = () => {
    const {user} = useAppSelector((state) => state.auth);
@@ -24,6 +25,7 @@ const Dispenser = () => {
                   <React.Suspense fallback={<Spinner/>}>
                      <Router/>
                   </React.Suspense>
+                  <SnackbarProvider/>
                   <StatusBar authenticated={!!user}/>
                </LocalizationProvider>
             </ErrorBoundary>

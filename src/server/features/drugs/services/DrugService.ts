@@ -184,6 +184,9 @@ export class DrugService {
 
             // Classification
             category: drug.categoryId ? {connect: {id: drug.categoryId}} : undefined,
+            forms: drug.forms ? {
+               set: drug.forms.map((id) => ({id}))
+            } : undefined,
 
             // Manufacturer information
             manufacturers: drug.manufacturers ? {

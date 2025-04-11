@@ -39,21 +39,19 @@ export const drugUpdateSchema = z.object({
    hasPrePacks: z.boolean().optional(),
    dateRegistered: z.string().datetime().optional(),
    expiryDate: z.string().datetime().optional(),
-   forms: z.array(z.string()).optional(),
+   forms: z.array(z.number()).optional(),
    categoryId: z.number().optional(),
-   strength: z.string().optional(),
    manufacturers: z.array(z.number()).optional(),
    applicantName: z.string().optional(),
    isActive: z.boolean().optional(),
    principalName: z.string().optional(),
    dosages: z.array(z.string()).optional(),
-   strengths: z.array(z.object({
+   strength: z.array(z.object({
       value: z.number().optional(),
       unitId: z.number().optional(),
       isPrimary: z.boolean().optional(),
       description: z.string().optional(),
    })).optional(),
-   formIds: z.array(z.number()).optional(),
    manufacturerIds: z.array(z.number()).optional(),
 });
 

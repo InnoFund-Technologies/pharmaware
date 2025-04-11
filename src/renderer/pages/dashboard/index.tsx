@@ -36,6 +36,7 @@ import {useAppSelector} from "@renderer/lib/redux-hooks";
 import {DashboardCard} from "@components/dashboard/card";
 import QuickLinks from "@components/dashboard/navigation";
 import {SearchType, useSearchHistory} from "@lib/hooks/useSearchHistory";
+import StackedSnackbars from "@components/ui/Snackbar";
 
 // Tab panel component for recent searches
 function TabPanel(props: { children: React.ReactNode, value: number, index: number }) {
@@ -186,7 +187,7 @@ const Main = () => {
    return (
       <Container sx={{overflow: "auto", py: 2}}>
          <ActivationStatus/>
-
+         <StackedSnackbars />
          <Grid container spacing={3}>
             {/* Search Bar with Recent Searches */}
             <Grid size={{xs: 6, md: 6}}>

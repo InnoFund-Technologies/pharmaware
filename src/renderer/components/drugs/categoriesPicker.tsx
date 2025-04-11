@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function CategoriesPicker(props: Props) {
-   const {error, value = {}, onChange} = props;
+   const {error, value = -1, onChange} = props;
    const dispatch = useAppDispatch();
    const {categories, status} = useAppSelector((state) => state.categories)
 
@@ -32,7 +32,7 @@ export default function CategoriesPicker(props: Props) {
          autoHighlight
          autoSelect
          getOptionLabel={(option) => option.code}
-         value={categories.find((category) => category.id === value)}
+         value={categories.find((category) => category.id === value) ?? null}
          onChange={(_, newValue) => {
             if (newValue) {
                if (onChange) {
@@ -47,6 +47,7 @@ export default function CategoriesPicker(props: Props) {
                error={!!error}
                label="Category"
                fullWidth
+               helperText={error}
                slotProps={{
                   input: {
                      ...params.InputProps,

@@ -1,12 +1,12 @@
-import {ChangeEvent} from 'react';
+import {ChangeEvent, Dispatch, SetStateAction} from 'react';
 import {FormControl, FormControlLabel, FormGroup, FormLabel, Paper, Switch} from '@mui/material';
 import {IDrug} from '@src/types';
 
 interface Props {
    formData: IDrug | null;
    originalData: IDrug | null;
-   setFormData: (data: IDrug | null) => void;
-   setModifiedFields: (fields: Set<string>) => void;
+   setFormData: Dispatch<SetStateAction<IDrug | null>>;
+   setModifiedFields: Dispatch<SetStateAction<Set<string>>>;
 }
 
 export default function SpecificationsForm(
@@ -19,7 +19,7 @@ export default function SpecificationsForm(
    const handleCheckboxChange = (event: ChangeEvent<HTMLInputElement>) => {
       const {name, checked} = event.target;
 
-      setFormData((prev) => ({...prev, [name]: checked}));
+      setFormData((prev) => prev && ({...prev, [name]: checked}));
 
       if (originalData && originalData[name as keyof IDrug] !== checked) {
          setModifiedFields((prev) => new Set(prev).add(name));

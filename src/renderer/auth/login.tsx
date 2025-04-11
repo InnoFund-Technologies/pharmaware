@@ -1,6 +1,6 @@
 import * as React from "react";
+import {useEffect} from "react";
 import {
-   Alert,
    Autocomplete,
    Avatar,
    Box,
@@ -19,11 +19,13 @@ import {
 } from "@mui/material";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
-import {fetchUsers} from "@redux/slices/userSlice";
 import {signIn} from "@redux/slices/authSlice";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import {loadingState} from "@redux/types";
+import {fetchUsers} from "@redux/slices/userSlice";
+import {useSnackbar} from "@components/ui/Snackbar";
 
 interface LocationState {
    from: string;
@@ -38,10 +40,8 @@ const Login = () => {
    const theme = useTheme();
    const [showPassword, setShowPassword] = React.useState(false);
    const dispatch = useAppDispatch();
-   const {
-      loading,
-      error,
-   } = useAppSelector((state) => state.auth);
+   const snackbar = useSnackbar();
+   const {loading, error} = useAppSelector((state) => state.auth);
    const [authError, setAuthError] = React.useState<AuthError>({
       email: '',
       password: '',
@@ -53,9 +53,15 @@ const Login = () => {
 
    const {from} = location.state as LocationState;
 
-   React.useEffect(() => {
-      if (status !== "succeeded") dispatch(fetchUsers());
+   useEffect(() => {
+      if (status !== loadingState.succeeded) dispatch(fetchUsers());
    }, [dispatch]);
+
+   useEffect(() => {
+      if (error?.message) {
+         snackbar.error(error.message);
+      }
+   }, [error]);
 
    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -115,11 +121,11 @@ const Login = () => {
             textAlign: "center",
             p: 3,
             left: "50%",
-            top: "50%",
+            top: {xs: "54%", lg: "50%"},
             transform: "translate(-50%,-50%)",
          }}
       >
-         <Stack spacing={4} sx={{position: "relative"}}>
+         <Stack spacing={6} sx={{position: "relative"}}>
             <Box
                sx={{
                   display: "flex",
@@ -138,11 +144,6 @@ const Login = () => {
             <Box marginTop={3} marginBottom={5}>
                <Divider/>
             </Box>
-
-            {error && 'message' in error && <Alert severity="error">
-               {error?.message}
-            </Alert>
-            }
 
             {/* user select */}
             <Autocomplete

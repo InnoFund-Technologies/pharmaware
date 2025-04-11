@@ -1,41 +1,71 @@
-import React from 'react';
+import {ChangeEvent, Dispatch, SetStateAction} from 'react';
 import {Grid, Paper, TextField} from '@mui/material';
 import {DatePicker} from '@mui/x-date-pickers/DatePicker';
-import dayjs from "dayjs";
-import {IDrug} from "@src/types";
-import CategoriesPicker from "@components/drugs/categoriesPicker";
-import FormsPicker from "@components/drugs/formsPicker";
-import ManufacturerPicker from "@components/drugs/manufacturerPicker";
+import {IDrug} from '@src/types';
+import CategoriesPicker from '@components/drugs/categoriesPicker';
+import ManufacturerPicker from '@components/drugs/manufacturerPicker';
+import FormsPicker from '@components/drugs/formsPicker';
+import dayjs from 'dayjs';
 
-interface BasicInfoFormProps {
+interface Props {
    formData: IDrug | null;
-   errors: Record<keyof IDrug, string> | undefined;
+   errors: Record<keyof IDrug, string> | null;
    isNewDrug: boolean;
-   handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-   handleDateChange: (name: string) => (date: dayjs.Dayjs | null) => void;
-   modifiedFields: Set<string>;
-   originalData: Partial<IDrug> | null;
+   originalData: IDrug | null;
+   setFormData: Dispatch<SetStateAction<IDrug | null>>;
+   setErrors: Dispatch<SetStateAction<Record<keyof IDrug, string> | null>>;
+   setModifiedFields: Dispatch<SetStateAction<Set<string>>>;
+   setSubmitError: (error: string) => void;
 }
 
-const BasicInfoForm: React.FC<BasicInfoFormProps> = (
+export default function BasicInfoForm(
    {
       formData,
       errors,
       isNewDrug,
-      handleChange,
-      handleDateChange,
-      originalData
-   }) => {
-   const updateModifiedFields = (fieldName: string, value: any, originalValue: any) => {
-      // This is a placeholder for the logic to update modified fields
-      // In the actual implementation, this would be handled by the parent component
-      console.log('Field modified:', fieldName, value, originalValue);
+      originalData,
+      setFormData,
+      setErrors,
+      setModifiedFields,
+      setSubmitError,
+   }: Props) {
+   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const {name, value} = e.target;
+      setFormData(formData && {...formData, [name]: value});
+      if (originalData && originalData[name as keyof IDrug] !== value) {
+         setModifiedFields((prev) => new Set(prev).add(name));
+      } else {
+         setModifiedFields((prev) => {
+            const updated = new Set(prev);
+            updated.delete(name);
+            return updated;
+         });
+      }
+      setErrors((prev) => prev && {...prev, [name]: ''});
+      setSubmitError('');
+   };
+
+   const handleDateChange = (name: string) => (date: dayjs.Dayjs | null) => {
+      if (date) {
+         setFormData((prev) => prev && ({...prev, [name]: date}));
+         const originalDate = originalData && originalData[name as keyof IDrug] as string;
+         const originalIsoDate = originalDate ? dayjs(originalDate).format('YYYY-MM-DD') : null;
+         const newIsoDate = date.format('YYYY-MM-DD');
+         if (originalIsoDate !== newIsoDate) {
+            setModifiedFields((prev) => new Set(prev).add(name));
+         } else {
+            setModifiedFields((prev) => {
+               const updated = new Set(prev);
+               updated.delete(name);
+               return updated;
+            });
+         }
+      }
    };
 
    return (
       <Paper elevation={1} sx={{p: 2, mb: 3}}>
          <Grid container spacing={3}>
-            {/* Row 1 */}
             <Grid size={{xs: 12, md: 6}}>
                <TextField
                   required
@@ -62,16 +92,10 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = (
                   helperText={errors?.genericName}
                />
             </Grid>
-
-            {/* Row 2 */}
             <Grid size={{xs: 12, md: 6}}>
                <TextField
                   fullWidth
-                  slotProps={{
-                     input: {
-                        readOnly: !isNewDrug
-                     }
-                  }}
+                  slotProps={{input: {readOnly: !isNewDrug}}}
                   label="Registration Number"
                   name="registrationNo"
                   value={formData?.registrationNo ?? ''}
@@ -86,15 +110,13 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = (
                   fullWidth
                   label="QR Code"
                   name="qrCode"
-                  error={!!errors?.qrCode}
                   value={formData?.qrCode ?? ''}
                   onChange={handleChange}
                   margin="normal"
+                  error={!!errors?.qrCode}
                   helperText={errors?.qrCode}
                />
             </Grid>
-
-            {/* Row 3 */}
             <Grid size={{xs: 12, md: 6}}>
                <DatePicker
                   label="Date Registered"
@@ -105,8 +127,8 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = (
                         fullWidth: true,
                         margin: 'normal',
                         error: !!errors?.dateRegistered,
-                        helperText: errors?.dateRegistered
-                     }
+                        helperText: errors?.dateRegistered,
+                     },
                   }}
                />
             </Grid>
@@ -120,20 +142,26 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = (
                         fullWidth: true,
                         margin: 'normal',
                         error: !!errors?.expiryDate,
-                        helperText: errors?.expiryDate
-                     }
+                        helperText: errors?.expiryDate,
+                     },
                   }}
                />
             </Grid>
-
-            {/* Row 4 */}
             <Grid size={{xs: 12, md: 6}}>
                <CategoriesPicker
                   error={errors?.category}
                   value={formData?.categoryId}
                   onChange={(category) => {
-                     // In the real component, this would update formData and track modifications
-                     updateModifiedFields('categoryId', category?.id, originalData?.categoryId);
+                     setFormData((prev) => prev && {...prev, categoryId: category?.id})
+                     if (originalData && originalData.categoryId !== category?.id) {
+                        setModifiedFields((prev) => new Set(prev).add('categoryId'));
+                     } else {
+                        setModifiedFields((prev) => {
+                           const updated = new Set(prev);
+                           updated.delete('categoryId');
+                           return updated;
+                        });
+                     }
                   }}
                />
             </Grid>
@@ -142,22 +170,33 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = (
                   value={formData?.forms}
                   error={errors?.forms}
                   onChange={(forms) => {
-                     // In the real component, this would update formData and track modifications
-                     updateModifiedFields('forms', forms, originalData?.forms);
+                     setFormData((prev) => prev && {...prev, forms})
+
+                     const originalForms = originalData?.forms || [];
+                     const formsChanged =
+                        forms.length !== originalForms.length ||
+                        forms.some((form) => !originalForms.find((of) => of.id === form.id));
+                     if (formsChanged) {
+                        setModifiedFields((prev) => new Set(prev).add('forms'));
+                     } else {
+                        setModifiedFields((prev) => {
+                           const updated = new Set(prev);
+                           updated.delete('forms');
+                           return updated;
+                        });
+                     }
                   }}
                />
             </Grid>
-
-            {/* Row 5 */}
             <Grid size={{xs: 12, md: 6}}>
                <TextField
                   fullWidth
                   label="Applicant Name"
                   name="applicantName"
-                  error={!!errors?.applicantName}
                   value={formData?.applicantName ?? ''}
                   onChange={handleChange}
                   margin="normal"
+                  error={!!errors?.applicantName}
                   helperText={errors?.applicantName}
                />
             </Grid>
@@ -166,28 +205,36 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = (
                   fullWidth
                   label="Principal Name"
                   name="principalName"
-                  error={!!errors?.principalName}
                   value={formData?.principalName ?? ''}
                   onChange={handleChange}
                   margin="normal"
+                  error={!!errors?.principalName}
                   helperText={errors?.principalName}
                />
             </Grid>
-
-            {/* Row 6 */}
             <Grid size={{xs: 12}}>
                <ManufacturerPicker
                   value={formData?.manufacturers}
                   error={errors?.manufacturers}
                   onChange={(manufacturers) => {
-                     // In the real component, this would update formData and track modifications
-                     updateModifiedFields('manufacturers', manufacturers, originalData?.manufacturers);
+                     setFormData((prev) => prev && {...prev, manufacturers})
+                     const originalManufacturers = originalData?.manufacturers || [];
+                     const manufacturersChanged =
+                        manufacturers.length !== originalManufacturers.length ||
+                        manufacturers.some((m) => !originalManufacturers.find((om) => om.id === m.id));
+                     if (manufacturersChanged) {
+                        setModifiedFields((prev) => new Set(prev).add('manufacturers'));
+                     } else {
+                        setModifiedFields((prev) => {
+                           const updated = new Set(prev);
+                           updated.delete('manufacturers');
+                           return updated;
+                        });
+                     }
                   }}
                />
             </Grid>
          </Grid>
       </Paper>
    );
-};
-
-export default BasicInfoForm;
+}

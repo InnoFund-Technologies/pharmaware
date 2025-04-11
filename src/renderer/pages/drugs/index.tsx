@@ -226,10 +226,9 @@ export default function Drugs() {
                   <DrugDetailView setIsEdit={setIsEdit} drugId={activeDrug?.id as number}/>
             }
          </Modal>
-
-         {/*<Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>*/}
-         {/*   <EditDrug isModal/>*/}
-         {/*</Modal>*/}
+         <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>
+            <UpdateDrug isModal/>
+         </Modal>
       </Container>
    );
 }

@@ -1,7 +1,8 @@
-import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import {createAsyncThunk, createSlice, Draft, PayloadAction} from "@reduxjs/toolkit";
 import {IDrug} from "@src/types";
 import api from "@lib/api";
 import {IFormData} from "@components/drugs/types";
+import {loadingState} from "@redux/types";
 
 export const fetchDrug = createAsyncThunk(
    "drug/fetchDrug",
@@ -43,12 +44,12 @@ export const updateDrug = createAsyncThunk(
 );
 
 const initialState: {
-   drug: Partial<IDrug> | null,
-   status: 'idle' | 'loading' | 'succeeded' | 'failed'
+   drug: IDrug | null,
+   status: loadingState;
    error?: string | null
 } = {
    drug: null,
-   status: "idle",
+   status: loadingState.idle,
    error: "",
 };
 
@@ -56,39 +57,48 @@ const drugSlice = createSlice({
    name: "drug",
    initialState,
    reducers: {
+      editDrug: (state, action: PayloadAction<Partial<IDrug> | ((drug: Draft<IDrug>) => Draft<IDrug>)>) => {
+         if (typeof action.payload === 'function') {
+            if (state.drug) {
+               state.drug = action.payload(state.drug);
+            }
+         } else {
+            state.drug = action.payload as IDrug;
+         }
+      },
       clearDrug: (state) => {
-         state.drug = null
+         state.drug = initialState.drug
       }
    },
    extraReducers: (builder) => {
       builder
          .addCase(fetchDrug.pending, (state) => {
-            state.status = "loading";
+            state.status = loadingState.loading;
          })
          .addCase(fetchDrug.fulfilled, (state, action) => {
-            state.status = "succeeded";
+            state.status = loadingState.succeeded;
             state.drug = action.payload;
          })
          .addCase(fetchDrug.rejected, (state, action) => {
-            state.status = "failed";
+            state.status = loadingState.failed;
             state.error = action.error ? JSON.stringify(action.error) : null;
          });
 
       builder
          .addCase(createDrug.pending, (state) => {
-            state.status = 'loading'
+            state.status = loadingState.loading;
          })
          .addCase(createDrug.fulfilled, (state, action) => {
-            state.status = "succeeded";
+            state.status = loadingState.succeeded;
             state.drug = action.payload;
          })
          .addCase(createDrug.rejected, (state, action) => {
-            state.status = "failed";
+            state.status = loadingState.failed;
             state.error = action.error ? JSON.stringify(action.error) : null;
          });
    },
 });
 
-export const {clearDrug} = drugSlice.actions;
+export const {clearDrug, editDrug} = drugSlice.actions;
 
 export default drugSlice.reducer;

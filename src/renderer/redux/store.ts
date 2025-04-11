@@ -11,6 +11,7 @@ const store = configureStore({
             ignoredActions: [
                "drugs/fetchDrugs/fulfilled",
                "patients/fetchPatients/fulfilled",
+               "drug/editDrug",
             ],
             // Ignore specific paths in the state that might contain non-serializable values
             ignoredPaths: ["drugs.drugs", "patients.patients"],

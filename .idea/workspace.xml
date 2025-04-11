@@ -5,8 +5,36 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="Vite">
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/basicInfoForm.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/drugHeader.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/index.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/pricesTab.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/specificationsForm.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/strengthsTab.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/tabsWithNavigation.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/drugs/formsPicker.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/ui/Snackbar/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/app.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/app.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/auth/login.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/auth/login.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/categoriesPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/categoriesPicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/types.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/layout/Frame.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/layout/Frame.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/layout/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/layout/dispenser.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/lib/redux-hooks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/lib/redux-hooks.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/pages/drugs/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/drugs/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/pages/drugs/updateDrug.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/drugs/updateDrug.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/slices/authSlice.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/redux/slices/drugs/drugSlice.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/slices/drugs/drugSlice.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/redux/slices/userSlice.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/slices/userSlice.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/redux/store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/middleware/drugMiddleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/middleware/drugMiddleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/users/services/userService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/users/services/userService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/types/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/index.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -41,38 +69,38 @@
     <option name="openDirectoriesWithSingleClick" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "/home/tatenda/projects/pharmaware/src/assets/fonts",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "yarn",
-    "npm.docs:build.executor": "Run",
-    "npm.docs:dev.executor": "Run",
-    "npm.seed.executor": "Run",
-    "npm.server:dev.executor": "Run",
-    "npm.start.executor": "Run",
-    "run.code.analysis.last.selected.profile": "pProject Default",
-    "settings.editor.selected.configurable": "settings.sync",
-    "ts.external.directory.path": "/home/tatenda/projects/pharmaware/node_modules/typescript/lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/tatenda/projects/pharmaware/src/assets/fonts&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;yarn&quot;,
+    &quot;npm.docs:build.executor&quot;: &quot;Run&quot;,
+    &quot;npm.docs:dev.executor&quot;: &quot;Run&quot;,
+    &quot;npm.seed.executor&quot;: &quot;Run&quot;,
+    &quot;npm.server:dev.executor&quot;: &quot;Run&quot;,
+    &quot;npm.start.executor&quot;: &quot;Run&quot;,
+    &quot;run.code.analysis.last.selected.profile&quot;: &quot;pProject Default&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;settings.sync&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/home/tatenda/projects/pharmaware/node_modules/typescript/lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "postgresql",
-      "mongo",
-      "sqlite",
-      "mysql",
-      "couchbase_query"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;postgresql&quot;,
+      &quot;mongo&quot;,
+      &quot;sqlite&quot;,
+      &quot;mysql&quot;,
+      &quot;couchbase_query&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/assets/fonts" />
@@ -215,7 +243,8 @@
       <workItem from="1744200930121" duration="7683000" />
       <workItem from="1744226253663" duration="8415000" />
       <workItem from="1744311408185" duration="13731000" />
-      <workItem from="1744360549796" duration="12224000" />
+      <workItem from="1744360549796" duration="28611000" />
+      <workItem from="1744395031723" duration="10339000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />

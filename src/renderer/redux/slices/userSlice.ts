@@ -1,44 +1,45 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import api from "@renderer/lib/api";
 import {ISafeUser} from "@src/types";
+import {loadingState} from "@redux/types";
 
 export const fetchUsers = createAsyncThunk(
-    "users/fetchUsers",
-    async () => {
-        const response = await api.get("users");
-        return response.json()
-    }
+   "users/fetchUsers",
+   async () => {
+      const response = await api.get("users");
+      return response.json()
+   }
 );
 
 const initialState: {
-    users: ISafeUser[] | [];
-    status: "idle" | "loading" | "succeeded" | "failed";
-    error?: string | null;
+   users: ISafeUser[] | [];
+   status: loadingState;
+   error?: string | null;
 } = {
-    users: [],
-    status: "idle",
-    error: "",
+   users: [],
+   status: loadingState.idle,
+   error: "",
 };
 
 const usersSlice = createSlice({
-    name: "users",
-    initialState,
-    reducers: {},
-    extraReducers: (builder) => {
-        builder
-            .addCase(fetchUsers.pending, (state) => {
-                state.status = "loading";
-            })
-            .addCase(fetchUsers.fulfilled, (state, action) => {
-                // action.payload is now properly typed as IUser[]
-                state.status = "succeeded";
-                state.users = action.payload;
-            })
-            .addCase(fetchUsers.rejected, (state, action) => {
-                state.status = "failed";
-                state.error = action.error.message ?? null;
-            });
-    },
+   name: "users",
+   initialState,
+   reducers: {},
+   extraReducers: (builder) => {
+      builder
+         .addCase(fetchUsers.pending, (state) => {
+            state.status = loadingState.loading;
+         })
+         .addCase(fetchUsers.fulfilled, (state, action) => {
+            // action.payload is now properly typed as IUser[]
+            state.status = loadingState.succeeded;
+            state.users = action.payload as unknown as ISafeUser[];
+         })
+         .addCase(fetchUsers.rejected, (state, action) => {
+            state.status = loadingState.failed;
+            state.error = action.error.message ?? null;
+         });
+   },
 });
 
 export default usersSlice.reducer;

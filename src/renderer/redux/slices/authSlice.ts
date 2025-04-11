@@ -277,7 +277,7 @@ export const activityMiddleware: Middleware =
             const result = next(action);
 
             // Skip everything if no user is logged in or monitoring is disabled
-            if (!store.getState().auth.user || !store.getState().auth.monitoring) {
+            if (!store.getState().auth.user) {
                return result;
             }
 

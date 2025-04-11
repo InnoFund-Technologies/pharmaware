@@ -62,14 +62,16 @@ export interface IDrugForm extends DrugForm {
    saleDrug?: SaleDrug[]
 }
 
-export interface IDrugStrength extends DrugStrength {
-   unit: IUnit;
+export interface IDrugStrength extends Omit<DrugStrength, 'createdAt' | 'updatedAt' | 'drugId'> {
+   unit?: IUnit;
 }
 
-export interface IDrugPrice extends DrugPrice {
+export interface IDrugPrice extends Omit<DrugPrice, 'sellingPrice' | 'costPrice' | 'createdAt' | 'updatedAt' | 'drugId'> {
    manufacturer?: Manufacturer;
-   form: IDrugForm
-   strength: IDrugStrength
+   form?: IDrugForm;
+   strength?: IDrugStrength;
+   sellingPrice: number;
+   costPrice: number;
 }
 
 export interface IDrug extends Omit<Drug, 'quantity'> {

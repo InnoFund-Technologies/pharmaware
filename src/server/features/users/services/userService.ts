@@ -17,7 +17,13 @@ export class UserService {
    }
 
    async getUsers() {
-      return prisma.user.findMany({});
+      return prisma.user.findMany({
+         omit: {
+            password: true,
+            updatedAt: true,
+            salt: true
+         }
+      });
    }
 
    async createUser(user: TUser): Promise<Omit<IUser, 'salt' | 'password'>> {

@@ -1,13 +1,14 @@
 import * as React from 'react';
-import { FormEvent, useEffect, useState } from 'react';
-import { Alert, Box, Collapse, Grid } from '@mui/material';
+import {FormEvent, useEffect, useState} from 'react';
+import {Alert, Box, Collapse, Grid} from '@mui/material';
 import {IDrug, IDrugPrice, IDrugStrength, IUnit} from '@src/types';
 import DrugHeader from './drugHeader';
 import BasicInfoForm from './basicInfoForm';
 import SpecificationsForm from './specificationsForm';
 import TabsWithNavigation, {TabPanel} from './tabsWithNavigation';
-import { StrengthsTab } from './strengthsTab';
-import { PricesTab } from './pricesTab';
+import {StrengthsTab} from './strengthsTab';
+import {PricesTab} from './pricesTab';
+import {useSnackbar} from "@components/ui/Snackbar";
 
 interface DrugEditFormProps {
    drug: Partial<IDrug> | null;
@@ -16,12 +17,12 @@ interface DrugEditFormProps {
    onCancel: () => void;
 }
 
-export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFormProps) {
+export default function DrugForm({drug, units, onSubmit, onCancel}: DrugEditFormProps) {
    const isNewDrug = !drug;
-   const [formData, setFormData] = useState<IDrug | null>(drug ? { ...drug } as IDrug : null);
-   const [originalData, setOriginalData] = useState<IDrug | null>(drug ? { ...drug } as IDrug : null);
+   const [formData, setFormData] = useState<IDrug | null>(drug ? {...drug} as IDrug : null);
+   const [originalData, setOriginalData] = useState<IDrug | null>(drug ? {...drug} as IDrug : null);
    const [modifiedFields, setModifiedFields] = useState<Set<string>>(new Set());
-   const [errors, setErrors] = useState<Record<keyof IDrug, string>>();
+   const [errors, setErrors] = useState<Record<keyof IDrug, string> | null>(null);
    const [submitError, setSubmitError] = useState('');
    const [strengths, setStrengths] = useState<IDrugStrength[]>(drug?.strength || []);
    const [originalStrengths, setOriginalStrengths] = useState<IDrugStrength[]>(drug?.strength || []);
@@ -29,11 +30,12 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
    const [prices, setPrices] = useState<IDrugPrice[]>(drug?.prices || []);
    const [originalPrices, setOriginalPrices] = useState<IDrugPrice[]>(drug?.prices || []);
    const [isPricesModified, setIsPricesModified] = useState(false);
+   const snackbar = useSnackbar()
 
    useEffect(() => {
       if (drug) {
-         setFormData({ ...drug } as IDrug);
-         setOriginalData({ ...drug } as IDrug);
+         setFormData({...drug} as IDrug);
+         setOriginalData({...drug} as IDrug);
          setStrengths(drug.strength || []);
          setOriginalStrengths(drug.strength || []);
          setPrices(drug.prices || []);
@@ -66,7 +68,7 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
                   updatedData = {
                      ...updatedData,
                      [key]:
-                        formData[key]?.map((val: { id: any; }) => val.id) as unknown
+                        formData[key]?.map((val: { id: number; }) => val.id) as unknown
                   };
                   break;
                default:
@@ -83,11 +85,12 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
          onSubmit(updatedData)
             .then((res) => {
                if (res.status === 200) {
+                  snackbar.success('Drug updated successfully.');
                   if (!isNewDrug) {
                      setModifiedFields(new Set());
                      setIsStrengthsModified(false);
                      setIsPricesModified(false);
-                     setOriginalData({ ...formData });
+                     setOriginalData({...formData});
                      setOriginalStrengths([...strengths]);
                      setOriginalPrices([...prices]);
                   } else {
@@ -100,7 +103,7 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
                      setModifiedFields(new Set());
                      setIsStrengthsModified(false);
                      setIsPricesModified(false);
-                     setErrors(undefined);
+                     setErrors(null);
                      setSubmitError('');
                   }
                }
@@ -134,13 +137,13 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
          />
          {submitError && (
             <Collapse in={Boolean(submitError)}>
-               <Alert sx={{ mb: 2 }} severity="error">
+               <Alert sx={{mb: 2}} severity="error">
                   {submitError}.
                </Alert>
             </Collapse>
          )}
          <Grid container spacing={4}>
-            <Grid size={{ xs: 12, md: 9 }}>
+            <Grid size={{xs: 12, md: 9}}>
                <BasicInfoForm
                   formData={formData}
                   errors={errors}
@@ -152,7 +155,7 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
                   setSubmitError={setSubmitError}
                />
             </Grid>
-            <Grid size={{ xs: 12, md: 3 }}>
+            <Grid size={{xs: 12, md: 3}}>
                <SpecificationsForm
                   formData={formData}
                   originalData={originalData}
@@ -160,11 +163,11 @@ export default function DrugForm({ drug, units, onSubmit, onCancel }: DrugEditFo
                   setModifiedFields={setModifiedFields}
                />
             </Grid>
-            <Grid size={{ xs: 12 }}>
+            <Grid size={{xs: 12}}>
                <TabsWithNavigation
                   tabs={[
-                     { name: 'Strengths', id: 'strengths' },
-                     { name: 'Prices', id: 'prices' },
+                     {name: 'Strengths', id: 'strengths'},
+                     {name: 'Prices', id: 'prices'},
                   ]}
                >
                   <TabPanel index={0}>
