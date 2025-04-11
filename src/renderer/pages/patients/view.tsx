@@ -3,6 +3,8 @@ import {
    Box,
    Checkbox,
    Chip,
+   Collapse,
+   Grid,
    IconButton,
    Paper,
    Stack,
@@ -14,8 +16,7 @@ import {
    TableHead,
    TableRow,
    Tabs,
-   Typography,
-   Grid
+   Typography
 } from '@mui/material';
 import {Add, ExpandMore, Fullscreen, KeyboardArrowLeft, KeyboardArrowRight, Print, Save} from '@mui/icons-material';
 import {useParams} from "react-router-dom";
@@ -37,6 +38,7 @@ const MedicalDashboard = () => {
    const {patientId} = useParams();
    const {patient, status} = useAppSelector((state) => state.patient);
    const dispatch = useAppDispatch();
+   const [open, setOpen] = useState('');
 
    useEffect(() => {
       if (!patientId) return;
@@ -333,47 +335,24 @@ const MedicalDashboard = () => {
                   </Box>
 
                   {/* Allergy section */}
+
                   <Box sx={{p: 2, borderTop: '1px solid #333'}}>
-                     <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1}}>
+                     <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1}} onClick={()=> setOpen('All')}>
                         <Typography variant="subtitle1">Allergy</Typography>
                         <IconButton size="small" sx={{color: 'white'}}>
                            <ExpandMore fontSize="small"/>
                         </IconButton>
                      </Box>
-                     {allergies.map((allergy, index) => (
-                        <Typography
-                           key={index} variant="body2"
-                           sx={{'&:nth-of-type(odd)': {bgcolor: '#191919'}, p: 2}}>{allergy}</Typography>
-                     ))}
+                     <Collapse in={open === 'All'} timeout="auto" unmountOnExit>
+                        {allergies.map((allergy, index) => (
+                           <Typography
+                              key={index} variant="body2"
+                              sx={{'&:nth-of-type(odd)': {bgcolor: '#191919'}, p: 2}}>{allergy}</Typography>
+                        ))}
+                     </Collapse>
                   </Box>
 
-                  {/* Duplicate Allergy section */}
-                  <Box sx={{p: 2, borderTop: '1px solid #333'}}>
-                     <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1}}>
-                        <Typography variant="subtitle1">Allergy</Typography>
-                        <IconButton size="small" sx={{color: 'white'}}>
-                           <ExpandMore fontSize="small"/>
-                        </IconButton>
-                     </Box>
-                     {allergies.map((allergy, index) => (
-                        <Typography key={index} variant="body2"
-                                    sx={{'&:nth-of-type(odd)': {bgcolor: '#191919'}, p: 2}}>{allergy}</Typography>
-                     ))}
-                  </Box>
 
-                  {/* Past Surgical System section */}
-                  <Box sx={{p: 2, borderTop: '1px solid #333'}}>
-                     <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1}}>
-                        <Typography variant="subtitle1">Past Surgical System</Typography>
-                        <IconButton size="small" sx={{color: 'white'}}>
-                           <ExpandMore fontSize="small"/>
-                        </IconButton>
-                     </Box>
-                     {surgicalHistory.map((surgery, index) => (
-                        <Typography key={index} variant="body2"
-                                    sx={{'&:nth-of-type(odd)': {bgcolor: '#191919'}, p: 2}}>{surgery}</Typography>
-                     ))}
-                  </Box>
                </Paper>
             </Grid>
 

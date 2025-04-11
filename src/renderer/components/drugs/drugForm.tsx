@@ -12,30 +12,32 @@ import {
    Collapse,
    FormControl,
    FormControlLabel,
+   FormGroup,
+   FormLabel,
    Grid,
    InputLabel,
    MenuItem,
    Paper,
    Select,
-   Stack,
+   Switch,
    Tab,
    Tabs,
    TextField,
    Typography
 } from '@mui/material';
 import {DatePicker} from '@mui/x-date-pickers/DatePicker';
-import {IDrug, IDrugCategory, IDrugForm, IDrugStrength, IManufacturer, IUnit} from "@src/types";
+import {IDrug, IDrugForm, IDrugStrength, IUnit} from "@src/types";
 import dayjs, {Dayjs} from "dayjs";
 import {IFormData} from "@components/drugs/types";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
 import {blue} from "@mui/material/colors";
+import CategoriesPicker from "@components/drugs/categoriesPicker";
+import ManufacturerPicker from "@components/drugs/manufacturerPicker";
 
 interface DrugEditFormProps {
-   drug?: IDrug;
-   categories: IDrugCategory[];
+   drug: Partial<IDrug> | null;
    forms: IDrugForm[];
-   manufacturers: IManufacturer[];
    units: IUnit[];
    onSubmit: (drug: IFormData) => Promise<{ status: number }>;
    onCancel: () => void;
@@ -65,12 +67,10 @@ const initialFormData: IFormData = {
    manufacturerIds: [],
 };
 
-export default function DrugEditForm(
+export default function DrugForm(
    {
       drug,
-      categories,
       forms,
-      manufacturers,
       units,
       onSubmit,
       onCancel
@@ -174,11 +174,11 @@ export default function DrugEditForm(
       });
    };
 
-   const handleStrengthChange = (index: number, field: string, value: any) => {
+   const handleStrengthChange = (index: number, field: string, value: string | number | boolean) => {
       const updatedStrengths = [...strengths];
       updatedStrengths[index] = {
          ...updatedStrengths[index],
-         [field]: field === 'value' ? parseFloat(value) : value,
+         [field]: (field === 'value' && typeof value === 'string') ? parseFloat(value) : value,
       };
       setStrengths(updatedStrengths);
    };
@@ -241,6 +241,7 @@ export default function DrugEditForm(
       })
    };
 
+
    return (
       <Box component="form" onSubmit={handleSubmit}>
          {/* Drug Header with Action Buttons */}
@@ -260,7 +261,7 @@ export default function DrugEditForm(
                      color="primary"
                      // onClick={handleDeactivate}
                   >
-                     Create drug
+                     {isNewDrug ? 'Create drug' : 'Update drug'}
                   </Button>
                </Box>
             </Box>
@@ -323,7 +324,7 @@ export default function DrugEditForm(
                            fullWidth
                            label="QR Code"
                            name="qrCode"
-                           value={formData.qrCode}
+                           value={formData.qrCode ?? ''}
                            onChange={handleChange}
                            margin="normal"
                         />
@@ -354,38 +355,7 @@ export default function DrugEditForm(
                      {/* Row 4 */}
                      <Grid size={{xs: 12, md: 6}}>
                         {/* Categories Autocomplete */}
-                        <Autocomplete
-                           options={categories}
-                           autoHighlight
-                           autoSelect
-                           getOptionLabel={(option) => option.code}
-                           value={drug?.category}
-                           onChange={(_, newValue) => {
-                              if (newValue) {
-                                 setFormData(prev => ({
-                                    ...prev,
-                                    category: newValue,
-                                 }));
-                              }
-                           }}
-                           renderInput={(params) => (
-                              <TextField
-                                 {...params}
-                                 error={!!errors?.category}
-                                 label="Category"
-                                 fullWidth
-                              />
-                           )}
-                           renderTags={(value, getTagProps) =>
-                              value.map((category, index) => (
-                                 <Chip
-                                    label={category.code}
-                                    {...getTagProps({index})}
-                                    key={category.id}
-                                 />
-                              ))
-                           }
-                        />
+                        <CategoriesPicker error={errors?.category} value={drug?.categoryId}/>
                      </Grid>
                      <Grid size={{xs: 12, md: 6}}>
                         {/* Drug Forms Autocomplete */}
@@ -445,80 +415,46 @@ export default function DrugEditForm(
 
                      {/* Row 6 */}
                      <Grid size={{xs: 12}}>
-
                         {/* Manufacturers Autocomplete */}
-                        <Autocomplete
-                           multiple
-                           options={manufacturers}
-                           disableCloseOnSelect
-                           getOptionLabel={(option) => option.name}
-                           value={manufacturers.filter(manufacturer => formData.manufacturerIds.includes(manufacturer.id))}
-                           onChange={(_, newValue) => {
-                              setFormData(prev => ({
-                                 ...prev,
-                                 manufacturerIds: newValue.map(manufacturer => manufacturer.id),
-                              }));
-                           }}
-                           renderInput={(params) => (
-                              <TextField
-                                 {...params}
-                                 error={!!errors?.manufacturers}
-                                 label="Manufacturers"
-                                 fullWidth
-                              />
-                           )}
-                           renderTags={(value, getTagProps) =>
-                              value.map((manufacturer, index) => (
-                                 <Chip
-                                    label={manufacturer.name}
-                                    {...getTagProps({index})}
-                                    key={manufacturer.id}
-                                 />
-                              ))
-                           }
-                        />
+                        <ManufacturerPicker value={drug?.manufacturers}/>
                      </Grid>
                   </Grid>
                </Paper>
             </Grid>
             {/* Right Column */}
             <Grid size={{xs: 12, md: 3}}>
-               <Paper elevation={1} sx={{p: 3}}>
-                  <Typography variant="subtitle2" sx={{mb: 2}}>
-                     SPECIFICATIONS
-                  </Typography>
-                  <Stack direction="column" spacing={2}>
-                     <FormControlLabel
-                        control={
-                           <Checkbox
-                              name="negativeDispense"
-                              checked={formData.negativeDispense}
-                              onChange={handleCheckboxChange}
-                           />
-                        }
-                        label="Negative Dispense"
-                     />
-                     <FormControlLabel
-                        control={
-                           <Checkbox
-                              name="hasPrePacks"
-                              checked={formData.hasPrePacks}
-                              onChange={handleCheckboxChange}
-                           />
-                        }
-                        label="Dispense as Pack"
-                     />
-                     <FormControlLabel
-                        control={
-                           <Checkbox
-                              name="isActive"
-                              checked={formData.isActive}
-                              onChange={handleCheckboxChange}
-                           />
-                        }
-                        label="Active"
-                     />
-                  </Stack>
+               <Paper elevation={1} sx={{p: 2}}>
+                  <FormControl component="fieldset" variant="outlined">
+                     <FormLabel component="legend">Specifications</FormLabel>
+                     <FormGroup>
+                        <FormControlLabel
+                           control={
+                              <Switch
+                                 name="negativeDispense"
+                                 checked={formData.negativeDispense ?? false}
+                                 onChange={handleCheckboxChange}
+                              />
+                           }
+                           label="Negative dispense"/>
+                        <FormControlLabel
+                           control={
+                              <Switch
+                                 name="hasPrePacks"
+                                 checked={formData.hasPrePacks ?? false}
+                                 onChange={handleCheckboxChange}
+                              />
+                           } label="Has pre-packs"/>
+                        <FormControlLabel
+                           control={
+                              <Switch
+                                 name="isActive"
+                                 checked={formData.isActive ?? false}
+                                 onChange={handleCheckboxChange}
+                              />
+                           }
+                           label="Deactivate"/>
+                     </FormGroup>
+                  </FormControl>
                </Paper>
             </Grid>
             {/* Tabs Section */}
@@ -705,33 +641,15 @@ export default function DrugEditForm(
                                        </FormControl>
                                     </Grid>
                                     <Grid size={{xs: 6}}>
-                                       <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                          <DatePicker
-                                             label="Effective Date"
-                                             value={price.effectiveDate}
-                                             onChange={(date) => handlePriceChange(index, 'effectiveDate', date)}
-                                             slotProps={{textField: {fullWidth: true}}}
-                                          />
-                                       </LocalizationProvider>
+                                       <DatePicker
+                                          label="Effective Date"
+                                          value={price.effectiveDate}
+                                          onChange={(date) => handlePriceChange(index, 'effectiveDate', date)}
+                                          slotProps={{textField: {fullWidth: true}}}
+                                       />
                                     </Grid>
                                     <Grid size={{xs: 6}}>
-                                       <FormControl fullWidth>
-                                          <InputLabel>Manufacturer</InputLabel>
-                                          <Select
-                                             value={price.manufacturerId || ''}
-                                             onChange={(e) => handlePriceChange(index, 'manufacturerId', e.target.value || null)}
-                                             label="Manufacturer"
-                                          >
-                                             <MenuItem value="">
-                                                <em>Not Specified</em>
-                                             </MenuItem>
-                                             {manufacturers?.map((manufacturer) => (
-                                                <MenuItem key={manufacturer.id} value={manufacturer.id}>
-                                                   {manufacturer.name}
-                                                </MenuItem>
-                                             ))}
-                                          </Select>
-                                       </FormControl>
+                                       <ManufacturerPicker value={drug?.manufacturers}/>
                                     </Grid>
                                  </Grid>
                               </CardContent>

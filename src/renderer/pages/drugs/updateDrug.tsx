@@ -4,24 +4,21 @@ import {createDrug, updateDrug} from "@redux/slices/drugs/drugSlice";
 import {useNavigate, useParams} from "react-router-dom";
 import DrugForm from "@components/drugs/drugForm";
 import {IFormData} from "@components/drugs/types";
-import {IDrug} from "@src/types";
 
 interface Props {
    isModal?: boolean;
 }
 
-export default function EditDrug(props: Props) {
+export default function UpdateDrug(props: Props) {
    const {isModal} = props
    const dispatch = useAppDispatch();
    const {closeModal} = useDispatchAction();
    const navigate = useNavigate();
-   const {drugId} = useParams(); // Get from URL if editing
+   const {drugId} = useParams();
 
    // Get data from Redux store
    const {drug} = useAppSelector((state) => state.drug);
-   const {categories} = useAppSelector((state) => state.categories);
    const {forms} = useAppSelector((state) => state.forms);
-   const {manufacturers} = useAppSelector((state) => state.manufacturers);
    const {units} = useAppSelector((state) => state.units);
 
 
@@ -39,10 +36,8 @@ export default function EditDrug(props: Props) {
 
    return (
       <DrugForm
-         drug={drugId ? drug as IDrug : undefined}
-         categories={categories}
+         drug={drug}
          forms={forms}
-         manufacturers={manufacturers}
          units={units}
          onSubmit={handleSubmit}
          onCancel={handleCancel}

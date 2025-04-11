@@ -1,6 +1,7 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
-import {IDrugForm} from "@src/types";
+import {IManufacturer} from "@src/types";
 import api from "@lib/api";
+import {loadingState} from "@redux/types";
 
 export const fetchManufacturers = createAsyncThunk(
    "manufacturers/fetchManufacturers",
@@ -15,30 +16,30 @@ export const fetchManufacturers = createAsyncThunk(
 );
 
 const initialState: {
-   manufacturers: IDrugForm[] | [];
-   status: 'idle' | 'loading' | 'succeeded' | 'failed'
+   manufacturers: IManufacturer[] | [];
+   status: loadingState;
    error?: string | null
 } = {
    manufacturers: [],
-   status: "idle",
+   status: loadingState.idle,
    error: "",
 };
 
 const manufacturersSlice = createSlice({
-   name: "drug-manufacturers",
+   name: "manufacturers",
    initialState,
    reducers: {},
    extraReducers: (builder) => {
       builder
          .addCase(fetchManufacturers.pending, (state) => {
-            state.status = "loading";
+            state.status = loadingState.loading;
          })
          .addCase(fetchManufacturers.fulfilled, (state, action) => {
-            state.status = "succeeded";
+            state.status = loadingState.succeeded;
             state.manufacturers = action.payload;
          })
          .addCase(fetchManufacturers.rejected, (state, action) => {
-            state.status = "failed";
+            state.status = loadingState.failed;
             state.error = action.error.message ?? null;
          });
    },

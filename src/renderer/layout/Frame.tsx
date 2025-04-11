@@ -62,7 +62,7 @@ export default function Frame({sysActStatus}: { sysActStatus: boolean }) {
             sx={{
                 overflow: "hidden",
                 userSelect: "none",
-                backgroundColor: "#2f2f2f",
+                backgroundColor: "#222",
                 WebkitAppRegion: "drag",
                 position: "fixed",
                 top: 0,

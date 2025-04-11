@@ -18,7 +18,7 @@ const router = Router();
 
 router.post("/dosages/", createDosage);
 router.get("/dosages/", getDosages);
-router.put("/dosages/:id", validateDrugInput('drugDosageSchema'), updateDosage);
+router.patch("/dosages/:id", validateDrugInput('drugDosageSchema'), updateDosage);
 router.delete("/dosages/:id", deleteDosage);
 
 router.get("/categories", getCategories);
@@ -29,10 +29,10 @@ router.get("/units", getUnits);
 
 router.get("/forms", getForms);
 
-router.post("/", validateDrugInput('drugSchema'), createDrug);
+router.post("/", validateDrugInput('drugCreateSchema'), createDrug);
 router.get('/', getDrugs);
 router.get("/:id", getDrugById);
-router.put("/:id", validateDrugInput('drugSchema'), updateDrug);
+router.patch("/:id", validateDrugInput('drugUpdateSchema'), updateDrug);
 router.delete("/:id", deleteDrug);
 
 export const drugRoutes = router;

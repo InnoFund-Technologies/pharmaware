@@ -2,6 +2,9 @@ import * as React from "react";
 import {Link as RouterLink, LinkProps as RouterLinkProps,} from "react-router-dom";
 import {LinkProps} from "@mui/material/Link";
 import {createTheme, CssBaseline, GlobalStyles, PaletteMode, ThemeProvider, useMediaQuery,} from "@mui/material";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import InterTTF from '@src/assets/fonts/Inter-VariableFont_opsz,wght.ttf';
 
 const LinkBehavior = React.forwardRef<
    HTMLAnchorElement,
@@ -20,7 +23,7 @@ const palette = (mode: PaletteMode) =>
             contrastText: "#fff",
          },
          background: {
-            tile: "#262626",
+            tile: "#333333",
             default: "#191919"
          },
          primary: {main: "#64748B"},
@@ -96,13 +99,21 @@ const Theme = ({children}: { children: React.ReactNode }) => {
       () =>
          createTheme({
             ...tokens,
+            typography: {
+               fontFamily: "Inter",
+            },
             components: {
-               MuiTypography: {
-                  styleOverrides: {
-                     root: {
-                        textTransform: "capitalize",
-                     },
-                  },
+               MuiCssBaseline: {
+                  styleOverrides: `
+                      @font-face {
+                        font-family: 'Inter';
+                        font-style: normal;
+                        font-display: swap;
+                        font-weight: 100 900;
+                        font-optical-sizing: auto; 
+                        src: url(${InterTTF}) format('truetype');
+                      }
+                    `,
                },
                MuiLink: {
                   defaultProps: {
@@ -130,10 +141,19 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                   },
                },
                MuiAutocomplete: {
+                  defaultProps: {
+                     filterSelectedOptions: true,
+                     autoHighlight: true,
+                     autoComplete: true,
+                  },
                   styleOverrides: {
                      root: {
                         borderRadius: 6,
                      },
+                     listbox: {
+                        backgroundColor: tokens.palette.background.tile,
+                        maxHeight: 300,
+                     }
                   },
                },
                MuiOutlinedInput: {
@@ -165,9 +185,9 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                },
                MuiPaper: {
                   styleOverrides: {
-                     root:{
+                     root: {
                         borderRadius: '8px',
-                        border: `1px solid ${tokens.palette.divider}`
+                        border: `1px solid ${tokens.palette.divider}`,
                      }
                   }
                },

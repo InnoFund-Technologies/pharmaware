@@ -10,7 +10,7 @@ const router = Router();
 router.get('/', getPatients);
 router.get('/:id', getPatient);
 router.post('/', validatePatient, createPatient);
-router.put('/:id', getPatient);
+router.patch('/:id', getPatient);
 router.delete('/:id', deletePatient);
 
 export const patientRoutes = router;

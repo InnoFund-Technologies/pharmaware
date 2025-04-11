@@ -1,4 +1,14 @@
-import {Prisma} from "@prisma/client";
+import {
+   Drug,
+   DrugCategory,
+   DrugForm,
+   DrugPrice,
+   DrugStrength,
+   Manufacturer,
+   PrescriptionDrug,
+   Prisma,
+   SaleDrug
+} from "@prisma/client";
 
 /* eslint-disable @typescript-eslint/no-namespace */
 declare global {
@@ -46,30 +56,39 @@ export type IUser = Prisma.UserGetPayload<{
    };
 }>;
 
-export type IDrug = Omit<Prisma.DrugGetPayload<any>, 'quantity'> & {
+
+export interface IDrugForm extends DrugForm {
+   drugPrice?: DrugPrice[]
+   saleDrug?: SaleDrug[]
+}
+
+export interface IDrugStrength extends DrugStrength {
+   unit: IUnit;
+}
+
+export interface IDrugPrice extends DrugPrice {
+   manufacturer?: Manufacturer;
+   form: IDrugForm
+   strength: IDrugStrength
+}
+
+export interface IDrug extends Omit<Drug, 'quantity'> {
+   prices?: IDrugPrice[]
+   manufacturers?: Manufacturer[]
+   strength?: IDrugStrength[]
+   sales?: SaleDrug[]
+   category?: DrugCategory;
    quantity: number;
-   strength: IDrugStrength[];
-   forms: IDrugForm[];
-   dosages: IDrugDosage[];
-   prices: IDrugPrice[];
-   category: IDrugCategory;
-   manufacturers: IManufacturer[];
-};
+   forms?: DrugForm[]
+   prescriptions?: PrescriptionDrug[]
+}
 
 
 export type IDrugCategory = Prisma.DrugCategoryGetPayload<any>;
 
 export type IUnit = Prisma.UnitGetPayload<any>;
 
-export type IDrugForm = Prisma.DrugFormGetPayload<any>
-
-export type IDrugStrength = Prisma.DrugStrengthGetPayload<any> & {
-   unit: IUnit;
-};
-
 export type IDrugDosage = Prisma.DosageGetPayload<any>;
-
-export type IDrugPrice = Prisma.DrugPriceGetPayload<any>;
 
 export type INextOfKin = Prisma.NextOfKinGetPayload<any>;
 

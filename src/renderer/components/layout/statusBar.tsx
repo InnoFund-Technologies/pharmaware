@@ -5,7 +5,13 @@ import MedicationIcon from '@mui/icons-material/Medication';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import LocalPharmacyIcon from '@mui/icons-material/LocalPharmacy';
 
-export default function StatusBar() {
+interface Props {
+   authenticated: boolean;
+}
+
+export default function StatusBar(props: Props) {
+   const {authenticated} = props;
+
    const [currentDateTime, setCurrentDateTime] = React.useState(dayjs()); // Initialize with dayjs
    const [pendingPrescriptions, setPendingPrescriptions] = React.useState(5); // Example count
    const [lowStockItems, setLowStockItems] = React.useState(3); // Example count
@@ -40,36 +46,40 @@ export default function StatusBar() {
          }}
       >
          {/* Left side - prescription and inventory status */}
-         <Stack direction="row" spacing={3} alignItems="center">
-            <Stack direction="row" spacing={0.5} alignItems="center">
-               <MedicationIcon sx={{color: "white", fontSize: 16}}/>
-               <Typography variant="caption" sx={{color: "white"}}>
-                  Pending Rx: {pendingPrescriptions}
-               </Typography>
-            </Stack>
 
-            <Stack direction="row" spacing={0.5} alignItems="center">
-               <NotificationsIcon sx={{color: "white", fontSize: 16}}/>
-               <Typography variant="caption" sx={{color: "white"}}>
-                  Low Stock: {lowStockItems}
-               </Typography>
-            </Stack>
+         {
+            authenticated &&
+             <Stack direction="row" spacing={3} alignItems="center">
+                 <Stack direction="row" spacing={0.5} alignItems="center">
+                     <MedicationIcon sx={{color: "white", fontSize: 16}}/>
+                     <Typography variant="caption" sx={{color: "white"}}>
+                         Pending Rx: {pendingPrescriptions}
+                     </Typography>
+                 </Stack>
 
-            <Chip
-               icon={<LocalPharmacyIcon fontSize="small"/>}
-               label="Pharmacy Open"
-               size="small"
-               color="success"
-               variant="outlined"
-               sx={{
-                  height: 20,
-                  '& .MuiChip-label': {px: 1, py: 0},
-                  backgroundColor: 'rgba(46, 125, 50, 0.1)',
-                  borderColor: 'rgba(46, 125, 50, 0.5)',
-                  color: 'white'
-               }}
-            />
-         </Stack>
+                 <Stack direction="row" spacing={0.5} alignItems="center">
+                     <NotificationsIcon sx={{color: "white", fontSize: 16}}/>
+                     <Typography variant="caption" sx={{color: "white"}}>
+                         Low Stock: {lowStockItems}
+                     </Typography>
+                 </Stack>
+
+                 <Chip
+                     icon={<LocalPharmacyIcon fontSize="small"/>}
+                     label="Pharmacy Open"
+                     size="small"
+                     color="success"
+                     variant="outlined"
+                     sx={{
+                        height: 20,
+                        '& .MuiChip-label': {px: 1, py: 0},
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        borderColor: 'rgba(46, 125, 50, 0.5)',
+                        color: 'white'
+                     }}
+                 />
+             </Stack>
+         }
 
          {/* Center - store name/branch */}
          <Typography variant="caption" sx={{color: "white", fontWeight: 600}}>

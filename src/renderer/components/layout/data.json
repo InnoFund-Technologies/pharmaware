@@ -4,10 +4,6 @@
       "pageName": "Dispensing",
       "options": [
         {
-          "pageName": "New Prescription",
-          "url": "/dispensing/new-prescription"
-        },
-        {
           "pageName": "Patients",
           "options": [
             {

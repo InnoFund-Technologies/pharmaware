@@ -1,6 +1,7 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {IDrugCategory} from "@src/types";
 import api from "@lib/api";
+import {loadingState} from "@redux/types";
 
 export const fetchCategories = createAsyncThunk(
    "categories/fetchCategories",
@@ -16,11 +17,11 @@ export const fetchCategories = createAsyncThunk(
 
 const initialState: {
    categories: IDrugCategory[] | [];
-   status: 'idle' | 'loading' | 'succeeded' | 'failed'
+   status: loadingState
    error?: string | null
 } = {
    categories: [],
-   status: "idle",
+   status: loadingState.failed,
    error: "",
 };
 
@@ -31,14 +32,14 @@ const categoriesSlice = createSlice({
    extraReducers: (builder) => {
       builder
          .addCase(fetchCategories.pending, (state) => {
-            state.status = "loading";
+            state.status = loadingState.loading;
          })
          .addCase(fetchCategories.fulfilled, (state, action) => {
-            state.status = "succeeded";
+            state.status = loadingState.succeeded;
             state.categories = action.payload;
          })
          .addCase(fetchCategories.rejected, (state, action) => {
-            state.status = "failed";
+            state.status = loadingState.failed;
             state.error = action.error.message ?? null;
          });
    },

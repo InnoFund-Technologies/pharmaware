@@ -5,7 +5,9 @@ import {
    Avatar,
    Box,
    Button,
-   Divider, IconButton, InputAdornment,
+   Divider,
+   IconButton,
+   InputAdornment,
    Link as MuiLink,
    ListItem,
    ListItemText,
@@ -44,6 +46,7 @@ const Login = () => {
       email: '',
       password: '',
    });
+   const passwordRef = React.useRef<HTMLInputElement>(null);
    const {users, status} = useAppSelector((state) => state.users);
    const location = useLocation();
    const navigate = useNavigate();
@@ -107,13 +110,12 @@ const Login = () => {
          onSubmit={handleSubmit}
          noValidate
          sx={{
-            width: 460,
+            width: 520,
             position: "absolute",
             textAlign: "center",
-            borderRadius: 4,
             p: 3,
             left: "50%",
-            top: "56%",
+            top: "50%",
             transform: "translate(-50%,-50%)",
          }}
       >
@@ -147,8 +149,8 @@ const Login = () => {
                options={users}
                disableClearable
                noOptionsText="User not found!"
-               autoHighlight
                openOnFocus
+               onClose={() => passwordRef.current?.focus()}
                onInputChange={() => {
                   setAuthError(prev => ({
                      ...prev,
@@ -179,6 +181,7 @@ const Login = () => {
             {/* password field */}
             <TextField
                fullWidth
+               inputRef={passwordRef}
                error={!!authError?.password}
                name="password"
                id="password"
@@ -202,7 +205,7 @@ const Login = () => {
                               onClick={handleTogglePasswordVisibility}
                               edge="end"
                            >
-                              {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                              {showPassword ? <VisibilityOffIcon/> : <VisibilityIcon/>}
                            </IconButton>
                         </InputAdornment>
                      ),

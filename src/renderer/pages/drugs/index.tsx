@@ -1,15 +1,20 @@
-import {Paper} from "@mui/material";
+import {Box, InputAdornment, Paper, TextField} from "@mui/material";
 import * as React from 'react';
+import {useMemo} from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
-import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
+import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@src/renderer/components/ui/modal";
 import {IDrug} from "@src/types";
 import MedicationIcon from '@mui/icons-material/Medication';
+import SearchIcon from '@mui/icons-material/Search';
 import DrugDetailView from "@components/drugs/drugDetailView";
 import Container from "@components/ui/container";
-import EditDrug from "@renderer/pages/drugs/editDrug";
+import UpdateDrug from "@renderer/pages/drugs/updateDrug";
 import PageHeader from "@components/ui/pageHeader";
 import AddIcon from "@mui/icons-material/Add";
+import {clearDrug} from "@redux/slices/drugs/drugSlice";
+import {loadingState} from "@redux/types";
+import Fuse, {FuseResult} from "fuse.js";
 
 const columns: GridColDef<IDrug>[] = [
    {
@@ -107,14 +112,39 @@ const columns: GridColDef<IDrug>[] = [
 ];
 
 export default function Drugs() {
-   const [activeDrug, setActiveDrug] = React.useState<IDrug>()
+   const [activeDrug, setActiveDrug] = React.useState<IDrug>();
+   const [isEdit, setIsEdit] = React.useState(false);
+   const [filteredDrugs, setFilteredDrugs] = React.useState<FuseResult<IDrug>[]>([]);
+   const [searchText, setSearchText] = React.useState('');
+   const dispatch = useAppDispatch();
    const {openModal} = useDispatchAction();
-   const {drugs} = useAppSelector((state) => state.drugs)
+   const {drugs, status} = useAppSelector((state) => state.drugs);
+
+   const options = {
+      keys: ["tradeName", "genericName", "registrationNo", 'qrCode', 'applicantName', 'principalName'],
+      threshold: 0.4,
+   }
+
+   const drugsIndexes = useMemo(() => Fuse.createIndex(options.keys, drugs), [])
+
+   const drugFuse = useMemo(() => new Fuse(drugs, options, drugsIndexes), [drugs])
+
+   const displayDrugs = useMemo(() => searchText ? filteredDrugs.map(result => result.item) : drugs, [filteredDrugs, drugs, searchText])
+
+   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const searchValue = event.target.value;
+      setSearchText(searchValue);
+      if (searchValue) {
+         const drugResults = drugFuse.search(searchValue);
+         setFilteredDrugs(drugResults);
+      }
+   };
+
 
    const onRowClick = (params: { row: IDrug }) => {
-      setActiveDrug(params.row)
-      openModal('VIEW_DRUG')
-   }
+      setActiveDrug(params.row);
+      openModal('VIEW_DRUG');
+   };
 
    return (
       <Container>
@@ -124,29 +154,71 @@ export default function Drugs() {
             cb: () => openModal('CREATE_DRUG')
          }}/>
 
-         <Paper sx={{height: '100%', width: '100%'}}>
-            <DataGrid<IDrug>
-               rows={drugs}
-               sx={{
-                  border: 0,
-               }}
-               columns={columns}
-               initialState={{
-                  pagination: {
-                     paginationModel: {page: 0, pageSize: 25},
-                  },
-               }}
-               onRowClick={onRowClick}
-               pageSizeOptions={[25, 50, 100]}
-               checkboxSelection
-            />
+         <Paper sx={{height: '100%', width: '100%', overflow: 'hidden'}}>
+            <Box sx={{
+               p: 2,
+               position: 'sticky',
+               top: 0,
+               zIndex: 2,
+               backgroundColor: 'background.paper',
+               borderBottom: 1,
+               borderColor: 'divider'
+            }}>
+               <TextField
+                  fullWidth
+                  placeholder="Search drugs by name, registration number, QR code..."
+                  variant="outlined"
+                  onChange={handleSearchChange}
+                  slotProps={{
+                     input: {
+                        startAdornment: (
+                           <InputAdornment position="start">
+                              <SearchIcon/>
+                           </InputAdornment>
+                        ),
+                     }
+                  }}
+               />
+            </Box>
+
+            <Box sx={{height: 'calc(100% - 80px)', width: '100%'}}>
+               <DataGrid
+                  rows={displayDrugs}
+                  sx={{
+                     border: 0,
+                  }}
+                  loading={status === loadingState.loading}
+                  disableMultipleRowSelection
+                  columns={columns}
+                  initialState={{
+                     pagination: {
+                        paginationModel: {page: 0, pageSize: 25},
+                     },
+                  }}
+                  onRowClick={onRowClick}
+                  pageSizeOptions={[25, 50, 100]}
+                  // checkboxSelection
+               />
+            </Box>
          </Paper>
-         <Modal open={"VIEW_DRUG"} maxWidth="lg" title={activeDrug?.tradeName}>
-            <DrugDetailView drugId={activeDrug?.id as number}/>
+
+         <Modal
+            open={"VIEW_DRUG"}
+            maxWidth="lg"
+            onClose={() => {
+               dispatch(clearDrug())
+               setTimeout(() => setIsEdit(false), 100)
+            }}
+            title={activeDrug?.tradeName}>
+            {
+               isEdit ? <UpdateDrug isModal/> :
+                  <DrugDetailView setIsEdit={setIsEdit} drugId={activeDrug?.id as number}/>
+            }
          </Modal>
-         <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>
-            <EditDrug isModal/>
-         </Modal>
+
+         {/*<Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>*/}
+         {/*   <EditDrug isModal/>*/}
+         {/*</Modal>*/}
       </Container>
    );
 }

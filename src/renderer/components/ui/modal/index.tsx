@@ -33,16 +33,32 @@ const style = {
 
 export default function Modal({open, maxWidth = 'sm', sx, children, persistent, ...props}: Props) {
    const {closeModal} = useDispatchAction();
+   const {onClose, ...rest} = props
    const {show} = useAppSelector((state) => state.modal);
 
    // Resolve the maxWidth value
    const resolvedMaxWidth = typeof maxWidth === 'string' ? maxWidthMap[maxWidth] || maxWidth : maxWidth;
 
+   const handleClose: ModalProps['onClose'] = (event, reason) => {
+      // If persistent and trying to close via backdrop click or escape key, prevent closing
+      if (persistent && (reason === 'backdropClick' || reason === 'escapeKeyDown')) {
+         return;
+      }
+
+      // Call the provided onClose handler if it exists
+      onClose?.(event, reason);
+
+      // Close the modal (if not persistent or closing programmatically)
+      if (!persistent || reason !== 'backdropClick' && reason !== 'escapeKeyDown') {
+         closeModal();
+      }
+   };
+
    return (
       <MuiModal
-         {...props}
+         {...rest}
          open={show === open}
-         onClose={!persistent ? closeModal : undefined}
+         onClose={handleClose}
          closeAfterTransition
          slots={{backdrop: Backdrop}}
          slotProps={{
@@ -54,7 +70,8 @@ export default function Modal({open, maxWidth = 'sm', sx, children, persistent, 
             ...sx,
             top: 34,
             [`& .${backdropClasses.root}`]: {
-               top: 34
+               top: 34,
+               bottom: 28
             },
          }}
       >

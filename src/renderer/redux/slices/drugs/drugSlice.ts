@@ -8,7 +8,7 @@ export const fetchDrug = createAsyncThunk(
    async (id: number) => {
       try {
          const response = await api.get(`drugs/${id}`);
-         return response.json()
+         return await response.json()
       } catch (error) {
          throw new Error(JSON.stringify(error));
       }
@@ -33,7 +33,7 @@ export const updateDrug = createAsyncThunk(
    async (data: Partial<IFormData>, {rejectWithValue}) => {
       const {id, ...drug} = data;
       try {
-         const response = await api.post(`drug/${id}`, drug)
+         const response = await api.patch(`drugs/${id}`, drug)
          return response.json()
       } catch (error) {
          console.error(error);
@@ -43,19 +43,23 @@ export const updateDrug = createAsyncThunk(
 );
 
 const initialState: {
-   drug: Partial<IDrug>,
+   drug: Partial<IDrug> | null,
    status: 'idle' | 'loading' | 'succeeded' | 'failed'
    error?: string | null
 } = {
-   drug: {},
+   drug: null,
    status: "idle",
    error: "",
 };
 
 const drugSlice = createSlice({
-   name: "drugs",
+   name: "drug",
    initialState,
-   reducers: {},
+   reducers: {
+      clearDrug: (state) => {
+         state.drug = null
+      }
+   },
    extraReducers: (builder) => {
       builder
          .addCase(fetchDrug.pending, (state) => {
@@ -84,5 +88,7 @@ const drugSlice = createSlice({
          });
    },
 });
+
+export const {clearDrug} = drugSlice.actions;
 
 export default drugSlice.reducer;

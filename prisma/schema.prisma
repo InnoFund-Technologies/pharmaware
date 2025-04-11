@@ -103,6 +103,7 @@ model Drug {
   // ====== System Controls ======
   negativeDispense Boolean @default(false) // Indicates if the drug has negative dispense rules
   hasPrePacks      Boolean @default(false)
+  isActive         Boolean @default(true)
 
   // ====== Drug Classification ======
   strength   DrugStrength[]

@@ -1,342 +1,296 @@
 import * as React from 'react';
 import {
    Box,
+   Button,
    Card,
    CardContent,
    Checkbox,
    FormControlLabel,
-   InputAdornment,
+   Grid,
    Paper,
    Stack,
    Tab,
    Tabs,
-   Grid,
-   TextField,
    Typography
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
-import {fetchDrug} from "@redux/slices/drugs/drugSlice";
+import {fetchDrug, updateDrug} from "@redux/slices/drugs/drugSlice";
+import Chip from "@mui/material/Chip";
 
 interface Props {
    drugId: number;
+   setIsEdit: (isEdit: boolean) => void;
 }
 
 const DrugViewPage = (props: Props) => {
    const [tabValue, setTabValue] = React.useState(0);
    const dispatch = useAppDispatch();
-   const {drugId} = props;
-   const {drug, status} = useAppSelector((state) => state.drug)
+   const {drugId, setIsEdit} = props;
+   const [loading, setLoading] = React.useState(false);
+   const {drug} = useAppSelector((state) => state.drug)
+   const [deactivated, setDeactivated] = React.useState(!drug?.isActive);
    const handleTabChange = (_: unknown, newValue: React.SetStateAction<number>) => {
       setTabValue(newValue);
    };
 
    React.useEffect(() => {
-      if (drugId && status === 'idle') {
-         dispatch(fetchDrug(drugId))
-      }
+      if (drugId === drug?.id) return;
+      dispatch(fetchDrug(drugId))
    }, [drugId])
 
+   // Format the date for display
+   const formatDate = (dateString?: string | Date) => {
+      if (!dateString) return 'Not specified';
+      try {
+         return new Date(dateString).toLocaleDateString();
+      } catch (e) {
+         return 'Invalid date';
+      }
+   };
 
-   // Extract primary strength (assuming isPrimary is true for the primary strength)
-   const primaryStrength = drug?.strength?.find(s => s.isPrimary);
-   const {value: strengthValue, unit} = primaryStrength || {value: null, unit: null};
+   // Handle edit button click
+   const handleEdit = () => {
+      setIsEdit(true);
+   };
 
-   // Extract primary form (assuming the first form is the primary one)
-   const primaryForm = drug?.forms?.[0];
-
-   // Extract manufacturer (assuming the first manufacturer is the primary one)
-   const primaryManufacturer = drug?.manufacturers?.[0];
-
-   // Extract prices (assuming the first price is the current one)
-   const currentPrice = drug?.prices?.[0];
+   // Handle deactivate button click
+   const handleDeactivate = async () => {
+      setLoading(true);
+      try {
+         const update = await dispatch(updateDrug({
+            id: drugId,
+            isActive: false
+         })).unwrap();
+         setDeactivated(!update.isActive)
+      } finally {
+         setLoading(false);
+      }
+   };
 
    return (
-      <Box sx={{
-         height: '100vh',
-         width: '100%',
-         boxSizing: 'border-box'
-      }}>
-
-         {/* Main Content */}
-         <Paper elevation={0} sx={{p: 2, mb: 2, borderRadius: 2}}>
-            {/* Drug Header */}
-            <Box sx={{display: 'flex', alignItems: 'flex-start', mb: 2}}>
-               <Box sx={{borderLeft: '4px solid #f06060', pl: 2, flexGrow: 1}}>
-                  <Typography variant="h5" sx={{fontWeight: 500}}>
-                     {drug?.tradeName}
-                  </Typography>
-               </Box>
-               <Box sx={{textAlign: 'right'}}>
-                  <Typography variant="caption" color="textSecondary">
-                     DIN: {drug?.registrationNo}
-                  </Typography>
-                  <Box sx={{mt: 1}}>
-                     {/* Barcode Placeholder */}
-                     <Typography variant="caption" sx={{letterSpacing: 2}}>
-                        {drug?.qrCode || '||||| ||| ||| || ||| ||'}
-                     </Typography>
-                  </Box>
+      <Box>
+         {/* Drug Header with Action Buttons */}
+         <Box sx={{display: 'flex', alignItems: 'flex-start', mb: 2}}>
+            <Box sx={{borderLeft: '4px solid #f06060', pl: 2, flexGrow: 1}}>
+               <Typography variant="h5" sx={{fontWeight: 500}}>
+                  {drug?.tradeName}
+               </Typography>
+            </Box>
+            <Box sx={{textAlign: 'right'}}>
+               <Box sx={{display: 'flex', gap: 2, mb: 2}}>
+                  <Button
+                     variant="outlined"
+                     color="primary"
+                     onClick={handleEdit}
+                  >
+                     Edit
+                  </Button>
+                  <Button
+                     variant="outlined"
+                     color="error"
+                     loading={loading}
+                     disabled={deactivated}
+                     onClick={handleDeactivate}
+                  >
+                     Deactivate{deactivated ? 'd' : ''}
+                  </Button>
                </Box>
             </Box>
+         </Box>
 
-            <Grid container spacing={4}>
-               {/* Left Column */}
-               <Grid size={{xs: 12, md: 9}}>
-                  <Grid container spacing={3}>
-                     {/* Row 1 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Generic
-                        </Typography>
-                        <Typography variant="body2">
-                           {drug?.genericName}
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 3}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Strength
-                        </Typography>
-                        <Typography variant="body2">
-                           {strengthValue} {unit?.name}
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 3}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Schedule
-                        </Typography>
-                        <Typography variant="body2">
-                           {drug?.category?.name || 'Not specified'}
-                        </Typography>
-                     </Grid>
-
-                     {/* Row 2 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Description
-                        </Typography>
-                        <Typography variant="body2">
-                           {primaryForm?.description || 'Not specified'}
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 3}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Followup (Days)
-                        </Typography>
-                        <Typography variant="body2">
-                           Not specified
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 3}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Oral/Written
-                        </Typography>
-                        <Typography variant="body2">
-                           {primaryForm?.name || 'Not specified'}
-                        </Typography>
-                     </Grid>
-
-                     {/* Row 3 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Equivalent to
-                        </Typography>
-                        <Typography variant="body2">
-                           {drug?.genericName}
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 3}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Form
-                        </Typography>
-                        <Typography variant="body2">
-                           {primaryForm?.name || 'Not specified'}
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 3}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Route
-                        </Typography>
-                        <Typography variant="body2">
-                           Oral
-                        </Typography>
-                     </Grid>
-
-                     {/* Row 4 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Default Signature
-                        </Typography>
-                        <Typography variant="body2">
-                           -
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Manufacturer
-                        </Typography>
-                        <Typography variant="body2">
-                           {primaryManufacturer?.name || 'Not specified'}
-                        </Typography>
-                     </Grid>
-
-                     {/* Row 5 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Generic Type
-                        </Typography>
-                        <Typography variant="body2">
-                           Generic Multi Source
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Price Group
-                        </Typography>
-                        <Box sx={{display: 'flex', alignItems: 'center'}}>
-                           <Typography variant="body2">
-                              {currentPrice ? `$${currentPrice.sellingPrice}` : 'Not Set'}
-                           </Typography>
-                           <ExpandMoreIcon fontSize="small" sx={{ml: 1, color: '#aaa'}}/>
-                        </Box>
-                     </Grid>
-
-                     {/* Labels & Packaging Header */}
-                     <Grid size={{xs: 12}}>
-                        <Typography variant="caption" sx={{color: '#999', fontWeight: 500, letterSpacing: 1}}>
-                           LABELS / PACKAGING
-                        </Typography>
-                     </Grid>
-
-                     {/* Row 6 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Drug line 1
-                        </Typography>
-                        <Typography variant="body2">
-                           Default (Brand)
-                        </Typography>
-                     </Grid>
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Department
-                        </Typography>
-                        <Box sx={{display: 'flex', alignItems: 'center'}}>
-                           <Typography variant="body2">
-                              Not Set
-                           </Typography>
-                           <ExpandMoreIcon fontSize="small" sx={{ml: 1, color: '#aaa'}}/>
-                        </Box>
-                     </Grid>
-
-                     {/* Row 7 */}
-                     <Grid size={{xs: 12, md: 6}}>
-                        <Typography variant="caption" color="textSecondary">
-                           Drug line 2
-                        </Typography>
-                        <Typography variant="body2">
-                           Default (Generic)
-                        </Typography>
-                     </Grid>
+         <Grid container spacing={4}>
+            {/* Left Column */}
+            <Grid size={{xs: 12, md: 9}}>
+               <Grid container spacing={3}>
+                  {/* Row 1 */}
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Generic Name
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.genericName}
+                     </Typography>
                   </Grid>
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Strength
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.strength?.map((item, index) => (
+                           <span key={item.id}>
+                              {item.value}{item.unit?.name}
+                              {drug.strength && (index < drug.strength.length - 1 ? ', ' : '')}
+                           </span>
+                        ))}
+                     </Typography>
+                  </Grid>
+
+                  {/* Row 2 */}
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Category
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.category?.name || 'Not specified'}
+                     </Typography>
+                  </Grid>
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Form
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.forms?.map((form, index) => (
+                           <span key={form.id}>
+                              {form.name}
+                              {drug.forms && (index < drug.forms?.length - 1 ? ', ' : '')}
+                           </span>
+                        ))}
+                     </Typography>
+                  </Grid>
+
+                  {/* Row 3 */}
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Date Registered
+                     </Typography>
+                     <Typography variant="body1">
+                        {formatDate(drug?.dateRegistered)}
+                     </Typography>
+                  </Grid>
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Expiry Date
+                     </Typography>
+                     <Typography variant="body1">
+                        {formatDate(drug?.expiryDate)}
+                     </Typography>
+                  </Grid>
+
+                  {/* Row 4 */}
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Form Description
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.forms?.[0]?.description || 'Not specified'}
+                     </Typography>
+                  </Grid>
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Manufacturer
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.manufacturers?.map((mfr, index) => (
+                           <span key={mfr.id}>
+                              {mfr.name}
+                              {drug.manufacturers && (index < drug.manufacturers?.length - 1 ? ', ' : '')}
+                           </span>
+                        )) || 'Not specified'}
+                     </Typography>
+                  </Grid>
+
+                  {/* Row 5 */}
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Applicant Name
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.applicantName || 'Not specified'}
+                     </Typography>
+                  </Grid>
+                  <Grid size={{xs: 12, md: 6}}>
+                     <Typography variant="body2" color="textSecondary">
+                        Principal Name
+                     </Typography>
+                     <Typography variant="body1">
+                        {drug?.principalName || 'Not specified'}
+                     </Typography>
+                  </Grid>
+
+                  {/* Row 6 - Current Price */}
+                  <Grid size={{xs: 12}}>
+                     <Typography variant="body2" sx={{color: '#999', fontWeight: 500, letterSpacing: 1}}>
+                        CURRENT PRICING
+                     </Typography>
+                  </Grid>
+
+                  {drug?.prices && drug.prices.length > 0 ? (
+                     <Grid size={{xs: 12}}>
+                        <Box sx={{border: '1px solid #eee', borderRadius: 1, p: 2}}>
+                           <Grid container spacing={2}>
+                              <Grid size={{xs: 4}}>
+                                 <Typography variant="body2" color="textSecondary">
+                                    Cost Price
+                                 </Typography>
+                                 <Typography variant="body1">
+                                    ${drug.prices[0].costPrice.toString()}
+                                 </Typography>
+                              </Grid>
+                              <Grid size={{xs: 4}}>
+                                 <Typography variant="body2" color="textSecondary">
+                                    Selling Price
+                                 </Typography>
+                                 <Typography variant="body1">
+                                    ${drug.prices[0].sellingPrice.toString()}
+                                 </Typography>
+                              </Grid>
+                              <Grid size={{xs: 4}}>
+                                 <Typography variant="body2" color="textSecondary">
+                                    Effective Date
+                                 </Typography>
+                                 <Typography variant="body1">
+                                    {formatDate(drug.prices[0].effectiveDate)}
+                                 </Typography>
+                              </Grid>
+                           </Grid>
+                        </Box>
+                     </Grid>
+                  ) : (
+                     <Grid size={{xs: 12}}>
+                        <Typography variant="body2" color="text.secondary">
+                           No pricing information available
+                        </Typography>
+                     </Grid>
+                  )}
                </Grid>
+            </Grid>
 
-               {/* Right Column */}
-               <Grid size={{xs: 12, md: 3}}>
-                  {/* Pill Image */}
-                  <Box sx={{
-                     border: '1px dashed #ddd',
-                     borderRadius: 1,
-                     p: 2,
-                     height: 150,
-                     mb: 3,
-                     display: 'flex',
-                     flexDirection: 'column',
-                     alignItems: 'center',
-                     justifyContent: 'center'
-                  }}>
-                     <Box sx={{
-                        bgcolor: '#f0f0f0',
-                        width: 80,
-                        height: 30,
-                        borderRadius: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#888',
-                        fontSize: 12,
-                        mb: 1
-                     }}>
-                        {primaryManufacturer?.name?.substring(0, 3).toUpperCase() || 'APO'}
-                     </Box>
-                     <Box sx={{
-                        bgcolor: '#f0f0f0',
-                        width: 80,
-                        height: 30,
-                        borderRadius: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#888',
-                        fontSize: 12
-                     }}>
-                        {primaryStrength ? `${primaryStrength.value} ${unit?.name}` : 'CF 250'}
-                     </Box>
-                  </Box>
-
-                  {/* Specifications */}
-                  <Box>
+            {/* Right Column */}
+            <Grid size={{xs: 12, md: 3}}>
+               <Box sx={{textAlign: 'right', mb: 4}}>
+                  <Chip label={`REG: ${drug?.registrationNo}`}/>
+               </Box>
+               {/* Specifications */}
+               <Box>
+                  <Paper elevation={2} sx={{p: 2}}>
                      <Typography variant="subtitle2" sx={{mb: 1}}>
                         SPECIFICATIONS
                      </Typography>
-                     <Stack
-                        direction={"column"}
-                        sx={{
-                           border: '1px dashed #ddd',
-                           borderRadius: 1,
-                           p: 2,
-                        }}>
+                     <Stack direction={"column"}>
                         <FormControlLabel
-                           control={<Checkbox checked={drug?.negativeDispense} size="small"/>}
-                           label={<Typography variant="body2">Negative Dispense</Typography>}
+                           control={<Checkbox checked={drug?.negativeDispense ?? false} readOnly size="small"/>}
+                           label={<Typography variant="body2">Negative dispense</Typography>}
                         />
                         <FormControlLabel
-                           control={<Checkbox checked={drug?.hasPrePacks} size="small"/>}
-                           label={<Typography variant="body2">Dispense as Pack</Typography>}
+                           control={<Checkbox checked={drug?.hasPrePacks ?? false} readOnly size="small"/>}
+                           label={<Typography variant="body2">Dispense as pack</Typography>}
                         />
-                        <FormControlLabel
-                           control={<Checkbox size="small"/>}
-                           label={<Typography variant="body2">Ward Stock</Typography>}
-                        />
-                        <FormControlLabel
-                           control={<Checkbox size="small"/>}
-                           label={<Typography variant="body2">Trial</Typography>}
-                        />
-                        <FormControlLabel
-                           control={<Checkbox size="small"/>}
-                           label={<Typography variant="body2">Device</Typography>}
-                        />
-                        <FormControlLabel
-                           control={<Checkbox size="small"/>}
-                           label={<Typography variant="body2">Immunization</Typography>}
-                        />
-                        <FormControlLabel
-                           control={<Checkbox checked size="small"/>}
-                           label={<Typography variant="body2">Eligible for coupon</Typography>}
-                        />
-                        <FormControlLabel
-                           control={<Checkbox size="small"/>}
-                           label={<Typography variant="body2">Flavor Rx</Typography>}
-                        />
+
+                        {/* Inventory Section */}
+                        <Typography variant="body2" color="textSecondary" sx={{mt: 2}}>
+                           Current Quantity
+                        </Typography>
+                        <Typography variant="body1">
+                           {drug?.quantity?.toString() || '0'}
+                        </Typography>
                      </Stack>
-                  </Box>
-               </Grid>
+                  </Paper>
+               </Box>
             </Grid>
-         </Paper>
+         </Grid>
 
          {/* Tabs Section */}
-         <Paper elevation={0} sx={{borderRadius: 2}}>
+         <Paper elevation={2} sx={{mt: 2}}>
             <Tabs
                value={tabValue}
                onChange={handleTabChange}
@@ -350,149 +304,56 @@ const DrugViewPage = (props: Props) => {
                }}
             >
                <Tab label="General"/>
-               <Tab label="Orders"/>
-               <Tab label="UPCs"/>
-               <Tab label="Plans"/>
+               <Tab label="Forms"/>
+               <Tab label="Strengths"/>
+               <Tab label="Prices"/>
+               <Tab label="Manufacturers"/>
                <Tab label="Usage"/>
-               <Tab label="Analysis"/>
-               <Tab label="Comments"/>
-               <Tab label="Groups"/>
+               <Tab label="Prescriptions"/>
+               <Tab label="Sales"/>
             </Tabs>
 
             {/* Tab Content */}
             <Box sx={{p: 3}}>
                {tabValue === 0 && (
                   <Grid container spacing={4}>
-                     {/* Left Column - Price */}
+                     {/* General Tab Content */}
                      <Grid size={{xs: 12, md: 6}}>
                         <Typography variant="subtitle2" sx={{mb: 2}}>
-                           PRICE
+                           CATEGORY DETAILS
                         </Typography>
                         <Grid container spacing={2}>
                            <Grid size={{xs: 12}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Pack Size
+                              <Typography variant="body2" color="textSecondary">
+                                 Category Code
                               </Typography>
-                              <Typography variant="body2">
-                                 100
-                              </Typography>
-                           </Grid>
-
-                           <Grid size={{xs: 4}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Purchase
-                              </Typography>
-                              <Typography variant="body2">
-                                 $'0.00'
-                              </Typography>
-                           </Grid>
-
-                           <Grid size={{xs: 4}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Selling
-                              </Typography>
-                              <Typography variant="body2">
-                                 $'0.00'
+                              <Typography variant="body1">
+                                 {drug?.category?.code || 'Not specified'}
                               </Typography>
                            </Grid>
 
                            <Grid size={{xs: 12}}>
-                              <Grid container spacing={2} sx={{mt: 1}}>
-                                 <Grid size={{xs: 4}}>
-                                    <Typography variant="caption" color="textSecondary">
-                                       User Cost 1
-                                    </Typography>
-                                    <Typography variant="body2">
-                                       $88.00
-                                    </Typography>
-                                 </Grid>
-
-                                 <Grid size={{xs: 4}}>
-                                    <Typography variant="caption" color="textSecondary">
-                                       User Cost 2
-                                    </Typography>
-                                    <Typography variant="body2">
-                                       $120.00
-                                    </Typography>
-                                 </Grid>
-
-                                 <Grid size={{xs: 4}}>
-                                    <Typography variant="caption" color="textSecondary">
-                                       User Cost 3
-                                    </Typography>
-                                    <Typography variant="body2">
-                                       $113.40
-                                    </Typography>
-                                 </Grid>
-                              </Grid>
-                           </Grid>
-
-                           <Grid size={{xs: 12}}>
-                              <FormControlLabel
-                                 control={<Checkbox size="small"/>}
-                                 label={<Typography variant="body2">Only allow manual price change</Typography>}
-                              />
+                              <Typography variant="body2" color="textSecondary">
+                                 Category Description
+                              </Typography>
+                              <Typography variant="body1">
+                                 {drug?.category?.description || 'Not specified'}
+                              </Typography>
                            </Grid>
                         </Grid>
                      </Grid>
 
-                     {/* Right Column - Stock */}
                      <Grid size={{xs: 12, md: 6}}>
                         <Typography variant="subtitle2" sx={{mb: 2}}>
                            STOCK
                         </Typography>
                         <Grid container spacing={2}>
                            <Grid size={{xs: 12}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Default Vendor
+                              <Typography variant="body2" color="textSecondary">
+                                 Current Quantity
                               </Typography>
-                              <Box sx={{display: 'flex', alignItems: 'center'}}>
-                                 <Typography variant="body2">
-                                    {primaryManufacturer?.name || 'Not Set'}
-                                 </Typography>
-                                 <ExpandMoreIcon fontSize="small" sx={{ml: 1, color: '#aaa'}}/>
-                              </Box>
-                           </Grid>
-
-                           <Grid size={{xs: 6}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Stock
-                              </Typography>
-                              <Box sx={{display: 'flex', alignItems: 'center'}}>
-                                 <Typography variant="body2" sx={{mr: 2}}>
-                                    {drug?.quantity}
-                                 </Typography>
-                                 <FormControlLabel
-                                    control={<Checkbox size="small"/>}
-                                    label={<Typography variant="body2">Disable Stock</Typography>}
-                                 />
-                              </Box>
-                           </Grid>
-
-                           <Grid size={{xs: 6}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Expiry Date
-                              </Typography>
-                              <Typography variant="body2">
-                                 {new Date(drug?.expiryDate ?? '00/').toLocaleDateString()}
-                              </Typography>
-                           </Grid>
-
-                           <Grid size={{xs: 6}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Min Qty
-                              </Typography>
-                              <Typography variant="body2">
-                                 0
-                              </Typography>
-                           </Grid>
-
-                           <Grid size={{xs: 6}}>
-                              <Typography variant="caption" color="textSecondary">
-                                 Max Qty
-                              </Typography>
-                              <Typography variant="body2">
-                                 0
+                              <Typography variant="body1">
+                                 {drug?.quantity?.toString() || '0'}
                               </Typography>
                            </Grid>
                         </Grid>
@@ -500,49 +361,212 @@ const DrugViewPage = (props: Props) => {
                   </Grid>
                )}
 
-               {tabValue === 6 && (
+               {tabValue === 1 && (
                   <Box>
-                     <Box sx={{display: 'flex', mb: 2}}>
-                        <TextField
-                           placeholder="Add comment"
-                           variant="outlined"
-                           size="small"
-                           fullWidth
-                           InputProps={{
-                              startAdornment: (
-                                 <InputAdornment position="start">
-                                    <AddIcon fontSize="small"/>
-                                 </InputAdornment>
-                              ),
-                           }}
-                        />
-                     </Box>
+                     <Typography variant="subtitle2" sx={{mb: 2}}>
+                        AVAILABLE FORMS
+                     </Typography>
 
-                     <Card variant="outlined" sx={{mb: 2}}>
-                        <CardContent>
-                           <Typography variant="body2">
-                              Very popular, order more when re-stock.
-                           </Typography>
-                           <Typography variant="caption" color="textSecondary">
-                              Jun 12, 2018
-                           </Typography>
-                        </CardContent>
-                     </Card>
-
-                     <Card variant="outlined">
-                        <CardContent>
-                           <Typography variant="body2">
-                              Tablet form may differ.
-                           </Typography>
-                           <Typography variant="caption" color="textSecondary">
-                              March 03, 2018
-                           </Typography>
-                        </CardContent>
-                     </Card>
+                     {drug?.forms && drug.forms.length > 0 ? (
+                        drug.forms.map((form) => (
+                           <Card variant="outlined" sx={{mb: 2}} key={form.id}>
+                              <CardContent>
+                                 <Grid container spacing={2}>
+                                    <Grid size={{xs: 4}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Form Code
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {form.code}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 4}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Name
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {form.name}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 4}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Category
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {form.category}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 12}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Description
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {form.description}
+                                       </Typography>
+                                    </Grid>
+                                 </Grid>
+                              </CardContent>
+                           </Card>
+                        ))
+                     ) : (
+                        <Typography variant="body2" color="text.secondary">
+                           No forms available for this drug
+                        </Typography>
+                     )}
                   </Box>
                )}
 
-               {(tabValue !== 0 && tabValue !== 6) && (
+               {tabValue === 2 && (
+                  <Box>
+                     <Typography variant="subtitle2" sx={{mb: 2}}>
+                        STRENGTH INFORMATION
+                     </Typography>
+
+                     {drug?.strength && drug.strength.length > 0 ? (
+                        drug.strength.map((item) => (
+                           <Card variant="outlined" sx={{mb: 2}} key={item.id}>
+                              <CardContent>
+                                 <Grid container spacing={2}>
+                                    <Grid size={{xs: 4}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Value
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {item.value}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 4}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Unit
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {item.unit?.name}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 4}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Primary
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {item.isPrimary ? 'Yes' : 'No'}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 12}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Description
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {item.description || 'Not specified'}
+                                       </Typography>
+                                    </Grid>
+                                 </Grid>
+                              </CardContent>
+                           </Card>
+                        ))
+                     ) : (
+                        <Typography variant="body2" color="text.secondary">
+                           No strength information available
+                        </Typography>
+                     )}
+                  </Box>
+               )}
+
+               {tabValue === 3 && (
+                  <Box>
+                     <Typography variant="subtitle2" sx={{mb: 2}}>
+                        PRICE HISTORY
+                     </Typography>
+
+                     {drug?.prices && drug.prices.length > 0 ? (
+                        drug.prices.map((price) => (
+                           <Card variant="outlined" sx={{mb: 2}} key={price.id}>
+                              <CardContent>
+                                 <Grid container spacing={2}>
+                                    <Grid size={{xs: 3}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Cost Price
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          ${price.costPrice.toString()}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 3}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Selling Price
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          ${price.sellingPrice.toString()}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 3}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Effective Date
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {formatDate(price.effectiveDate)}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 3}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Manufacturer
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {price.manufacturer?.name || 'Not specified'}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 6}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Form
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {price.form?.name || 'All forms'}
+                                       </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 6}}>
+                                       <Typography variant="body2" color="textSecondary">
+                                          Strength
+                                       </Typography>
+                                       <Typography variant="body1">
+                                          {price.strength ? `${price.strength.value} ${price.strength.unit?.name}` : 'All strengths'}
+                                       </Typography>
+                                    </Grid>
+                                 </Grid>
+                              </CardContent>
+                           </Card>
+                        ))
+                     ) : (
+                        <Typography variant="body2" color="text.secondary">
+                           No price history available
+                        </Typography>
+                     )}
+                  </Box>
+               )}
+
+               {tabValue === 4 && (
+                  <Box>
+                     <Typography variant="subtitle2" sx={{mb: 2}}>
+                        MANUFACTURERS
+                     </Typography>
+
+                     {drug?.manufacturers && drug.manufacturers.length > 0 ? (
+                        drug.manufacturers.map((manufacturer) => (
+                           <Card variant="outlined" sx={{mb: 2}} key={manufacturer.id}>
+                              <CardContent>
+                                 <Typography variant="body1">
+                                    {manufacturer.name}
+                                 </Typography>
+                              </CardContent>
+                           </Card>
+                        ))
+                     ) : (
+                        <Typography variant="body2" color="text.secondary">
+                           No manufacturers specified
+                        </Typography>
+                     )}
+                  </Box>
+               )}
+
+               {(tabValue > 4) && (
                   <Box sx={{py: 4, textAlign: 'center'}}>
                      <Typography variant="body2" color="textSecondary">
                         Select a tab to view content.

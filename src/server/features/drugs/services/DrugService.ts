@@ -1,5 +1,5 @@
 import prisma from "@server/lib/prisma";
-import {TDrug} from "@features/drugs/middleware/drugMiddleware";
+import {TCreateDrug, TUpdateDrug} from "@features/drugs/middleware/drugMiddleware";
 import {DosageService} from "./DosageService";
 import {DrugFormService} from "./DrugFormService";
 import {DrugCategoryService} from "./DrugCategoryService";
@@ -111,7 +111,7 @@ export class DrugService {
 
 
    // Single drug creation method
-   async createDrug(drug: TDrug) {
+   async createDrug(drug: TCreateDrug) {
       const category = await prisma.drugCategory.findUnique({
          where: {
             id: drug.category as unknown as number
@@ -164,11 +164,45 @@ export class DrugService {
    }
 
    // Update an existing drug
-   async updateDrug(id: number, drug: Partial<TDrug>) {
-      return []
+   async updateDrug(id: number, drug: Partial<TUpdateDrug>) {
+      return prisma.drug.update({
+         where: {id},
+         data: {
+            // Basic drug information
+            registrationNo: drug.registrationNo,
+            qrCode: drug.qrCode,
+            tradeName: drug.tradeName,
+            genericName: drug.genericName,
+            dateRegistered: drug.dateRegistered,
+            expiryDate: drug.expiryDate,
+            quantity: drug.quantity,
+
+            // System controls
+            negativeDispense: drug.negativeDispense,
+            hasPrePacks: drug.hasPrePacks,
+            isActive: drug.isActive,
+
+            // Classification
+            category: drug.categoryId ? {connect: {id: drug.categoryId}} : undefined,
+
+            // Manufacturer information
+            manufacturers: drug.manufacturers ? {
+               set: drug.manufacturers.map((id) => ({id}))
+            } : undefined,
+            applicantName: drug.applicantName,
+            principalName: drug.principalName,
+
+         },
+         select: Object.keys(drug).reduce((acc, key) => {
+            return {
+               ...acc,
+               [key]: true
+            }
+         }, {})
+      });
    }
 
-   async seedDrugs(drugData: TDrug[]) {
+   async seedDrugs(drugData: TCreateDrug[]) {
       try {
          // Simple loading spinner implementation
          const spinner = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
