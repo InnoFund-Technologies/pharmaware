@@ -1,4 +1,4 @@
-import {Box, InputAdornment, Paper, TextField} from "@mui/material";
+import {Box, IconButton, InputAdornment, Paper, TextField, Zoom} from "@mui/material";
 import * as React from 'react';
 import {useMemo} from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
@@ -15,6 +15,7 @@ import AddIcon from "@mui/icons-material/Add";
 import {clearDrug} from "@redux/slices/drugs/drugSlice";
 import {loadingState} from "@redux/types";
 import Fuse, {FuseResult} from "fuse.js";
+import {ClearIcon} from "@mui/x-date-pickers";
 
 const columns: GridColDef<IDrug>[] = [
    {
@@ -168,6 +169,7 @@ export default function Drugs() {
                   fullWidth
                   placeholder="Search drugs by name, registration number, QR code..."
                   variant="outlined"
+                  value={searchText}
                   onChange={handleSearchChange}
                   slotProps={{
                      input: {
@@ -176,6 +178,15 @@ export default function Drugs() {
                               <SearchIcon/>
                            </InputAdornment>
                         ),
+                        endAdornment: (
+                           <InputAdornment position="end">
+                              <Zoom in={Boolean(searchText)} style={{transitionDelay: searchText ? '500ms' : '0ms'}}>
+                                 <IconButton size="small" onClick={() => setSearchText('')}>
+                                    <ClearIcon fontSize="small"/>
+                                 </IconButton>
+                              </Zoom>
+                           </InputAdornment>
+                        )
                      }
                   }}
                />
