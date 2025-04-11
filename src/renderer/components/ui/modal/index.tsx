@@ -3,6 +3,7 @@ import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import {backdropClasses, Fade, Paper} from "@mui/material";
 import {ModalType} from "@redux/appActions/modalSlice";
 import Backdrop from "@mui/material/Backdrop";
+import {useCallback, useMemo} from "react";
 
 interface Props extends Omit<ModalProps, "open"> {
    open: ModalType | null;
@@ -28,7 +29,7 @@ const style = {
    boxShadow: 24,
    maxHeight: '80vh',
    overflowY: 'auto',
-   p: 4,
+   p: 3,
 };
 
 export default function Modal({open, maxWidth = 'sm', sx, children, persistent, ...props}: Props) {
@@ -37,9 +38,9 @@ export default function Modal({open, maxWidth = 'sm', sx, children, persistent, 
    const {show} = useAppSelector((state) => state.modal);
 
    // Resolve the maxWidth value
-   const resolvedMaxWidth = typeof maxWidth === 'string' ? maxWidthMap[maxWidth] || maxWidth : maxWidth;
+   const resolvedMaxWidth = useMemo(() => typeof maxWidth === 'string' ? maxWidthMap[maxWidth] || maxWidth : maxWidth, [maxWidth]);
 
-   const handleClose: ModalProps['onClose'] = (event, reason) => {
+   const handleClose = useCallback((event: Record<string, unknown>, reason: 'backdropClick' | 'escapeKeyDown') => {
       // If persistent and trying to close via backdrop click or escape key, prevent closing
       if (persistent && (reason === 'backdropClick' || reason === 'escapeKeyDown')) {
          return;
@@ -49,10 +50,10 @@ export default function Modal({open, maxWidth = 'sm', sx, children, persistent, 
       onClose?.(event, reason);
 
       // Close the modal (if not persistent or closing programmatically)
-      if (!persistent || reason !== 'backdropClick' && reason !== 'escapeKeyDown') {
+      if (!persistent || (reason !== 'backdropClick' && reason !== 'escapeKeyDown')) {
          closeModal();
       }
-   };
+   }, [persistent, onClose]);
 
    return (
       <MuiModal

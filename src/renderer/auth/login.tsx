@@ -25,7 +25,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import {loadingState} from "@redux/types";
 import {fetchUsers} from "@redux/slices/userSlice";
-import {useSnackbar} from "@components/ui/Snackbar";
+import {useSnackbar} from "@components/ui/snackbar";
 
 interface LocationState {
    from: string;

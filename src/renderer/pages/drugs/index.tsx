@@ -1,6 +1,6 @@
 import {Box, IconButton, InputAdornment, Paper, TextField, Zoom} from "@mui/material";
 import * as React from 'react';
-import {useMemo} from 'react';
+import {useCallback, useMemo} from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@src/renderer/components/ui/modal";
@@ -132,20 +132,20 @@ export default function Drugs() {
 
    const displayDrugs = useMemo(() => searchText ? filteredDrugs.map(result => result.item) : drugs, [filteredDrugs, drugs, searchText])
 
-   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+   const handleSearchChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
       const searchValue = event.target.value;
       setSearchText(searchValue);
       if (searchValue) {
          const drugResults = drugFuse.search(searchValue);
          setFilteredDrugs(drugResults);
       }
-   };
+   }, []);
 
 
-   const onRowClick = (params: { row: IDrug }) => {
+   const onRowClick = useCallback((params: { row: IDrug }) => {
       setActiveDrug(params.row);
       openModal('VIEW_DRUG');
-   };
+   }, []);
 
    return (
       <Container>
@@ -223,7 +223,7 @@ export default function Drugs() {
             title={activeDrug?.tradeName}>
             {
                isEdit ? <UpdateDrug isModal/> :
-                  <DrugDetailView setIsEdit={setIsEdit} drugId={activeDrug?.id as number}/>
+                  <DrugDetailView setIsEdit={setIsEdit} drug={activeDrug}/>
             }
          </Modal>
          <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>

@@ -7,9 +7,9 @@ import * as React from "react";
 const root = document.getElementById('root') as HTMLDivElement;
 
 createRoot(root).render(
-   // <React.StrictMode>
+   <React.StrictMode>
       <Provider store={store}>
          <Dispenser/>
       </Provider>
-   // </React.StrictMode>
+   </React.StrictMode>
 )
