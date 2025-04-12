@@ -128,7 +128,7 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                MuiButton: {
                   styleOverrides: {
                      root: {
-                        borderRadius: 6,
+                        borderRadius: 8,
                         textTransform: "inherit",
                      },
                   },
@@ -140,6 +140,13 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                      },
                   },
                },
+               MuiChip: {
+                  styleOverrides: {
+                     root: {
+                        borderRadius: 8
+                     }
+                  }
+               },
                MuiAutocomplete: {
                   defaultProps: {
                      filterSelectedOptions: true,
@@ -148,7 +155,7 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                   },
                   styleOverrides: {
                      root: {
-                        borderRadius: 6,
+                        borderRadius: 8,
                      },
                      listbox: {
                         backgroundColor: tokens.palette.background.tile,
@@ -159,7 +166,7 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                MuiOutlinedInput: {
                   styleOverrides: {
                      root: {
-                        borderRadius: 6,
+                        borderRadius: 8,
                      },
                   },
                },
@@ -186,7 +193,7 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                MuiPaper: {
                   styleOverrides: {
                      root: {
-                        borderRadius: '8px',
+                        borderRadius: 8,
                         border: `1px solid ${tokens.palette.divider}`,
                      }
                   }
@@ -223,7 +230,7 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                },
                "::-webkit-scrollbar-thumb": {
                   background: "#9f9f9f",
-                  borderRadius: 4,
+                  borderRadius: 8,
                },
 
                /* Hide number input spinner */

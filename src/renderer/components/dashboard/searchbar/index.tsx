@@ -1,4 +1,5 @@
 import * as React from "react";
+import {KeyboardEvent} from "react";
 import TextField from "@mui/material/TextField";
 import Autocomplete, {AutocompleteRenderGroupParams} from "@mui/material/Autocomplete";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -15,6 +16,7 @@ import {useAppSelector} from "@renderer/lib/redux-hooks";
 import Fuse from "fuse.js";
 import {PersonOutlineOutlined as PatientIcon, Search as SearchIcon} from "@mui/icons-material";
 import {useSearchHistory} from "@lib/hooks/useSearchHistory";
+import {Stack} from "@mui/material";
 
 // Interface for combined search results
 type SearchResult = {
@@ -32,7 +34,7 @@ export default function MainSearch() {
    const [value, setValue] = React.useState<SearchResult | null>(null);
    const [inputValue, setInputValue] = React.useState("");
    const [options, setOptions] = React.useState<SearchResult[]>([]);
-   const [searchType, setSearchType] = React.useState<"drugs" | "patients" | "all">("all");
+   const [searchType, setSearchType] = React.useState<"drug" | "patient" | "all">("all");
    const [open, setOpen] = React.useState(false);
 
    const loading = drugsStatus === "loading" || patientsStatus === "loading";
@@ -62,7 +64,7 @@ export default function MainSearch() {
    const getDefaultOptions = React.useCallback(() => {
       let defaultOptions: SearchResult[] = [];
 
-      if (searchType === "drugs" || searchType === "all") {
+      if (searchType === "drug" || searchType === "all") {
          const defaultDrugs = drugs.slice(0, 5).map((drug) => ({
             id: drug.id,
             label: `${drug.tradeName} (${drug.genericName})`,
@@ -72,7 +74,7 @@ export default function MainSearch() {
          defaultOptions = [...defaultOptions, ...defaultDrugs];
       }
 
-      if (searchType === "patients" || searchType === "all") {
+      if (searchType === "patient" || searchType === "all") {
          const defaultPatients = patients.slice(0, 5).map((patient) => ({
             id: patient.id,
             label: `${patient.prefix} ${patient.name}`,
@@ -104,7 +106,7 @@ export default function MainSearch() {
             let newOptions: SearchResult[] = [];
 
             // Search drugs if needed
-            if (searchType === "drugs" || searchType === "all") {
+            if (searchType === "drug" || searchType === "all") {
                const drugResults = drugFuse.search(inputValue, {limit: 30});
                const mappedDrugResults = drugResults.map((result) => ({
                   id: (result.item as IDrug).id,
@@ -116,7 +118,7 @@ export default function MainSearch() {
             }
 
             // Search patients if needed
-            if (searchType === "patients" || searchType === "all") {
+            if (searchType === "patient" || searchType === "all") {
                const patientResults = patientFuse.search(inputValue, {limit: 30});
                const mappedPatientResults = patientResults.map((result) => ({
                   id: (result.item as IPatient).id,
@@ -139,7 +141,7 @@ export default function MainSearch() {
    }, [inputValue, searchType, drugFuse, patientFuse, open, getDefaultOptions]);
 
    // Handle search type change
-   const handleTabChange = (_: unknown, newValue: "drugs" | "patients" | "all") => {
+   const handleTabChange = (_: unknown, newValue: "drug" | "patient" | "all") => {
       setSearchType(newValue);
       setInputValue(""); // Clear search when changing tabs
       setOptions([]);
@@ -186,6 +188,7 @@ export default function MainSearch() {
    // Group header rendering
    const renderGroup = (params: AutocompleteRenderGroupParams) => {
       const {group} = params;
+
       const icon = group === "drug" ? (
          <MedicationIcon fontSize="small"/>
       ) : (
@@ -194,15 +197,21 @@ export default function MainSearch() {
 
       return (
          <React.Fragment key={group}>
-            <Box sx={{p: 1, backgroundColor: "background.default"}}>
-               <Typography variant="overline" display="flex" alignItems="center">
-                  {icon}
-                  <Box component="span" sx={{ml: 1}}>
-                     {group === "drug" ? "Drugs" : "Patients"}
-                  </Box>
-               </Typography>
-            </Box>
-            <Divider/>
+            {
+               searchType === "all" && (
+                  <>
+                     <Box sx={{p: 1, backgroundColor: "background.default"}}>
+                        <Typography variant="overline" display="flex" alignItems="center">
+                           {icon}
+                           <Box component="span" sx={{ml: 1}}>
+                              {group === "drug" ? "Drugs" : "Patients"}
+                           </Box>
+                        </Typography>
+                     </Box>
+                     <Divider/>
+                  </>
+               )
+            }
             {params.children}
          </React.Fragment>
       );
@@ -219,43 +228,95 @@ export default function MainSearch() {
       }
    };
 
+
+   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      // Filter by type shortcuts
+      if (event.ctrlKey || event.metaKey) {
+         if (event.key === 'a') {
+            event.preventDefault();
+            setSearchType('all');
+         } else if (event.key === 'd') {
+            event.preventDefault();
+            setSearchType('drug');
+         } else if (event.key === 'p') {
+            event.preventDefault();
+            setSearchType('patient');
+         }
+      }
+
+      // Handle Tab key for navigating between filter chips when dropdown is open
+      if (event.key === 'Tab' && open) {
+         event.preventDefault();
+         if (event.shiftKey) {
+            // Shift+Tab navigates backwards through filter options
+            if (searchType === 'all') {
+               setSearchType('patient');
+            } else if (searchType === 'drug') {
+               setSearchType('all');
+            } else if (searchType === 'patient') {
+               setSearchType('drug');
+            }
+         } else {
+            // Tab navigates forward through filter options
+            if (searchType === 'all') {
+               setSearchType('drug');
+            } else if (searchType === 'drug') {
+               setSearchType('patient');
+            } else if (searchType === 'patient') {
+               setSearchType('all');
+            }
+         }
+      }
+   };
+
    return (
       <Box sx={{width: "100%"}}>
-         <Box sx={{mb: 2, display: "flex", gap: 1}}>
+         <Stack sx={{mb: 2}} spacing={2} direction="row">
             <Chip
-               label="All"
+               label="All (Ctrl+A)"
                icon={<SearchIcon/>}
                onClick={() => handleTabChange(null, "all")}
                color={searchType === "all" ? "primary" : "default"}
                clickable
-               sx={{borderRadius: 1}}
+               sx={{borderRadius: 2}}
             />
             <Chip
-               label="Drugs"
+               label="Drugs (Ctrl+D)"
                icon={<MedicationIcon/>}
-               onClick={() => handleTabChange(null, "drugs")}
-               color={searchType === "drugs" ? "primary" : "default"}
+               onClick={() => handleTabChange(null, "drug")}
+               color={searchType === "drug" ? "primary" : "default"}
                clickable
-               sx={{borderRadius: 1}}
+               sx={{borderRadius: 2}}
             />
             <Chip
-               label="Patients"
+               label="Patients (Ctrl+P)"
                icon={<PatientIcon/>}
-               onClick={() => handleTabChange(null, "patients")}
-               color={searchType === "patients" ? "primary" : "default"}
+               onClick={() => handleTabChange(null, "patient")}
+               color={searchType === "patient" ? "primary" : "default"}
                clickable
-               sx={{borderRadius: 1}}
+               sx={{borderRadius: 2}}
             />
-         </Box>
+         </Stack>
 
          <Autocomplete
             id="main-search"
             sx={{width: "100%"}}
+            slotProps={{
+               paper: {
+                  elevation: 2,
+               },
+               listbox: {
+                  sx: {
+                     maxHeight: 400,
+                  }
+               }
+            }}
             open={open}
             onOpen={() => setOpen(true)}
             onClose={() => setOpen(false)}
             value={value}
             onChange={handleSelectionChange}
+            onKeyDown={handleKeyDown}
             inputValue={inputValue}
             onInputChange={(_, newInputValue) => {
                setInputValue(newInputValue);

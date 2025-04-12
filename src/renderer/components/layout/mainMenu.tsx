@@ -1,4 +1,5 @@
 import * as React from 'react';
+import {useCallback} from 'react';
 import Button from '@mui/material/Button';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 import Grow from '@mui/material/Grow';
@@ -21,9 +22,9 @@ const PopperComponent = styled(Popper)(({theme}) => ({
    zIndex: theme.zIndex.mobileStepper,
    '& ul': {
       border: `1px solid ${theme.palette.divider}`,
-      borderRadius: 4,
+      borderRadius: 8,
       background: theme.palette.background.paper,
-      width: 240,
+      width: 250,
    },
 }));
 
@@ -48,11 +49,11 @@ export default function MainMenu(props: MegaMenuProps) {
    const [activeURL, setActiveURL] = React.useState(path.split('/')[1]);
    React.useEffect(() => setActiveURL(path.split('/')[1]), [path]);
 
-   const handleToggle = () => {
+   const handleToggle = useCallback(() => {
       setOpen((prev) => ({...prev, mainMenu: !prev.mainMenu}));
-   };
+   }, []);
 
-   const handleClose = (
+   const handleClose = useCallback((
       event: Event | React.SyntheticEvent,
       option?: { url: string; action: string }
    ) => {
@@ -70,18 +71,18 @@ export default function MainMenu(props: MegaMenuProps) {
          }
       }
       setOpen((prev) => ({...prev, mainMenu: false}));
-   };
+   }, []);
 
-   const handleListKeyDown = (event: React.KeyboardEvent) => {
+   const handleListKeyDown = useCallback((event: React.KeyboardEvent) => {
       if (event.key === 'Tab') {
          event.preventDefault();
          setOpen((prev) => ({...prev, mainMenu: false}));
       } else if (event.key === 'Escape') {
          setOpen((prev) => ({...prev, mainMenu: false}));
       }
-   };
+   }, []);
 
-   const handleMouseLeave = (event: React.MouseEvent) => {
+   const handleMouseLeave = useCallback((event: React.MouseEvent) => {
       if (
          anchorRef.current &&
          anchorRef.current.contains(event.target as HTMLElement)
@@ -90,7 +91,7 @@ export default function MainMenu(props: MegaMenuProps) {
       }
       setOpen((prev) => ({...prev, subMenu: ''}));
       setTimeout(() => setOpen((prev) => ({...prev, mainMenu: false})), 50);
-   };
+   }, [])
 
    // return focus to the button when we transitioned from !open -> open
    const prevOpen = React.useRef(open.mainMenu);

@@ -26,13 +26,16 @@ export default function CategoriesPicker(props: Props) {
       }
    }, []);
 
+
+   const category = useMemo(() => categories.find((category) => category.id === value) ?? null, [value]);
+
    return (
       <Autocomplete
          options={categories}
          autoHighlight
          autoSelect
          getOptionLabel={(option) => option.code}
-         value={categories.find((category) => category.id === value) ?? null}
+         value={category}
          onChange={(_, newValue) => {
             if (newValue) {
                if (onChange) {

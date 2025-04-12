@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useMemo} from 'react';
 import {Button, Paper} from '@mui/material';
 import {Link} from 'react-router-dom';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
@@ -23,7 +23,7 @@ interface NavigationProps {
 const Navigation = ({sysActStatus}: NavigationProps) => {
    const dispatch = useAppDispatch();
    const {user} = useAppSelector((state) => state.auth);
-   const isSuccess = user && sysActStatus;
+   const isSuccess = useMemo(() => user && sysActStatus, [user, sysActStatus]);
 
    return (
       <Paper

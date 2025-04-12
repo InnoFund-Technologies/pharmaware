@@ -12,6 +12,7 @@ import {
    ListItem,
    ListItemText,
    Paper,
+   Stack,
    Tab,
    Tabs,
    Tooltip,
@@ -66,7 +67,7 @@ const RecentSearches = () => {
    const renderSearchTiles = (searches: { id: number, timestamp: string; term: string }[], type: SearchType) => {
       return searches.length > 0 ? (
          <Box>
-            <Grid container spacing={2}>
+            <Grid container spacing={2} sx={{px: 2, pb: 2}}>
                {searches.map((search) => (
                   <Grid size={{xs: 12, sm: 6, md: 4}} key={search.id}>
                      <Paper
@@ -109,15 +110,6 @@ const RecentSearches = () => {
                   </Grid>
                ))}
             </Grid>
-            <Box sx={{mt: 2, display: "flex", justifyContent: "flex-end"}}>
-               <Button
-                  size="small"
-                  onClick={() => clearAllHistory(type)}
-                  startIcon={<ClearIcon/>}
-               >
-                  Clear All
-               </Button>
-            </Box>
          </Box>
       ) : (
          <Typography variant="body2" color="text.secondary" sx={{py: 2, textAlign: "center"}}>
@@ -128,12 +120,12 @@ const RecentSearches = () => {
 
    return (
       <Box sx={{width: "100%"}}>
-         <Box sx={{borderBottom: 1, borderColor: "divider"}}>
+         <Stack direction="row" justifyContent="space-between" sx={{borderBottom: 1, height: 'fit-content',pr: 2, borderColor: "divider"}}>
             <Tabs
                value={tabValue}
                onChange={handleTabChange}
                aria-label="recent searches tabs"
-               variant="fullWidth"
+               variant="standard"
             >
                <Tab
                   icon={<MedicationIcon fontSize="small"/>}
@@ -151,7 +143,16 @@ const RecentSearches = () => {
                   label="Pages"
                />
             </Tabs>
-         </Box>
+            <Box sx={{display: "flex", alignItems: "center"}}>
+               <Button
+                  size="small"
+                  onClick={() => clearAllHistory((['drugs', 'patients', 'pages'] as SearchType[])[tabValue])}
+                  startIcon={<ClearIcon/>}
+               >
+                  Clear All
+               </Button>
+            </Box>
+         </Stack>
          <TabPanel value={tabValue} index={0}>
             {renderSearchTiles(searchHistory.drugs, "drugs")}
          </TabPanel>
@@ -201,7 +202,7 @@ const Main = () => {
                      </Typography>
                   </Box>
 
-                  <Paper variant="outlined" sx={{borderRadius: 1, mb: 1}}>
+                  <Paper elevation={3}>
                      <RecentSearches/>
                   </Paper>
                </DashboardCard>

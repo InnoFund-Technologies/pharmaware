@@ -2,7 +2,7 @@ import * as React from "react";
 import {Box, Button, ButtonGroup, IconButton, Stack, styled, Typography,} from "@mui/material";
 import {ArrowBack, CloseSharp, MaximizeSharp} from "@mui/icons-material";
 import {red} from "@mui/material/colors";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useLocation} from "react-router-dom";
 
 const CustomButton = styled(Button)(() => ({
    borderRadius: 0,
@@ -20,6 +20,7 @@ const CustomButton = styled(Button)(() => ({
 
 export default function Frame({sysActStatus}: { sysActStatus: boolean }) {
    const navigate = useNavigate();
+   const location = useLocation();
    const [isMaximized, setIsMaximized] = React.useState(false);
 
    React.useEffect(() => {
@@ -37,6 +38,13 @@ export default function Frame({sysActStatus}: { sysActStatus: boolean }) {
          window.removeEventListener("resize", checkMaximized);
       };
    }, []);
+
+   const validatePage = (): boolean => {
+      if (location.pathname === "/login") {
+         return true
+      }
+      return !sysActStatus;
+   };
 
    return (
       <Box sx={{height: 34}}>
@@ -68,7 +76,7 @@ export default function Frame({sysActStatus}: { sysActStatus: boolean }) {
                      margin: ({spacing}) => spacing(0, 1),
                   }}
                   onClick={() => navigate(-1)}
-                  disabled={sysActStatus}
+                  disabled={validatePage()}
                >
                   <ArrowBack/>
                </IconButton>

@@ -25,7 +25,7 @@ export default function ActivationStatus() {
       >
         <Grid container p={2}>
           <Grid size={4}>
-            <Typography variant="h6">Dispenseware is not activated!</Typography>
+            <Typography variant="h6">Dispenser is not activated!</Typography>
             <Typography variant="body2" color="text.secondary">
               Please add a valid licence to activate
             </Typography>

@@ -1,6 +1,6 @@
 import {Box, Chip, Divider, Stack, Typography} from "@mui/material";
 import * as React from "react";
-import dayjs from "dayjs"; // Import dayjs
+import dayjs from "dayjs";
 import MedicationIcon from '@mui/icons-material/Medication';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import LocalPharmacyIcon from '@mui/icons-material/LocalPharmacy';
