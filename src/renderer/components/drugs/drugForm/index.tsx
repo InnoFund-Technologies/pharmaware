@@ -1,14 +1,14 @@
 import * as React from 'react';
-import {FormEvent, useEffect, useState} from 'react';
-import {Alert, Box, Collapse, Grid} from '@mui/material';
-import {IDrug, IDrugPrice, IDrugStrength, IUnit} from '@src/types';
-import DrugHeader from './drugHeader';
-import BasicInfoForm from './basicInfoForm';
-import SpecificationsForm from './specificationsForm';
-import TabsWithNavigation, {TabPanel} from './tabsWithNavigation';
-import {StrengthsTab} from './strengthsTab';
-import {PricesTab} from './pricesTab';
-import {useSnackbar} from "@components/ui/Snackbar";
+import {FormEvent, useState} from 'react';
+import {Box, Grid, Paper, Typography} from '@mui/material';
+import {IDrug, IDrugPrice, IDrugStrength, IUnit} from "@src/types";
+import DrugHeader from "@components/drugs/drugForm/drugHeader";
+import SpecificationsForm from "@components/drugs/drugForm/specificationsForm";
+import BasicInfoForm from "@components/drugs/drugForm/basicInfoForm";
+import {useSnackbar} from "@components/ui/snackbar";
+import TabsWithNavigation, {TabPanel} from "@components/drugs/drugForm/tabsWithNavigation";
+import {StrengthsTab} from "@components/drugs/drugForm/strengthsTab";
+import {PricesTab} from "@components/drugs/drugForm/pricesTab";
 
 interface DrugEditFormProps {
    drug: Partial<IDrug> | null;
@@ -17,44 +17,32 @@ interface DrugEditFormProps {
    onCancel: () => void;
 }
 
-export default function DrugForm({drug, units, onSubmit, onCancel}: DrugEditFormProps) {
+export default function DrugForm(
+   {
+      drug,
+      units,
+      onSubmit,
+      onCancel
+   }: DrugEditFormProps) {
    const isNewDrug = !drug;
+   const snackbar = useSnackbar();
+
    const [formData, setFormData] = useState<IDrug | null>(drug ? {...drug} as IDrug : null);
    const [originalData, setOriginalData] = useState<IDrug | null>(drug ? {...drug} as IDrug : null);
    const [modifiedFields, setModifiedFields] = useState<Set<string>>(new Set());
-   const [errors, setErrors] = useState<Record<keyof IDrug, string> | null>(null);
-   const [submitError, setSubmitError] = useState('');
-   const [strengths, setStrengths] = useState<IDrugStrength[]>(drug?.strength || []);
-   const [originalStrengths, setOriginalStrengths] = useState<IDrugStrength[]>(drug?.strength || []);
+   const [errors, setErrors] = useState<Record<keyof IDrug, string>>()
    const [isStrengthsModified, setIsStrengthsModified] = useState(false);
+   const [strength, setStrengths] = useState<IDrugStrength[]>(drug?.strength || []);
    const [prices, setPrices] = useState<IDrugPrice[]>(drug?.prices || []);
-   const [originalPrices, setOriginalPrices] = useState<IDrugPrice[]>(drug?.prices || []);
    const [isPricesModified, setIsPricesModified] = useState(false);
-   const snackbar = useSnackbar()
 
-   useEffect(() => {
-      if (drug) {
-         setFormData({...drug} as IDrug);
-         setOriginalData({...drug} as IDrug);
-         setStrengths(drug.strength || []);
-         setOriginalStrengths(drug.strength || []);
-         setPrices(drug.prices || []);
-         setOriginalPrices(drug.prices || []);
-      }
-   }, [drug]);
-
-   useEffect(() => {
-      setIsStrengthsModified(JSON.stringify(strengths) !== JSON.stringify(originalStrengths));
-   }, [strengths, originalStrengths]);
-
-   useEffect(() => {
-      setIsPricesModified(JSON.stringify(prices) !== JSON.stringify(originalPrices));
-   }, [prices, originalPrices]);
-
+   // Submit form with only modified fields
    const handleSubmit = (e: FormEvent) => {
       e.preventDefault();
+
       if (!formData) return;
 
+      // Create partial data object with only modified fields
       let updatedData: IDrug = {} as IDrug;
 
       // For basic fields
@@ -77,120 +65,139 @@ export default function DrugForm({drug, units, onSubmit, onCancel}: DrugEditForm
          }
       });
 
-      if (isStrengthsModified) updatedData.strength = strengths;
-      if (isPricesModified) updatedData.prices = prices;
-      if (!isNewDrug && drug?.id) updatedData.id = drug.id;
+      // For strength and prices - only include if modified
+      if (isStrengthsModified) {
+         updatedData.strength = strength as IDrugStrength[];
+      }
 
+      if (isPricesModified) {
+         updatedData.prices = prices;
+      }
+
+      // Always include ID for updates
+      if (!isNewDrug && drug?.id) {
+         updatedData.id = drug.id;
+      }
+
+      // Only submit if there are changes
       if (isNewDrug || modifiedFields.size > 0 || isStrengthsModified || isPricesModified) {
          onSubmit(updatedData)
-            .then((res) => {
+            .then(res => {
                if (res.status === 200) {
                   snackbar.success('Drug updated successfully.');
+                  // Reset tracking on successful submit
                   if (!isNewDrug) {
                      setModifiedFields(new Set());
                      setIsStrengthsModified(false);
                      setIsPricesModified(false);
+
+                     // Update original data with new values
                      setOriginalData({...formData});
-                     setOriginalStrengths([...strengths]);
-                     setOriginalPrices([...prices]);
-                  } else {
-                     setFormData(null);
-                     setOriginalData(null);
-                     setStrengths([]);
-                     setOriginalStrengths([]);
-                     setPrices([]);
-                     setOriginalPrices([]);
-                     setModifiedFields(new Set());
-                     setIsStrengthsModified(false);
-                     setIsPricesModified(false);
-                     setErrors(null);
-                     setSubmitError('');
+                     // For new drug, clear form
+                     clearForm();
                   }
                }
             })
             .catch((error) => {
-               if (error.message) setSubmitError(error.message);
-               setErrors(
-                  error.details?.reduce(
-                     (acc: { [x: string]: string }, error: { message: string; field: string }) => {
-                        acc[error.field] = error.message;
-                        return acc;
-                     },
-                     {}
-                  )
-               );
+               if (error.message) {
+                  snackbar.error(error.message);
+               }
+               setErrors(error.details?.reduce((acc: { [x: string]: string; }, error: {
+                  message: string;
+                  field: string
+               }) => {
+                  acc[error.field] = error.message;
+                  return acc;
+               }, {}));
             });
       } else {
-         setSubmitError('No changes detected');
+         // No changes made
+         snackbar.info('No changes detected, skipping submit');
       }
+   };
+
+   // Clear form function
+   const clearForm = () => {
+      setFormData(null);
+      setOriginalData(null);
+      setStrengths([]);
+      setPrices([]);
+      setModifiedFields(new Set());
+      setIsStrengthsModified(false);
+      setIsPricesModified(false);
+      setErrors(undefined);
    };
 
    return (
       <Box component="form" onSubmit={handleSubmit}>
+         {/* Drug Header with Action Buttons */}
          <DrugHeader
-            isNewDrug={isNewDrug}
-            tradeName={drug?.tradeName}
-            modifiedFields={modifiedFields}
-            isStrengthsModified={isStrengthsModified}
+            drug={drug}
             isPricesModified={isPricesModified}
+            isStrengthsModified={isStrengthsModified}
+            modifiedFields={modifiedFields}
             onCancel={onCancel}
          />
-         {submitError && (
-            <Collapse in={Boolean(submitError)}>
-               <Alert sx={{mb: 2}} severity="error">
-                  {submitError}.
-               </Alert>
-            </Collapse>
-         )}
+
          <Grid container spacing={4}>
+            {/* Basic Information */}
             <Grid size={{xs: 12, md: 9}}>
                <BasicInfoForm
-                  formData={formData}
-                  errors={errors}
-                  isNewDrug={isNewDrug}
                   originalData={originalData}
+                  formData={formData}
                   setFormData={setFormData}
                   setErrors={setErrors}
                   setModifiedFields={setModifiedFields}
-                  setSubmitError={setSubmitError}
+                  errors={errors}
+                  isNewDrug={!!drug}
                />
             </Grid>
+            {/* Right Column */}
             <Grid size={{xs: 12, md: 3}}>
                <SpecificationsForm
                   formData={formData}
-                  originalData={originalData}
                   setFormData={setFormData}
+                  originalData={originalData}
                   setModifiedFields={setModifiedFields}
                />
             </Grid>
             <Grid size={{xs: 12}}>
-               <TabsWithNavigation
-                  tabs={[
-                     {name: 'Strengths', id: 'strengths'},
-                     {name: 'Prices', id: 'prices'},
-                  ]}
-               >
+               {/* Tabs Section */}
+               <TabsWithNavigation tabs={[{name: 'Strength', id: '1'}, {name: 'Prices', id: '2'}]}>
                   <TabPanel index={0}>
                      <StrengthsTab
-                        strengths={strengths}
+                        strengths={strength}
                         setStrengths={setStrengths}
                         units={units}
-                        isStrengthsModified={isStrengthsModified}
-                     />
+                        isStrengthsModified={isStrengthsModified}/>
                   </TabPanel>
                   <TabPanel index={1}>
                      <PricesTab
                         prices={prices}
                         setPrices={setPrices}
-                        strengths={strengths}
+                        strengths={strength}
                         units={units}
-                        formData={formData}
-                        drug={drug}
-                     />
+                        formData={formData} drug={drug}/>
                   </TabPanel>
                </TabsWithNavigation>
             </Grid>
          </Grid>
+
+         {/* Debug information - can be removed in production */}
+         {!isNewDrug && (
+            <Paper elevation={1} sx={{mt: 3, p: 2, display: 'none'}}>  {/* Set display to 'block' for debugging */}
+               <Typography variant="h6">Modified Fields</Typography>
+               <Typography variant="body2">
+                  {Array.from(modifiedFields).join(', ') || 'No fields modified'}
+               </Typography>
+               <Typography variant="body2" mt={1}>
+                  Strengths modified: {isStrengthsModified ? 'Yes' : 'No'}
+               </Typography>
+               <Typography variant="body2">
+                  Prices modified: {isPricesModified ? 'Yes' : 'No'}
+               </Typography>
+            </Paper>
+         )}
       </Box>
    );
 }

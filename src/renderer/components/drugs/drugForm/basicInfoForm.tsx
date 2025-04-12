@@ -9,13 +9,12 @@ import dayjs from 'dayjs';
 
 interface Props {
    formData: IDrug | null;
-   errors: Record<keyof IDrug, string> | null;
+   errors?: Record<keyof IDrug, string>;
    isNewDrug: boolean;
    originalData: IDrug | null;
    setFormData: Dispatch<SetStateAction<IDrug | null>>;
-   setErrors: Dispatch<SetStateAction<Record<keyof IDrug, string> | null>>;
+   setErrors: Dispatch<SetStateAction<Record<keyof IDrug, string> | undefined>>;
    setModifiedFields: Dispatch<SetStateAction<Set<string>>>;
-   setSubmitError: (error: string) => void;
 }
 
 export default function BasicInfoForm(
@@ -27,8 +26,8 @@ export default function BasicInfoForm(
       setFormData,
       setErrors,
       setModifiedFields,
-      setSubmitError,
    }: Props) {
+
    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const {name, value} = e.target;
       setFormData(formData && {...formData, [name]: value});
@@ -42,7 +41,6 @@ export default function BasicInfoForm(
          });
       }
       setErrors((prev) => prev && {...prev, [name]: ''});
-      setSubmitError('');
    };
 
    const handleDateChange = (name: string) => (date: dayjs.Dayjs | null) => {

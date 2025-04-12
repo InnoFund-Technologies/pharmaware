@@ -113,7 +113,7 @@ const columns: GridColDef<IDrug>[] = [
 ];
 
 export default function Drugs() {
-   const [activeDrug, setActiveDrug] = React.useState<IDrug>();
+   const [activeDrug, setActiveDrug] = React.useState<IDrug | null>(null);
    const [isEdit, setIsEdit] = React.useState(false);
    const [filteredDrugs, setFilteredDrugs] = React.useState<FuseResult<IDrug>[]>([]);
    const [searchText, setSearchText] = React.useState('');
@@ -222,12 +222,13 @@ export default function Drugs() {
             }}
             title={activeDrug?.tradeName}>
             {
-               isEdit ? <UpdateDrug isModal/> :
+               isEdit ?
+                  <UpdateDrug isModal drug={activeDrug}/> :
                   <DrugDetailView setIsEdit={setIsEdit} drug={activeDrug}/>
             }
          </Modal>
          <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>
-            <UpdateDrug isModal/>
+            <UpdateDrug isModal drug={null}/>
          </Modal>
       </Container>
    );

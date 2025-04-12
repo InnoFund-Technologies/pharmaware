@@ -1,32 +1,42 @@
 import * as React from "react";
-import {MemoryRouter} from "react-router-dom";
+import { useRef } from "react";
+import { MemoryRouter } from "react-router-dom";
 import Frame from "@renderer/layout/Frame";
 import Theme from "@renderer/theme";
 import Spinner from "@components/spinner";
 import Router from "@renderer/routes";
 import Navigation from "@components/layout/navigation";
-import {useAppSelector} from "@lib/redux-hooks";
-import {LocalizationProvider} from "@mui/x-date-pickers";
-import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
+import { useAppSelector } from "@lib/redux-hooks";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import ErrorBoundary from "@components/errorBoundary";
 import StatusBar from "@components/layout/statusBar";
-import {SnackbarProvider} from "@components/ui/Snackbar";
+import { SnackbarProvider } from "@components/ui/snackbar";
 
 const Dispenser = () => {
-   const {user} = useAppSelector((state) => state.auth);
+   // Initialize renderCount with useRef to persist across renders
+   const renderCount = useRef(0);
+
+   // Increment renderCount on every render
+   renderCount.current++;
+
+   const { user } = useAppSelector((state) => state.auth);
+
+   // Log renderCount (optional: you can conditionally log or use useEffect)
+   console.log("renderCount", renderCount.current);
 
    return (
       <MemoryRouter>
          <Theme>
             <ErrorBoundary>
                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <Frame sysActStatus={!!user}/>
-                  <Navigation sysActStatus={!!user}/>
-                  <React.Suspense fallback={<Spinner/>}>
-                     <Router/>
+                  <Frame sysActStatus={!!user} />
+                  <Navigation sysActStatus={!!user} />
+                  <React.Suspense fallback={<Spinner />}>
+                     <Router />
                   </React.Suspense>
-                  <SnackbarProvider/>
-                  <StatusBar authenticated={!!user}/>
+                  <SnackbarProvider />
+                  <StatusBar authenticated={!!user} />
                </LocalizationProvider>
             </ErrorBoundary>
          </Theme>

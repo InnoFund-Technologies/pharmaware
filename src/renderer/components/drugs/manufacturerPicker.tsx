@@ -15,20 +15,11 @@ interface Props {
 
 export default function ManufacturerPicker(props: Props) {
    const {error, value = [], onChange} = props;
-   const [selected, setSelected] = React.useState<IManufacturer[]>([]);
+   const [selected, setSelected] = React.useState<IManufacturer[]>(value);
    const dispatch = useAppDispatch();
    const {manufacturers, status} = useAppSelector((state) => state.manufacturers);
 
    const isLoading = useMemo(() => status === loadingState.loading, [status]);
-
-   useEffect(() => {
-      const normalizedValue = value.map(val =>
-         manufacturers.find(m => m.id === val.id) || val
-      );
-
-      setSelected(normalizedValue);
-
-   }, [value, manufacturers]);
 
    useEffect(() => {
       if (status !== loadingState.succeeded) {

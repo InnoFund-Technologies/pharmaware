@@ -1,5 +1,5 @@
 import {ChangeEvent, Dispatch, SetStateAction} from 'react';
-import {FormControl, FormControlLabel, FormGroup, FormLabel, Paper, Switch} from '@mui/material';
+import {Button, Checkbox, FormControl, FormControlLabel, FormGroup, FormLabel, Paper} from '@mui/material';
 import {IDrug} from '@src/types';
 
 interface Props {
@@ -9,13 +9,9 @@ interface Props {
    setModifiedFields: Dispatch<SetStateAction<Set<string>>>;
 }
 
-export default function SpecificationsForm(
-   {
-      formData,
-      originalData,
-      setFormData,
-      setModifiedFields,
-   }: Props) {
+export default function SpecificationsForm(props: Props) {
+   const {formData, originalData, setFormData, setModifiedFields} = props;
+
    const handleCheckboxChange = (event: ChangeEvent<HTMLInputElement>) => {
       const {name, checked} = event.target;
 
@@ -39,9 +35,9 @@ export default function SpecificationsForm(
             <FormGroup>
                <FormControlLabel
                   control={
-                     <Switch
+                     <Checkbox
                         name="negativeDispense"
-                        checked={formData?.negativeDispense ?? false}
+                        checked={!!formData?.negativeDispense}
                         onChange={handleCheckboxChange}
                      />
                   }
@@ -49,22 +45,24 @@ export default function SpecificationsForm(
                />
                <FormControlLabel
                   control={
-                     <Switch
+                     <Checkbox
                         name="hasPrePacks"
-                        checked={formData?.hasPrePacks ?? false}
+                        checked={!!formData?.hasPrePacks}
                         onChange={handleCheckboxChange}
                      />
                   }
                   label="Has pre-packs"
                />
-               <FormControlLabel
-                  control={
-                     <Switch name="isActive" checked={formData?.isActive ?? false} onChange={handleCheckboxChange}/>
-                  }
-                  label="Deactivate"
-               />
             </FormGroup>
          </FormControl>
+         <Button
+            variant="outlined"
+            onClick={() => handleCheckboxChange({
+               target: {
+                  name: 'isActive',
+                  checked: !formData?.isActive,
+               }
+            } as ChangeEvent<HTMLInputElement>)}>{formData?.isActive ? 'Deactivate drug' : 'Activate drug'}</Button>
       </Paper>
    );
 }

@@ -6,18 +6,13 @@
   <component name="ChangeListManager">
     <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="Vite">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/app.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/app.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/auth/login.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/auth/login.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugDetailView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugDetailView.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/basicInfoForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/basicInfoForm.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/drugHeader.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/drugHeader.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/specificationsForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/drugForm/specificationsForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/ui/Snackbar/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/ui/snackbar/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/ui/modal/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/ui/modal/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/manufacturerPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/manufacturerPicker.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/layout/dispenser.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/layout/dispenser.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/lib/redux-hooks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/lib/redux-hooks.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/pages/drugs/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/drugs/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/pages/drugs/updateDrug.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/drugs/updateDrug.tsx" afterDir="false" />
     </list>
@@ -229,7 +224,7 @@
       <workItem from="1744226253663" duration="8415000" />
       <workItem from="1744311408185" duration="13731000" />
       <workItem from="1744360549796" duration="28611000" />
-      <workItem from="1744395031723" duration="17153000" />
+      <workItem from="1744395031723" duration="20329000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />

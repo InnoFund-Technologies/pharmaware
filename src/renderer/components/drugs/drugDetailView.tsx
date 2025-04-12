@@ -1,4 +1,5 @@
 import * as React from 'react';
+import {useCallback} from 'react';
 import {
    Box,
    Button,
@@ -13,59 +14,41 @@ import {
    Tabs,
    Typography
 } from '@mui/material';
-import {useAppDispatch, useAppSelector} from "@lib/redux-hooks";
-import {fetchDrug, updateDrug} from "@redux/slices/drugs/drugSlice";
+import {useAppDispatch} from "@lib/redux-hooks";
+import {updateDrug} from "@redux/slices/drugs/drugSlice";
 import Chip from "@mui/material/Chip";
+import dayjs from "dayjs";
+import {IDrug} from "@src/types";
 
 interface Props {
-   drugId: number;
+   drug: IDrug | null;
    setIsEdit: (isEdit: boolean) => void;
 }
 
 const DrugViewPage = (props: Props) => {
    const [tabValue, setTabValue] = React.useState(0);
    const dispatch = useAppDispatch();
-   const {drugId, setIsEdit} = props;
+   const {drug, setIsEdit} = props;
    const [loading, setLoading] = React.useState(false);
-   const {drug} = useAppSelector((state) => state.drug)
    const [deactivated, setDeactivated] = React.useState(!drug?.isActive);
    const handleTabChange = (_: unknown, newValue: React.SetStateAction<number>) => {
       setTabValue(newValue);
    };
 
-   React.useEffect(() => {
-      if (drugId === drug?.id) return;
-      dispatch(fetchDrug(drugId))
-   }, [drugId])
-
-   // Format the date for display
-   const formatDate = (dateString?: string | Date) => {
-      if (!dateString) return 'Not specified';
-      try {
-         return new Date(dateString).toLocaleDateString();
-      } catch (e) {
-         return 'Invalid date';
-      }
-   };
-
-   // Handle edit button click
-   const handleEdit = () => {
-      setIsEdit(true);
-   };
 
    // Handle deactivate button click
-   const handleDeactivate = async () => {
+   const handleDeactivate = useCallback(async () => {
       setLoading(true);
       try {
          const update = await dispatch(updateDrug({
-            id: drugId,
+            id: drug?.id,
             isActive: false
          })).unwrap();
          setDeactivated(!update.isActive)
       } finally {
          setLoading(false);
       }
-   };
+   }, [dispatch]);
 
    return (
       <Box>
@@ -81,7 +64,7 @@ const DrugViewPage = (props: Props) => {
                   <Button
                      variant="outlined"
                      color="primary"
-                     onClick={handleEdit}
+                     onClick={() => setIsEdit(true)}
                   >
                      Edit
                   </Button>
@@ -154,7 +137,7 @@ const DrugViewPage = (props: Props) => {
                         Date Registered
                      </Typography>
                      <Typography variant="body1">
-                        {formatDate(drug?.dateRegistered)}
+                        {dayjs(drug?.dateRegistered).format('D MMMM YYYY')}
                      </Typography>
                   </Grid>
                   <Grid size={{xs: 12, md: 6}}>
@@ -162,7 +145,7 @@ const DrugViewPage = (props: Props) => {
                         Expiry Date
                      </Typography>
                      <Typography variant="body1">
-                        {formatDate(drug?.expiryDate)}
+                        {dayjs(drug?.expiryDate).format('D MMMM YYYY')}
                      </Typography>
                   </Grid>
 
@@ -239,7 +222,7 @@ const DrugViewPage = (props: Props) => {
                                     Effective Date
                                  </Typography>
                                  <Typography variant="body1">
-                                    {formatDate(drug.prices[0].effectiveDate)}
+                                    {dayjs(drug.prices[0].effectiveDate).format('D MMMM YYYY')}
                                  </Typography>
                               </Grid>
                            </Grid>
@@ -275,13 +258,12 @@ const DrugViewPage = (props: Props) => {
                            control={<Checkbox checked={drug?.hasPrePacks ?? false} readOnly size="small"/>}
                            label={<Typography variant="body2">Dispense as pack</Typography>}
                         />
-
                         {/* Inventory Section */}
                         <Typography variant="body2" color="textSecondary" sx={{mt: 2}}>
                            Current Quantity
                         </Typography>
                         <Typography variant="body1">
-                           {drug?.quantity?.toString() || '0'}
+                           {drug?.quantity}
                         </Typography>
                      </Stack>
                   </Paper>
@@ -419,7 +401,7 @@ const DrugViewPage = (props: Props) => {
                {tabValue === 2 && (
                   <Box>
                      <Typography variant="subtitle2" sx={{mb: 2}}>
-                        STRENGTH INFORMATION
+                        Strength information
                      </Typography>
 
                      {drug?.strength && drug.strength.length > 0 ? (
@@ -474,7 +456,7 @@ const DrugViewPage = (props: Props) => {
                {tabValue === 3 && (
                   <Box>
                      <Typography variant="subtitle2" sx={{mb: 2}}>
-                        PRICE HISTORY
+                        Price history
                      </Typography>
 
                      {drug?.prices && drug.prices.length > 0 ? (
@@ -503,7 +485,7 @@ const DrugViewPage = (props: Props) => {
                                           Effective Date
                                        </Typography>
                                        <Typography variant="body1">
-                                          {formatDate(price.effectiveDate)}
+                                          {dayjs(price.effectiveDate).format('D MMMM YYYY')}
                                        </Typography>
                                     </Grid>
                                     <Grid size={{xs: 3}}>
