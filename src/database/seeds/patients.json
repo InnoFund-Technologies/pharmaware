@@ -23,21 +23,6 @@
     "nextOfKin": {
       "name": "Jane Doe",
       "telephone": "+1234567891"
-    },
-    "medicalRecord": {
-      "id": 1,
-      "weight": 75.5,
-      "height": 175.0,
-      "medicalAidNumber": "MA123456",
-      "bloodPressure": "120/80 mmHg",
-      "notes": "No known allergies",
-      "lastVisit": "2025-03-21T00:00:00Z",
-      "patientId": 1,
-      "physicianId": 1
-    },
-    "account": {
-      "balance": 150.00,
-      "status": "Active"
     }
   },
   {
@@ -64,21 +49,6 @@
     "nextOfKin": {
       "name": "Bob Smith",
       "telephone": "+1987654322"
-    },
-    "medicalRecord": {
-      "id": 2,
-      "weight": 60.0,
-      "height": 165.0,
-      "medicalAidNumber": "MA789012",
-      "bloodPressure": "115/75 mmHg",
-      "notes": "Allergic to penicillin",
-      "lastVisit": "2025-03-21T00:00:00Z",
-      "patientId": 2,
-      "physicianId": 2
-    },
-    "account": {
-      "balance": 0.00,
-      "status": "Active"
     }
   },
   {
@@ -102,22 +72,7 @@
         "state": "IL"
       }
     ],
-    "nextOfKin": null,
-    "medicalRecord": {
-      "id": 3,
-      "weight": 82.3,
-      "height": 180.0,
-      "medicalAidNumber": "MA345678",
-      "bloodPressure": "140/90 mmHg",
-      "notes": "Hypertension",
-      "lastVisit": "2025-03-21T00:00:00Z",
-      "patientId": 3,
-      "physicianId": 1
-    },
-    "account": {
-      "balance": 75.50,
-      "status": "Active"
-    }
+    "nextOfKin": null
   },
   {
     "prefix": "Mrs",
@@ -143,21 +98,6 @@
     "nextOfKin": {
       "name": "Mark Brown",
       "telephone": "+1777888000"
-    },
-    "medicalRecord": {
-      "id": 4,
-      "weight": 68.0,
-      "height": 160.0,
-      "medicalAidNumber": "MA901234",
-      "bloodPressure": "130/85 mmHg",
-      "notes": "Diabetes Type 2",
-      "lastVisit": "2025-03-21T00:00:00Z",
-      "patientId": 4,
-      "physicianId": 3
-    },
-    "account": {
-      "balance": 200.00,
-      "status": "Overdue"
     }
   },
   {
@@ -184,21 +124,6 @@
     "nextOfKin": {
       "name": "Maria Rivera",
       "telephone": "+1555666888"
-    },
-    "medicalRecord": {
-      "id": 5,
-      "weight": 70.0,
-      "height": 170.0,
-      "medicalAidNumber": "MA567890",
-      "bloodPressure": "125/80 mmHg",
-      "notes": "Asthma",
-      "lastVisit": "2025-03-21T00:00:00Z",
-      "patientId": 5,
-      "physicianId": 2
-    },
-    "account": {
-      "balance": 50.00,
-      "status": "Active"
     }
   }
 ]

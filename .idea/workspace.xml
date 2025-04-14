@@ -5,18 +5,56 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c29d7145-9182-4113-aaad-c51dfe723c67" name="Changes" comment="Vite">
-      <change afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/searchbar/g" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/database/seeds/cities.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/database/seeds/countries.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/patients/createPatient.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/patients/physicianPicker.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/pickers/listPicker.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/pickers/worldCitiesPicker.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/components/ui/select/index.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/redux/slices/patients/physiciansSlice.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/redux/slices/worldCities/citiesSlice.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/renderer/redux/slices/worldCities/countriesSlice.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/drugs/middleware/manufacturerMiddleware.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/patients/controllers/getPhysicians.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/controllers/createCity.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/controllers/createCountry.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/controllers/getCities.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/controllers/getCountries.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/middleware/cityMiddleware.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/middleware/countryMiddleware.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/middleware/handleValidatorError.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/routes.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/server/features/worldcities/service/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/81080b63-1dd8-4e7f-9f77-39c3ba03e4f5.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/81080b63-1dd8-4e7f-9f77-39c3ba03e4f5.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/81080b63-1dd8-4e7f-9f77-39c3ba03e4f5/storage_v2/_src_/database/pharmaware.eq9Vxg/schema/public.abK9xQ.meta" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/81080b63-1dd8-4e7f-9f77-39c3ba03e4f5/storage_v2/_src_/database/pharmaware.eq9Vxg/schema/public.abK9xQ.meta" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/dashboard/notice/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/notice/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/dashboard/searchbar/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/dashboard/searchbar/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/drugs/categoriesPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/drugs/categoriesPicker.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/mainMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/mainMenu.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/navigation.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/navigation.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/statusBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/statusBar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/components/layout/subMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/components/layout/subMenu.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/layout/Frame.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/layout/Frame.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/dashboard/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/schema.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/database/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/database/seeds/patients.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/database/seeds/patients.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/lib/redux-hooks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/lib/redux-hooks.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/pages/patients/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/pages/patients/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/renderer/redux/rootReducer.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/redux/rootReducer.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/renderer/theme/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/renderer/theme/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/auth/service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/auth/service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/middleware/dosageMiddleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/middleware/dosageMiddleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DosageService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DosageService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/DrugService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/drugs/services/ManufacturerService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/drugs/services/ManufacturerService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/patients/controllers/createPatient.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/patients/controllers/createPatient.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/patients/middleware/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/patients/middleware/middleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/patients/middleware/physicianMiddleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/patients/middleware/physicianMiddleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/patients/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/patients/routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/patients/services/patientService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/patients/services/patientService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/patients/services/physicianService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/patients/services/physicianService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/users/controllers/getUser.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/users/controllers/getUser.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/users/services/roleService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/users/services/roleService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/users/services/userService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/users/services/userService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/users/validators/roleValidator.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/users/validators/roleValidator.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/features/users/validators/userValidator.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/features/users/validators/userValidator.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/server/routes/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/server/routes/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/types/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/index.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,8 +64,9 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="TypeScript File" />
+        <option value="tsconfig.json" />
         <option value="TypeScript JSX File" />
+        <option value="TypeScript File" />
       </list>
     </option>
   </component>
@@ -57,7 +96,7 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/tatenda/projects/pharmaware/src/assets/fonts&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/tatenda/projects/pharmaware/src/database/seeds&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -85,18 +124,19 @@
 }</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/database/seeds" />
       <recent name="$PROJECT_DIR$/src/assets/fonts" />
       <recent name="$PROJECT_DIR$/src/assets" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/server/features/worldcities/controllers" />
       <recent name="$PROJECT_DIR$/src/renderer/redux" />
       <recent name="$PROJECT_DIR$/src/assets/fonts" />
       <recent name="$PROJECT_DIR$/src/renderer/redux/slices/patients" />
       <recent name="$PROJECT_DIR$/src/server/features/patients/services" />
-      <recent name="$PROJECT_DIR$/src/server/features/users/services" />
     </key>
   </component>
-  <component name="RunManager" selected="npm.server:dev">
+  <component name="RunManager" selected="npm.seed">
     <configuration name="docs:build" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
       <package-json value="$PROJECT_DIR$/package.json" />
       <command value="run" />
@@ -149,9 +189,9 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="npm.seed" />
         <item itemvalue="npm.server:dev" />
         <item itemvalue="npm.start" />
-        <item itemvalue="npm.seed" />
         <item itemvalue="npm.docs:build" />
         <item itemvalue="npm.docs:dev" />
       </list>
@@ -226,7 +266,14 @@
       <workItem from="1744226253663" duration="8415000" />
       <workItem from="1744311408185" duration="13731000" />
       <workItem from="1744360549796" duration="28611000" />
-      <workItem from="1744395031723" duration="51909000" />
+      <workItem from="1744395031723" duration="57700000" />
+      <workItem from="1744494602999" duration="2292000" />
+      <workItem from="1744496909414" duration="27764000" />
+      <workItem from="1744554604703" duration="10107000" />
+      <workItem from="1744576330049" duration="15057000" />
+      <workItem from="1744591422418" duration="203000" />
+      <workItem from="1744591635438" duration="2358000" />
+      <workItem from="1744594007171" duration="7457000" />
     </task>
     <task id="LOCAL-00001" summary="WP">
       <option name="closed" value="true" />

@@ -6,16 +6,18 @@ import drugs from "@database/seeds/drugs.json"
 import patients from "@database/seeds/patients.json"
 import physicians from "@database/seeds/physicians.json"
 import users from "@database/seeds/users.json"
+import countries from "@database/seeds/countries.json"
+import cities from "@database/seeds/cities.json"
 import roles from "@database/seeds/roles.json"
 import drugCategories from "@database/seeds/drugCategories.json"
 import prisma from "@server/lib/prisma";
 import {AuthService} from "@features/auth/service";
 import {ServiceFactory} from "@features/drugs/services";
 import {PatientService} from "@features/patients/services/patientService";
-import {TPatient} from "@features/patients/middleware/middleware";
 import {PatientFactory} from "@features/patients/services";
-import {TUser} from "@features/users/validators/userValidator";
 import {UserFactory} from "@features/users/services";
+import {ICity, IPatient, IUser} from "@src/types";
+import {WorldCities} from "@features/worldcities/service";
 
 const drugFactory = ServiceFactory.getInstance();
 const patientFactory = PatientFactory.getInstance();
@@ -32,31 +34,36 @@ const physicianService = patientFactory.getPhysicianService()
 
 const patientService = new PatientService();
 
+const worldCitiesService = new WorldCities();
+
 const roleService = userFactory.getRoleService()
 
 async function main() {
    const seeder = new Seeder();
 
    await seeder.register('dosage', async () => {
-      await dosageService.createDosages(dosages)
+      await dosageService.createDosages(dosages);
    }).register('drugCategory', async () => {
-      await categoryService.createCategories(drugCategories)
+      await categoryService.createCategories(drugCategories);
    }).register('drugForm', async () => {
-      await formService.createForms(drugForms)
+      await formService.createForms(drugForms);
    }).register('manufacturer', async () => {
       await manufacturerService.createManufacturers(manufacturers);
    }).register('drug', async () => {
-      await drugService.seedDrugs(drugs)
+      await drugService.seedDrugs(drugs);
    }).register('role', async () => {
-      await roleService.createRoles(roles)
+      await roleService.createRoles(roles);
    }).register('user', async () => {
-      await authService.createUsers(users as unknown as TUser[])
+      await authService.createUsers(users as unknown as IUser[]);
    }).register('physician', async () => {
-      await physicianService.createPhysicians(physicians)
-   }).register('patient', async () => {
-      await patientService.createPatients(patients as unknown as TPatient[])
+      await physicianService.createPhysicians(physicians);
+   }).register('country', async () => {
+      await worldCitiesService.createCountries(countries);
+   }).register('city', async () => {
+      await worldCitiesService.createCities(cities as unknown as ICity[]);
    }).cleanAll()
 
+   // await seeder.run('country', {clean: true})
    await seeder.runAll()
 }
 

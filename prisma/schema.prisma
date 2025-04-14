@@ -9,144 +9,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model DrugForm {
-  id          Int         @id @default(autoincrement())
-  code        String      @unique
-  name        String
-  description String
-  category    String
-  drug        Drug?       @relation(fields: [drugId], references: [id], onDelete: SetNull)
-  drugId      Int?
-  drugPrice   DrugPrice[]
-  saleDrug    SaleDrug[]
-}
-
-model Manufacturer {
-  id        Int         @id @default(autoincrement())
-  name      String      @unique
-  drugs     Drug[]
-  addresses Address[]
-  DrugPrice DrugPrice[]
-}
-
-model DrugCategory {
-  id          Int    @id @default(autoincrement())
-  code        String @unique
-  name        String
-  description String
-  drugId      Int?
-  drugs       Drug[]
-}
-
-model Unit {
-  id        Int            @id @default(autoincrement())
-  name      String         @unique // Unique unit name (e.g., "g", "mg", "mg/ml")
-  strengths DrugStrength[] // Reference to DrugStrength table
-
-  // ====== Timestamps ======
-  updatedAt DateTime @updatedAt
-  createdAt DateTime @default(now())
-}
-
-model DrugStrength {
-  id          Int         @id @default(autoincrement())
-  drugId      Int // Foreign key to Drug
-  drug        Drug        @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  value       Float // Strength value (e.g., 60, 500, 5)
-  unitId      Int // Foreign key to Unit
-  unit        Unit        @relation(fields: [unitId], references: [id])
-  isPrimary   Boolean     @default(false) // Indicates if this is the primary strength
-  description String? // Added for context
-  // ====== Timestamps ======
-  updatedAt   DateTime    @updatedAt
-  createdAt   DateTime    @default(now())
-  DrugPrice   DrugPrice[]
-  SaleDrug    SaleDrug[]
-
-  // ====== Unique Constraint ======
-  @@unique([drugId, value, unitId])
-}
-
-model DrugPrice {
-  id             Int           @id @default(autoincrement())
-  drugId         Int
-  drug           Drug          @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  costPrice      Decimal // Current cost price per unit
-  sellingPrice   Decimal // Current selling price per unit
-  strengthId     Int? // Optional: Link to specific strength
-  strength       DrugStrength? @relation(fields: [strengthId], references: [id])
-  formId         Int? // Optional: Link to specific form
-  form           DrugForm?     @relation(fields: [formId], references: [id])
-  effectiveDate  DateTime // When this price takes effect
-  manufacturerId Int? // Optional: Link to manufacturer for cost price
-  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-
-  // Unique constraint to avoid duplicate prices for the same drug/strength/form combo
-  @@unique([drugId, strengthId, formId, effectiveDate])
-}
-
-model Drug {
-  // ====== Unique Identifiers ======
-  id             Int     @id @default(autoincrement())
-  registrationNo String  @unique // Unique registration number for the drug
-  qrCode         String? // Optional QR code for tracking
-
-  // ====== Basic Drug Information ======
-  tradeName      String // Brand or trade name of the drug
-  genericName    String // Generic name of the drug
-  dateRegistered DateTime // Date the drug was registered
-  expiryDate     DateTime // Expiry date of the drug
-  quantity       Decimal  @default(0)
-
-  // ====== System Controls ======
-  negativeDispense Boolean @default(false) // Indicates if the drug has negative dispense rules
-  hasPrePacks      Boolean @default(false)
-  isActive         Boolean @default(true)
-
-  // ====== Drug Classification ======
-  strength   DrugStrength[]
-  forms      DrugForm[]
-  categoryId Int
-  category   DrugCategory   @relation(fields: [categoryId], references: [id])
-
-  // ====== Manufacturer Information ======
-  manufacturers Manufacturer[] // Manufacturer of the drug
-  applicantName String?
-  principalName String?
-
-  // ====== Related Entities ======
-  prescriptions PrescriptionDrug[] // List of prescriptions associated with this drug
-  sales         SaleDrug[] // List of sales associated with this drug
-  prices        DrugPrice[]
-
-  // ====== Timestamps ======
-  updatedAt DateTime @updatedAt // Timestamp for the last update
-  createdAt DateTime @default(now()) // Timestamp for when the drug was created
-}
-
-model Dosage {
-  id          Int    @id @default(autoincrement())
-  code        String @unique
-  instruction String
-}
-
-model Role {
-  id          Int          @id @default(autoincrement())
-  name        String       @unique // e.g., "Pharmacist", "Pharmacy Technician"
-  description String?
-  users       User[]
-  permissions Permission[] // Add a permissions relation
-}
-
-model Permission {
-  id          Int     @id @default(autoincrement())
-  name        String  @unique // e.g., "DISPENSE_MEDICATION", "MANAGE_INVENTORY"
-  description String?
-  roles       Role[]
-}
-
 model User {
   id             Int             @id @default(autoincrement())
   email          String          @unique
@@ -163,6 +25,26 @@ model User {
   lastLogin      DateTime?
   prescription   Prescription[]
   refreshToken   RefreshToken[]
+  Sale           Sale[]
+}
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  description String?
+  users       User[]
+  permissions Permission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Permission {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  roles       Role[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model RefreshToken {
@@ -171,7 +53,7 @@ model RefreshToken {
   token     String   @unique
   expiresAt DateTime
   createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model PasswordReset {
@@ -184,34 +66,20 @@ model PasswordReset {
   createdAt DateTime @default(now())
 }
 
-enum MaritalStatus {
-  SINGLE
-  MARRIED
-  DIVORCED
-  WIDOWED
-  OTHER
-}
-
-enum Gender {
-  MALE
-  FEMALE
-}
-
 model Patient {
   id              Int            @id @default(autoincrement())
-  prefix          String
   name            String
   dateOfBirth     DateTime
   gender          Gender
   maritalStatus   MaritalStatus
-  primaryLanguage String
-  religion        String
+  prefix          String?
+  primaryLanguage String?
+  religion        String?
   suffix          String?
   mobile          String?
   email           String?        @unique
-  healthTelephone String
+  healthTelephone String?
   addedBy         Int
-  deletedAt       DateTime?
   user            User           @relation(fields: [addedBy], references: [id])
   medicalRecord   MedicalRecord?
   addresses       Address[]
@@ -219,12 +87,18 @@ model Patient {
   account         Account?
   prescriptions   Prescription[]
   sales           Sale[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
 }
 
 model Address {
   id             Int           @id @default(autoincrement())
   house          String
-  city           String
+  cityId         Int
+  city           City          @relation(fields: [cityId], references: [id])
+  countryIso2    String
+  country        Country       @relation(fields: [countryIso2], references: [iso2])
   state          String?
   patientId      Int
   patient        Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
@@ -255,41 +129,12 @@ model MedicalRecord {
   height           Float
   medicalAidNumber String?   @unique
   bloodPressure    String
-  notes            String?
+  notes            String?   @db.Text
   lastVisit        DateTime
   patientId        Int       @unique
   patient          Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
   physicianId      Int
   physician        Physician @relation(fields: [physicianId], references: [id], onDelete: Cascade)
-}
-
-model Account {
-  id        Int       @id @default(autoincrement())
-  balance   Decimal
-  status    String
-  patientId Int       @unique
-  deletedAt DateTime?
-  patient   Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
-}
-
-model Prescription {
-  id               Int                @id @default(autoincrement())
-  date             DateTime
-  rx               Int
-  patientId        Int
-  patient          Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  repeats          Int
-  prescribedBy     Int?
-  physician        Physician?         @relation(fields: [prescribedBy], references: [id], onDelete: Cascade)
-  user             User               @relation(fields: [userId], references: [id])
-  instructions     String
-  expirationDate   DateTime
-  refillsRemaining Int
-  status           String // pending, approved, rejected, completed
-  tender           String // Currency
-  drugs            PrescriptionDrug[]
-  sales            Sale[] // Link to sales when drugs are dispensed
-  userId           Int
 }
 
 model PrescriptionDrug {
@@ -311,33 +156,447 @@ enum SaleStatus {
   COMPLETED
 }
 
-model Sale {
-  id             Int           @id @default(autoincrement())
-  date           DateTime
-  prescriptionId Int? // Optional, in case of over-the-counter sales
-  prescription   Prescription? @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
-  customerId     Int
-  customer       Patient       @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  totalAmount    Decimal
-  paymentMethod  String
-  status         SaleStatus
-  saleDrugs      SaleDrug[]
+enum PrescriptionStatus {
+  DRAFT
+  ACTIVE
+  FILLED
+  EXPIRED
+  CANCELLED
 }
 
-model SaleDrug {
-  id                Int          @id @default(autoincrement())
-  drugId            Int
-  drug              Drug         @relation(fields: [drugId], references: [id], onDelete: Cascade)
+enum ProductType {
+  PRESCRIPTION_DRUG
+  OTC_MEDICATION
+  MEDICAL_SUPPLY
+  HEALTH_WELLNESS
+  PERSONAL_CARE
+  COSMETICS
+  OTHER
+}
+
+enum DrugSchedule {
+  UNSCHEDULED
+  SCHEDULE_I
+  SCHEDULE_II
+  SCHEDULE_III
+  SCHEDULE_IV
+  SCHEDULE_V
+}
+
+enum InventoryAdjustmentReason {
+  RESTOCK
+  DAMAGE
+  EXPIRED
+  THEFT
+  COUNT_ADJUSTMENT
+  OTHER
+}
+
+model ProductCategory {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique
+  name        String
+  description String?
+  type        ProductType
+  products    Product[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model OTCProductInfo {
+  id             Int      @id @default(autoincrement())
+  ageRestriction Int?
+  warningLabels  String[]
+  flavor         String?
+  size           String?
+  product        Product  @relation(fields: [productId], references: [id])
+  productId      Int      @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ProductInventory {
+  id           Int                   @id @default(autoincrement())
+  product      Product               @relation(fields: [productId], references: [id])
+  productId    Int
+  batchNumber  String?
+  expiryDate   DateTime?
+  quantity     Decimal               @default(0)
+  unit         String
+  location     String?
+  costPrice    Decimal?
+  sellingPrice Decimal?
+  isActive     Boolean               @default(true)
+  supplier     Supplier?             @relation(fields: [supplierId], references: [id])
+  supplierId   Int?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  movements    StockMovement[]
+  adjustments  InventoryAdjustment[]
+
+  // Computed fields for expiration status
+  isExpired   Boolean @default(false) @map("expiry_date < NOW()")
+  expiryAlert Boolean @default(false) @map("expiry_date BETWEEN NOW() AND NOW() + INTERVAL '30 days'")
+
+  @@unique([productId, batchNumber])
+}
+
+model ProductPrice {
+  id            Int       @id @default(autoincrement())
+  product       Product   @relation(fields: [productId], references: [id])
+  productId     Int
+  costPrice     Decimal
+  sellingPrice  Decimal
+  effectiveDate DateTime  @default(now())
+  endDate       DateTime?
+  isCurrent     Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model InventoryAdjustment {
+  id          Int                       @id @default(autoincrement())
+  inventory   ProductInventory          @relation(fields: [inventoryId], references: [id])
+  inventoryId Int
+  adjustment  Decimal
+  reason      InventoryAdjustmentReason
+  note        String?
+  adjustedBy  String
+  createdAt   DateTime                  @default(now())
+}
+
+model StockMovement {
+  id           Int              @id @default(autoincrement())
+  inventory    ProductInventory @relation(fields: [inventoryId], references: [id])
+  inventoryId  Int
+  movementType String // "PURCHASE", "SALE", "TRANSFER", "ADJUSTMENT"
+  quantity     Decimal
+  referenceId  String? // Link to external document
+  date         DateTime         @default(now())
+  recordedBy   String
+  product      Product          @relation(fields: [productId], references: [id])
+  productId    Int
+  createdAt    DateTime         @default(now())
+}
+
+model Supplier {
+  id          Int                @id @default(autoincrement())
+  name        String             @unique
+  contact     String?
+  email       String?
+  phone       String?
+  address     String?
+  leadTime    Int?               @default(7) // Days
+  inventories ProductInventory[]
+  purchases   PurchaseOrder[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model PurchaseOrder {
+  id               Int                 @id @default(autoincrement())
+  supplier         Supplier            @relation(fields: [supplierId], references: [id])
+  supplierId       Int
+  orderNumber      String              @unique
+  date             DateTime            @default(now())
+  expectedDelivery DateTime?
+  status           String              @default("PENDING") // "PENDING", "PARTIAL", "COMPLETED", "CANCELLED"
+  items            PurchaseOrderItem[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+}
+
+model PurchaseOrderItem {
+  id               Int           @id @default(autoincrement())
+  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  purchaseOrderId  Int
+  product          Product       @relation(fields: [productId], references: [id])
+  productId        Int
+  quantity         Decimal
+  unitPrice        Decimal
+  receivedQuantity Decimal       @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Product {
+  id             Int             @id @default(autoincrement())
+  type           ProductType
+  registrationNo String?         @unique
+  barcode        String?         @unique
+  brand          String?
+  description    String?
+  category       ProductCategory @relation(fields: [categoryId], references: [id])
+  categoryId     Int
+  manufacturer   Manufacturer?   @relation(fields: [manufacturerId], references: [id])
+  manufacturerId Int?
+  requiresRx     Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  // Drug-specific relations
+  drug          Drug? @relation(fields: [drugId], references: [id])
+  drugDetailsId Int?
+
+  // OTC-specific relations
+  otc          OTCProductInfo?
+  otcDetailsId Int?
+
+  // Inventory
+  inventories ProductInventory[]
+  movements   StockMovement[]
+
+  // Pricing
+  prices ProductPrice[]
+
+  // Sales
+  saleItems         SaleItem[]
+  PurchaseOrderItem PurchaseOrderItem[]
+  PrescriptionItem  PrescriptionItem[]
+  drugId            Int?
+}
+
+model DrugForm {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique
+  name        String
+  description String
+  category    String
+  drug        Drug?       @relation(fields: [drugId], references: [id], onDelete: SetNull)
+  drugId      Int?
+  drugPrice   DrugPrice[]
+  SaleItem    SaleItem[]
+}
+
+model Manufacturer {
+  id        Int         @id @default(autoincrement())
+  name      String      @unique
+  drugs     Drug[]
+  addresses Address[]
+  drugPrice DrugPrice[]
+  Product   Product[]
+}
+
+model DrugCategory {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  name        String
+  description String
+  drugId      Int?
+  drugs       Drug[]
+}
+
+model Unit {
+  id        Int            @id @default(autoincrement())
+  name      String         @unique // Unique unit name (e.g., "g", "mg", "mg/ml")
+  strengths DrugStrength[] // Reference to DrugStrength table
+
+  // ====== Timestamps ======
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model DrugStrength {
+  id          Int         @id @default(autoincrement())
+  drugId      Int // Foreign key to Drug
+  drug        Drug        @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  value       Float // Strength value (e.g., 60, 500, 5)
+  unitId      Int // Foreign key to Unit
+  unit        Unit        @relation(fields: [unitId], references: [id])
+  isPrimary   Boolean     @default(false) // Indicates if this is the primary strength
+  description String?
+  updatedAt   DateTime    @updatedAt
+  createdAt   DateTime    @default(now())
+  DrugPrice   DrugPrice[]
+  SaleItem    SaleItem[]
+
+  @@unique([drugId, value, unitId])
+}
+
+model DrugPrice {
+  id             Int           @id @default(autoincrement())
+  drugId         Int
+  drug           Drug          @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  costPrice      Decimal // Current cost price per unit
+  sellingPrice   Decimal // Current selling price per unit
+  strengthId     Int? // Optional: Link to specific strength
+  strength       DrugStrength? @relation(fields: [strengthId], references: [id])
+  formId         Int? // Optional: Link to specific form
+  form           DrugForm?     @relation(fields: [formId], references: [id])
+  effectiveDate  DateTime // When this price takes effect
+  manufacturerId Int? // Optional: Link to manufacturer for cost price
+  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Unique constraint to avoid duplicate prices for the same drug/strength/form combo
+  @@unique([drugId, strengthId, formId, effectiveDate])
+}
+
+model Drug {
+  id               Int            @id @default(autoincrement())
+  registrationNo   String         @unique
+  qrCode           String?
+  tradeName        String
+  genericName      String
+  dateRegistered   DateTime
+  expiryDate       DateTime
+  quantity         Decimal        @default(0)
+  negativeDispense Boolean        @default(false)
+  hasPrePacks      Boolean        @default(false)
+  isActive         Boolean        @default(true)
+  strength         DrugStrength[]
+  forms            DrugForm[]
+  categoryId       Int
+  category         DrugCategory   @relation(fields: [categoryId], references: [id])
+  manufacturers    Manufacturer[]
+  applicantName    String?
+  principalName    String?
+
+  updatedAt        DateTime           @updatedAt
+  createdAt        DateTime           @default(now())
+  PrescriptionDrug PrescriptionDrug[]
+  Product          Product[]
+  DrugPrice        DrugPrice[]
+}
+
+model Dosage {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  instruction String
+}
+
+model Account {
+  id           Int           @id @default(autoincrement())
+  balance      Decimal       @default(0)
+  status       String        @default("ACTIVE")
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  patientId    Int           @unique
+  transactions Transaction[]
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  account     Account  @relation(fields: [accountId], references: [id])
+  accountId   Int
+  amount      Decimal
+  description String
+  referenceId String?
+  type        String // "PAYMENT", "REFUND", "ADJUSTMENT"
+  createdAt   DateTime @default(now())
+}
+
+model Prescription {
+  id                 Int                @id @default(autoincrement())
+  prescriptionNumber String             @unique
+  patient            Patient            @relation(fields: [patientId], references: [id])
+  patientId          Int
+  physician          Physician?         @relation(fields: [physicianId], references: [id])
+  physicianId        Int?
+  user               User               @relation(fields: [userId], references: [id])
+  userId             Int
+  date               DateTime           @default(now())
+  expirationDate     DateTime
+  status             PrescriptionStatus @default(ACTIVE)
+  instructions       String?
+  items              PrescriptionItem[]
+  sales              Sale[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  PrescriptionDrug   PrescriptionDrug[]
+}
+
+model PrescriptionItem {
+  id             Int          @id @default(autoincrement())
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id])
+  prescriptionId Int
+  product        Product      @relation(fields: [productId], references: [id])
+  productId      Int
+  quantity       Decimal
+  dosage         String?
+  daysSupply     Int?
+  refills        Int          @default(0)
+  filledQuantity Decimal      @default(0)
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Sale {
+  id             Int           @id @default(autoincrement())
+  saleNumber     String        @unique
+  patient        Patient       @relation(fields: [patientId], references: [id])
+  patientId      Int
+  prescription   Prescription? @relation(fields: [prescriptionId], references: [id])
+  prescriptionId Int?
+  user           User          @relation(fields: [userId], references: [id])
+  userId         Int
+  date           DateTime      @default(now())
+  items          SaleItem[]
+  subtotal       Decimal
+  tax            Decimal
+  discount       Decimal       @default(0)
+  total          Decimal
+  paymentMethod  String?
+  status         SaleStatus    @default(PENDING)
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model SaleItem {
+  id                Int           @id @default(autoincrement())
+  sale              Sale          @relation(fields: [saleId], references: [id])
   saleId            Int
-  dosageCode        String
-  dosageInstruction String
-  repeats           Int
-  sale              Sale         @relation(fields: [saleId], references: [id])
+  product           Product       @relation(fields: [productId], references: [id])
+  productId         Int
   quantity          Decimal
-  sellingPrice      Decimal // Price per unit at the time of sale
-  totalPrice        Decimal // Calculated as quantity * sellingPrice
-  strengthId        Int // Optional: Link to strength sold
-  strength          DrugStrength @relation(fields: [strengthId], references: [id])
-  formId            Int // Optional: Link to form sold
-  form              DrugForm     @relation(fields: [formId], references: [id])
+  unitPrice         Decimal
+  totalPrice        Decimal
+  strength          DrugStrength? @relation(fields: [strengthId], references: [id])
+  strengthId        Int?
+  form              DrugForm?     @relation(fields: [formId], references: [id])
+  formId            Int?
+  dosageInstruction String?
+  createdAt         DateTime      @default(now())
+}
+
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  DIVORCED
+  WIDOWED
+  OTHER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+model Country {
+  iso2    String    @id @unique
+  iso3    String    @unique
+  name    String
+  cities  City[]
+  address Address[]
+}
+
+model City {
+  id          Int       @id @default(autoincrement())
+  name        String
+  nameAscii   String
+  lat         Float
+  lng         Float
+  adminName   String?
+  isCapital   Boolean   @default(false)
+  country     Country   @relation(fields: [countryIso2], references: [iso2])
+  countryIso2 String
+  address     Address[]
+
+  @@index([countryIso2])
 }
