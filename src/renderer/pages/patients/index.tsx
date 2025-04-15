@@ -1,6 +1,6 @@
 import {Box, Container, IconButton, InputAdornment, Paper, TextField, Zoom} from "@mui/material";
 import * as React from 'react';
-import {useCallback, useMemo} from 'react';
+import {useCallback, useEffect, useMemo} from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
 import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
@@ -17,6 +17,7 @@ import {ClearIcon} from "@mui/x-date-pickers";
 import Fuse, {FuseResult} from "fuse.js";
 import {loadingState} from "@redux/types";
 import {modalAction} from "@redux/appActions/modalSlice";
+import {fetchPatients} from "@redux/slices/patients/patientsSlice";
 
 const columns: GridColDef<IPatient>[] = [
    {
@@ -66,9 +67,11 @@ export default function Patients() {
    const navigate = useNavigate();
    const dispatch = useAppDispatch();
    const {openModal} = useDispatchAction();
-   const {patients, status} = useAppSelector((state) => state.patients);
-   const [activePatient, setActivePatient] = React.useState<IPatient | null>(null);
-   const [isEdit, setIsEdit] = React.useState(false);
+   const [paginationModel, setPaginationModel] = React.useState<{ pageSize: number, page: number }>({
+      page: 0,
+      pageSize: 2
+   });
+   const {patients, patientsStatus} = useAppSelector((state) => state.patients);
    const [filteredPatients, setFilteredPatients] = React.useState<FuseResult<IPatient>[]>([]);
    const [searchText, setSearchText] = React.useState('');
 
@@ -77,9 +80,15 @@ export default function Patients() {
       threshold: 0.4,
    }
 
+   useEffect(() => {
+      if (patients.length === 0) {
+         dispatch(fetchPatients({limit: paginationModel.pageSize}));
+      }
+   }, [open, patients]);
+
    const patientsIndexes = useMemo(() => Fuse.createIndex(options.keys, patients), [])
 
-   const drugFuse = useMemo(() => new Fuse(patients, options, patientsIndexes), [patients])
+   const patientFuse = useMemo(() => new Fuse(patients, options, patientsIndexes), [patients])
 
    const displayPatients = useMemo(() => searchText ? filteredPatients.map(result => result.item) : patients, [filteredPatients, patients, searchText])
 
@@ -87,15 +96,9 @@ export default function Patients() {
       const searchValue = event.target.value;
       setSearchText(searchValue);
       if (searchValue) {
-         const drugResults = drugFuse.search(searchValue);
+         const drugResults = patientFuse.search(searchValue);
          setFilteredPatients(drugResults);
       }
-   }, []);
-
-
-   const onRowClick = useCallback((params: { row: IPatient }) => {
-      setActivePatient(params.row);
-      openModal(modalAction.VIEW_PATIENT);
    }, []);
 
    const handleSubmit = (patient: IPatient) => {
@@ -112,7 +115,7 @@ export default function Patients() {
                startIcon: <AddIcon/>,
                cb: () => openModal(modalAction.CREATE_PATIENT)
             }}/>
-         <Paper sx={{height: '100%', width: '100%', overflow: 'hidden'}}>
+         <Paper sx={{width: '100%', overflow: 'hidden'}}>
             <Box sx={{
                p: 2,
                position: 'sticky',
@@ -155,17 +158,18 @@ export default function Patients() {
                   sx={{
                      border: 0,
                   }}
-                  loading={status === loadingState.loading}
+                  loading={patientsStatus === loadingState.loading}
                   columns={columns}
+                  onPaginationModelChange={setPaginationModel}
                   initialState={{
                      pagination: {
-                        paginationModel: {page: 0, pageSize: 25},
+                        paginationModel,
                      },
                   }}
                   onRowDoubleClick={(params) => {
                      navigate(`/dispensing/patients/${params.id}`)
                   }}
-                  pageSizeOptions={[25, 50, 100]}
+                  pageSizeOptions={[2, 50, 100]}
                />
             </Box>
          </Paper>

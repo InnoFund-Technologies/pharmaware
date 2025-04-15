@@ -23,9 +23,9 @@ import {signIn} from "@redux/slices/authSlice";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import {loadingState} from "@redux/types";
 import {fetchUsers} from "@redux/slices/userSlice";
 import {useSnackbar} from "@components/ui/snackbar";
+import {loadingState} from "@redux/types";
 
 interface LocationState {
    from: string;
@@ -55,8 +55,8 @@ const Login = () => {
    const {from} = location.state as LocationState;
 
    useEffect(() => {
-      if (open && status !== loadingState.succeeded) dispatch(fetchUsers());
-   }, [open, dispatch]);
+      if (users.length === 0) dispatch(fetchUsers());
+   }, [status]);
 
    useEffect(() => {
       if (error?.message) {
@@ -152,6 +152,7 @@ const Login = () => {
                open={open}
                onOpen={() => setOpen(true)}
                disableClearable
+               loading={status === loadingState.loading}
                noOptionsText="User not found!"
                openOnFocus
                onClose={() => {
@@ -226,7 +227,7 @@ const Login = () => {
                sx={{my: 3, px: 4}}
                color="primary"
             >
-               {loading ? 'Logging in...' : 'Log in'}
+               Log in
             </Button>
             <MuiLink component={Link} to="/dispensing/quotation">
                Make a quotation!

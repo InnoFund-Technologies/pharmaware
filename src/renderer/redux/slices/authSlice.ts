@@ -3,7 +3,6 @@ import {ISafeUser} from "@src/types";
 import {AppDispatch, AppThunk, RootState} from "@redux/store";
 import {fetchDosages} from "@redux/slices/drugs/dosagesSlice";
 import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
-import {fetchPatients} from "@redux/slices/patients/patientsSlice";
 import {fetchUsers} from "@redux/slices/userSlice";
 import {fetchForms} from "@redux/slices/drugs/formsSlice";
 
@@ -338,7 +337,6 @@ async function getSessionData(dispatch: ThunkDispatch<RootState, unknown, Action
             dispatch(fetchDosages()),
             dispatch(fetchDrugs()),
             dispatch(fetchForms()),
-            dispatch(fetchPatients()),
          ]),
          timeoutPromise
       ]);

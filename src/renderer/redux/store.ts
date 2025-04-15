@@ -10,7 +10,6 @@ const store = configureStore({
             // Ignore specific actions that might have serialization issues
             ignoredActions: [
                "drugs/fetchDrugs/fulfilled",
-               "patients/fetchPatients/fulfilled",
                "drug/editDrug",
             ],
             // Ignore specific paths in the state that might contain non-serializable values

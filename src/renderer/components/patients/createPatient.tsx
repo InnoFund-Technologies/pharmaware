@@ -12,6 +12,7 @@ import WorldCitiesPicker from "@components/pickers/worldCitiesPicker";
 import Autocomplete from "@mui/material/Autocomplete";
 import PhoneNumber from "@components/patients/phoneNumber";
 import MaskedInput from "@components/ui/maskedInput";
+import PatientPicker from "@components/patients/patientPicker";
 
 interface FormPatient extends IPatient {
    addresses: { house: string; cityId: number; countryIso2: string }[];
@@ -110,6 +111,7 @@ const CreatePatient = (props: Props) => {
 
    const [addresses, setAddresses] = useState<FormPatient['addresses']>([initialAddressState]);
 
+   const [relatives, setRelatives] = useState<Partial<number[]>>([]);
    const [medicalRecord, setMedicalRecord] = useState<Partial<FormPatient['medicalRecord']>>({});
 
    const [errors, setErrors] = useState<FormPatient | Record<string, number | string | object | null>>({});
@@ -205,6 +207,8 @@ const CreatePatient = (props: Props) => {
             nestedObj[key] = value;
          }
       }
+
+      Object.assign(nestedObj, {relatives});
 
       return nestedObj;
    }, [addresses])
@@ -556,7 +560,6 @@ const CreatePatient = (props: Props) => {
                </Grid>
             </CardContent>
             <Divider/>
-
             <CardHeader title="Medical Record"/>
             <Divider/>
             <CardContent>
@@ -630,6 +633,11 @@ const CreatePatient = (props: Props) => {
                            }
                         }}
                      />
+                  </Grid>
+                  <Grid size={{xs: 12}} container spacing={12}>
+                     <PatientPicker onChange={(_, newValue) => {
+                        setRelatives(newValue.map(({id}) => id))
+                     }}/>
                   </Grid>
                   <Grid size={{xs: 12}}>
                      <TextField

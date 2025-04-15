@@ -63,6 +63,7 @@ export const patientSchema = z.object({
    religion: z.string().optional(),
    suffix: z.string().optional(),
    patientId: z.number().optional(),
+   relatives: z.array(z.number()).optional(),
    mobile: phoneSchema,
    email: emailSchema,
    healthTelephone: phoneSchema,

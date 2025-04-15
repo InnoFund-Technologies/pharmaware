@@ -1,3 +1,4 @@
+import {Prisma} from "@prisma/client";
 import prisma from "@server/lib/prisma";
 import {IPatient} from "@src/types";
 
@@ -12,12 +13,40 @@ export class PatientService {
             prescriptions: true,
             addresses: true,
             sales: true,
+            relatives: true,
          }
       });
    }
 
-   async getPatients() {
-      return prisma.patient.findMany({})
+   async getPatients(searchParams: Prisma.PatientAggregateArgs | undefined = {}) {
+      // Default values for pagination
+      const take = searchParams?.take ?? 10;
+      const skip = searchParams?.skip ?? 0;
+
+      // Fetch patients
+      const patients = await prisma.patient.findMany({
+         where: searchParams?.where,
+         orderBy: searchParams?.orderBy,
+         cursor: searchParams?.cursor,
+         take,
+         skip,
+      });
+
+      // Count total patients for pagination (exclude take/skip for total count)
+      const total = await prisma.patient.count({
+         where: searchParams?.where,
+      });
+
+      return {
+         data: patients as IPatient[],
+         pagination: take || skip
+            ? {
+               page: skip / take + 1,
+               limit: take,
+               total,
+            }
+            : undefined,
+      };
    }
 
    async deletePatient(id: number) {
@@ -31,7 +60,7 @@ export class PatientService {
    // Create a new drug
    async createPatient(patient: Omit<IPatient, 'id'>) {
 
-      const {addresses, addedBy, nextOfKin, medicalRecord, patientId,...data} = patient
+      const {addresses, addedBy, nextOfKin, medicalRecord, relatives, patientId, ...data} = patient
 
       return prisma.patient.create({
          data: {
@@ -42,10 +71,13 @@ export class PatientService {
                } : undefined
             },
             patient: patientId ? {
-               connect:{
+               connect: {
                   id: patientId
                }
-            }: undefined,
+            } : undefined,
+            relatives: relatives ? {
+               connect: relatives.map((id) => ({id}))
+            } : undefined,
             addresses: addresses?.length
                ? {
                   create: addresses.map((address) => ({
@@ -92,7 +124,7 @@ export class PatientService {
    async createPatients(patients: IPatient[]) {
       return prisma.$transaction(
          patients.map((patient) => {
-            const { addresses, nextOfKin, medicalRecord } = patient;
+            const {addresses, nextOfKin, medicalRecord} = patient;
 
             return prisma.patient.create({
                data: {

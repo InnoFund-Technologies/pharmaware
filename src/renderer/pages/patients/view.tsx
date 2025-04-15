@@ -351,7 +351,7 @@ const MedicalDashboard = () => {
                                  color="text.secondary"
                                  sx={{display: 'block', mt: 0.5}}
                               >
-                                 Last updated: {patient?.medicalRecord?.lastWeightDate || 'Not recorded'}
+                                 {`Last updated: ${patient?.medicalRecord?.lastWeightDate || 'Not recorded'}`}
                               </Typography>
                            </Paper>
 
@@ -407,7 +407,7 @@ const MedicalDashboard = () => {
                                  color="text.secondary"
                                  sx={{display: 'block', mt: 0.5}}
                               >
-                                 Last updated: {patient?.medicalRecord?.lastHeightDate || 'Not recorded'}
+                                 {`Last updated: ${patient?.medicalRecord?.lastHeightDate || 'Not recorded'}`}
                               </Typography>
                            </Paper>
                         </Stack>
