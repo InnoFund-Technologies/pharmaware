@@ -35,6 +35,7 @@ import Modal from "@components/ui/modal";
 import SearchDrug from "@components/quotation/searchDrug";
 import {IDrug} from "@src/types";
 import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
+import {modalAction} from "@redux/appActions/modalSlice";
 
 // Updated interfaces based on the Prisma schema
 interface IUnit {
@@ -189,7 +190,7 @@ const Quotation = () => {
    const openSearchDialog = () => {
       setSearchTerm('');
       setSearchResults(availableDrugs);
-      openModal('QUOTATION');
+      openModal(modalAction.QUOTATION);
    };
 
    // Add drug to quotation

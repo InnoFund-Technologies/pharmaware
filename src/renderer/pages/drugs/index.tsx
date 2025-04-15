@@ -16,6 +16,7 @@ import {clearDrug} from "@redux/slices/drugs/drugSlice";
 import {loadingState} from "@redux/types";
 import Fuse, {FuseResult} from "fuse.js";
 import {ClearIcon} from "@mui/x-date-pickers";
+import {modalAction} from "@redux/appActions/modalSlice";
 
 const columns: GridColDef<IDrug>[] = [
    {
@@ -144,7 +145,7 @@ export default function Drugs() {
 
    const onRowClick = useCallback((params: { row: IDrug }) => {
       setActiveDrug(params.row);
-      openModal('VIEW_DRUG');
+      openModal(modalAction.VIEW_DRUG);
    }, []);
 
    return (
@@ -152,7 +153,7 @@ export default function Drugs() {
          <PageHeader icon={<MedicationIcon/>} header="Drugs" action={{
             label: 'Add New Drug',
             startIcon: <AddIcon/>,
-            cb: () => openModal('CREATE_DRUG')
+            cb: () => openModal(modalAction.CREATE_DRUG)
          }}/>
 
          <Paper sx={{height: '100%', width: '100%', overflow: 'hidden'}}>
@@ -214,7 +215,7 @@ export default function Drugs() {
          </Paper>
 
          <Modal
-            open={"VIEW_DRUG"}
+            open={modalAction.VIEW_DRUG}
             maxWidth="lg"
             onClose={() => {
                dispatch(clearDrug())
@@ -227,7 +228,7 @@ export default function Drugs() {
                   <DrugDetailView setIsEdit={setIsEdit} drug={activeDrug}/>
             }
          </Modal>
-         <Modal open={"CREATE_DRUG"} maxWidth="lg" persistent title={activeDrug?.tradeName}>
+         <Modal open={modalAction.CREATE_DRUG} maxWidth="lg" persistent title={activeDrug?.tradeName}>
             <UpdateDrug isModal drug={null}/>
          </Modal>
       </Container>

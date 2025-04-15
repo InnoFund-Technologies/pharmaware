@@ -2,7 +2,7 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import {EmailService} from '@features/email/service';
 import prisma from "@server/lib/prisma";
-import {IUser} from "@src/types";
+import {ISafeUser} from "@src/types";
 import {UserService} from "@features/users/services/userService";
 
 export class AuthService extends UserService {
@@ -15,7 +15,7 @@ export class AuthService extends UserService {
 
    // User creation and validation methods
 
-   async validateUser(email: string, password: string): Promise<IUser | null> {
+   async validateUser(email: string, password: string): Promise<ISafeUser | null> {
       // Find the user by email
       const user = await prisma.user.findUnique({
          where: {email: email.toLowerCase()},
@@ -36,7 +36,7 @@ export class AuthService extends UserService {
 
       // Remove sensitive data before returning
       const {password: _, ...safeUser} = user;
-      return safeUser as IUser;
+      return safeUser as ISafeUser;
    }
 
    // Password management methods

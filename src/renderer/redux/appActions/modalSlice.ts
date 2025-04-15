@@ -1,15 +1,15 @@
 import {createSlice, PayloadAction} from "@reduxjs/toolkit";
 
-// Define the possible modal types
-const modalTypes = [
-   'CREATE_DRUG',
-   'CREATE_PATIENT',
-   'VIEW_DRUG',
-   'QUOTATION'
-] as const;
+export enum modalAction {
+   CREATE_DRUG = 'CREATE_DRUG',
+   CREATE_PATIENT = 'CREATE_PATIENT',
+   VIEW_DRUG = 'VIEW_DRUG',
+   QUOTATION = 'QUOTATION',
+   VIEW_PATIENT = 'VIEW_PATIENT',
+}
 
 // Infer the type of modalTypes
-export type ModalType = typeof modalTypes[number];
+export type ModalType = modalAction;
 
 // Define the state interface
 interface ModalState {

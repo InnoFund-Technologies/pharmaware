@@ -1,12 +1,22 @@
-import {Button, Container, Toolbar} from "@mui/material";
-import Header from "@components/layout/header";
-import {PersonAdd} from "@mui/icons-material";
+import {Box, Container, IconButton, InputAdornment, Paper, TextField, Zoom} from "@mui/material";
 import * as React from 'react';
+import {useCallback, useMemo} from 'react';
 import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
-import {useAppSelector, useDispatchAction} from "@lib/redux-hooks";
+import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@src/renderer/components/ui/modal";
 import {useNavigate} from "react-router-dom";
+import AddIcon from "@mui/icons-material/Add";
+import PageHeader from "@components/ui/pageHeader";
+import PersonIcon from "@mui/icons-material/Person";
+import dayjs from "dayjs";
+import CreatePatient from "@components/patients/createPatient";
+import {createPatient} from "@redux/slices/patients/patientSlice";
+import SearchIcon from "@mui/icons-material/Search";
+import {ClearIcon} from "@mui/x-date-pickers";
+import Fuse, {FuseResult} from "fuse.js";
+import {loadingState} from "@redux/types";
+import {modalAction} from "@redux/appActions/modalSlice";
 
 const columns: GridColDef<IPatient>[] = [
    {
@@ -20,6 +30,7 @@ const columns: GridColDef<IPatient>[] = [
    }, {
       field: 'dateOfBirth',
       headerName: 'D.O.B',
+      valueGetter: (value) => dayjs(value).format('D MMM YYYY'),
    }, {
       field: 'gender',
       headerName: 'Gender',
@@ -53,46 +64,114 @@ const columns: GridColDef<IPatient>[] = [
 
 export default function Patients() {
    const navigate = useNavigate();
+   const dispatch = useAppDispatch();
    const {openModal} = useDispatchAction();
-   const {patients} = useAppSelector((state) => state.patients)
+   const {patients, status} = useAppSelector((state) => state.patients);
+   const [activePatient, setActivePatient] = React.useState<IPatient | null>(null);
+   const [isEdit, setIsEdit] = React.useState(false);
+   const [filteredPatients, setFilteredPatients] = React.useState<FuseResult<IPatient>[]>([]);
+   const [searchText, setSearchText] = React.useState('');
+
+   const options = {
+      keys: ["name", "medicalAidNumber", "nextOfKinTelephone", 'mobile'],
+      threshold: 0.4,
+   }
+
+   const patientsIndexes = useMemo(() => Fuse.createIndex(options.keys, patients), [])
+
+   const drugFuse = useMemo(() => new Fuse(patients, options, patientsIndexes), [patients])
+
+   const displayPatients = useMemo(() => searchText ? filteredPatients.map(result => result.item) : patients, [filteredPatients, patients, searchText])
+
+   const handleSearchChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+      const searchValue = event.target.value;
+      setSearchText(searchValue);
+      if (searchValue) {
+         const drugResults = drugFuse.search(searchValue);
+         setFilteredPatients(drugResults);
+      }
+   }, []);
+
+
+   const onRowClick = useCallback((params: { row: IPatient }) => {
+      setActivePatient(params.row);
+      openModal(modalAction.VIEW_PATIENT);
+   }, []);
+
+   const handleSubmit = (patient: IPatient) => {
+      return dispatch(createPatient(patient)).unwrap()
+   }
 
    return (
       <Container>
-         <Header
-            // searchFunc={handleTableSearchFunc('patient_list_table')}
+         <PageHeader
+            icon={<PersonIcon/>}
             header="Patients"
-         />
+            action={{
+               label: 'Add New Patient',
+               startIcon: <AddIcon/>,
+               cb: () => openModal(modalAction.CREATE_PATIENT)
+            }}/>
+         <Paper sx={{height: '100%', width: '100%', overflow: 'hidden'}}>
+            <Box sx={{
+               p: 2,
+               position: 'sticky',
+               top: 0,
+               zIndex: 2,
+               backgroundColor: 'background.paper',
+               borderBottom: 1,
+               borderColor: 'divider'
+            }}>
+               <TextField
+                  fullWidth
+                  placeholder="Search patients by name..."
+                  variant="outlined"
+                  value={searchText}
+                  onChange={handleSearchChange}
+                  slotProps={{
+                     input: {
+                        startAdornment: (
+                           <InputAdornment position="start">
+                              <SearchIcon/>
+                           </InputAdornment>
+                        ),
+                        endAdornment: (
+                           <InputAdornment position="end">
+                              <Zoom in={Boolean(searchText)} style={{transitionDelay: searchText ? '500ms' : '0ms'}}>
+                                 <IconButton size="small" onClick={() => setSearchText('')}>
+                                    <ClearIcon fontSize="small"/>
+                                 </IconButton>
+                              </Zoom>
+                           </InputAdornment>
+                        )
+                     }
+                  }}
+               />
+            </Box>
 
-         <Toolbar>
-            <Button
-               variant="contained"
-               endIcon={<PersonAdd/>}
-               onClick={() => openModal('CREATE_PATIENT')}
-            >
-               Add New Patient
-            </Button>
-         </Toolbar>
+            <Box sx={{height: 'calc(100% - 80px)', width: '100%'}}>
+               <DataGrid
+                  rows={displayPatients}
+                  sx={{
+                     border: 0,
+                  }}
+                  loading={status === loadingState.loading}
+                  columns={columns}
+                  initialState={{
+                     pagination: {
+                        paginationModel: {page: 0, pageSize: 25},
+                     },
+                  }}
+                  onRowDoubleClick={(params) => {
+                     navigate(`/dispensing/patients/${params.id}`)
+                  }}
+                  pageSizeOptions={[25, 50, 100]}
+               />
+            </Box>
+         </Paper>
 
-         <div style={{height: '100%', width: '100%'}}>
-            <DataGrid
-               rows={patients}
-               columns={columns}
-               initialState={{
-                  pagination: {
-                     paginationModel: {page: 0, pageSize: 10},
-                  },
-               }}
-               onRowDoubleClick={(params) => {
-                  navigate(`/dispensing/patients/${params.id}`)
-               }}
-               pageSizeOptions={[5, 10]}
-               checkboxSelection
-            />
-         </div>
-         <Modal open={"CREATE_PATIENT"}>
-            <div>
-               this is the modal
-            </div>
+         <Modal open={modalAction.CREATE_PATIENT} persistent maxWidth="lg">
+            <CreatePatient onSubmit={handleSubmit}/>
          </Modal>
       </Container>
    );

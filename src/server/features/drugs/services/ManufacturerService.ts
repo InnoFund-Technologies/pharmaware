@@ -19,7 +19,7 @@ export class ManufacturerService {
    }
 
    // Create manufacturers
-   async createManufacturers(data: Omit<IManufacturer, 'id'>[]) {
+   async createManufacturers(data: IManufacturer[]) {
       return prisma.manufacturer.createMany({
          data,
          skipDuplicates: true

@@ -1,14 +1,18 @@
-import {TPhysician} from "@features/patients/middleware/physicianMiddleware";
 import prisma from "@server/lib/prisma";
+import {IPhysician} from "@src/types";
 
 export class PhysicianService {
-   async createPhysician(physician: TPhysician) {
+   async createPhysician(physician: IPhysician) {
       return prisma.physician.create({
          data: physician
       })
    }
 
-   async createPhysicians(physicians: TPhysician[]) {
+   async getPhysicians() {
+      return prisma.physician.findMany({})
+   }
+
+   async createPhysicians(physicians: IPhysician[]) {
       return prisma.physician.createMany({
          data: physicians.map((physician) => physician)
       })

@@ -42,11 +42,11 @@ export const updatePatient = createAsyncThunk(
 );
 
 const initialState: {
-   patient: Partial<IPatient>,
+   patient: IPatient | null,
    status: 'idle' | 'loading' | 'succeeded' | 'failed'
    error?: string | null
 } = {
-   patient: {},
+   patient: null,
    status: "idle",
    error: "",
 };

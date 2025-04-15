@@ -1,7 +1,6 @@
 import prisma from "@server/lib/prisma";
 import {ISafeUser, IUser} from "@src/types";
 import * as bcrypt from "bcryptjs";
-import {TUser} from "@features/users/validators/userValidator";
 
 export class UserService {
    getUserById(id: number, includePassword?: boolean) {
@@ -26,7 +25,7 @@ export class UserService {
       });
    }
 
-   async createUser(user: TUser): Promise<Omit<IUser, 'salt' | 'password'>> {
+   async createUser(user: Omit<IUser, 'id'>): Promise<Omit<IUser, 'password'>> {
       // Generate a secure salt and hash the password
       const salt = await bcrypt.genSalt(12);
       const hashedPassword = await bcrypt.hash(user.password, salt);
@@ -54,7 +53,7 @@ export class UserService {
       });
    }
 
-   async createUsers(users: TUser[]) {
+   async createUsers(users: IUser[]) {
       return Promise.all(users.map((user) => this.createUser(user)))
    }
 
@@ -69,7 +68,7 @@ export class UserService {
       });
    }
 
-   async updateUser(id: number, data: Partial<Omit<IUser, 'id'>>) {
+   async updateUser(id: number, data: IUser) {
 
       return prisma.drug.update({
          where: {id},

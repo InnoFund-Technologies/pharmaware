@@ -57,6 +57,7 @@ export default function Modal({open, maxWidth = 'sm', sx, children, persistent, 
 
    return (
       <MuiModal
+         tabIndex={-1}
          {...rest}
          open={show === open}
          onClose={handleClose}

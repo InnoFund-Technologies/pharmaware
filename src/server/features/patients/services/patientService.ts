@@ -1,6 +1,5 @@
 import prisma from "@server/lib/prisma";
 import {IPatient} from "@src/types";
-import {TPatient} from "@features/patients/middleware/middleware";
 
 export class PatientService {
    getPatient(id: number) {
@@ -30,50 +29,108 @@ export class PatientService {
    }
 
    // Create a new drug
-   async createPatient(data: IPatient) {
-      const {nextOfKin, ...patient} = data;
+   async createPatient(patient: Omit<IPatient, 'id'>) {
+
+      const {addresses, addedBy, nextOfKin, medicalRecord, patientId,...data} = patient
+
       return prisma.patient.create({
          data: {
-            ...patient,
-            nextOfKin: nextOfKin ? {
-               create: {
-                  name: nextOfKin.name,
-                  telephone: nextOfKin.telephone,
+            ...data,
+            user: {
+               connect: addedBy ? {
+                  id: addedBy,
+               } : undefined
+            },
+            patient: patientId ? {
+               connect:{
+                  id: patientId
                }
-            } : undefined
+            }: undefined,
+            addresses: addresses?.length
+               ? {
+                  create: addresses.map((address) => ({
+                     house: address.house,
+                     city: {
+                        connect: {
+                           id: +address.cityId
+                        }
+                     },
+                     country: {
+                        connect: {
+                           iso2: address.countryIso2
+                        }
+                     },
+                  })),
+               } : undefined,
+            nextOfKin: nextOfKin?.name && nextOfKin?.telephone && nextOfKin?.relationship
+               ? {
+                  create: {
+                     name: nextOfKin.name,
+                     relationship: nextOfKin.relationship,
+                     telephone: nextOfKin.telephone,
+                  },
+               } : undefined,
+            medicalRecord: medicalRecord ? {
+               create: {
+                  weight: medicalRecord.weight,
+                  height: medicalRecord.height,
+                  medicalAidNumber: medicalRecord.medicalAidNumber,
+                  notes: medicalRecord.notes,
+                  bloodPressure: medicalRecord.bloodPressure,
+                  lastVisit: medicalRecord.lastVisit,
+                  physician: {
+                     connect: medicalRecord?.physicianId ? {
+                        id: medicalRecord?.physicianId
+                     } : undefined
+                  }
+               },
+            } : undefined,
          }
-      });
+      })
    }
 
-   // Create a new drug
-   async createPatients(patients: TPatient[]) {
-      const users = await prisma.user.findMany()
-      const usersIds = users.map((user) => user.id)
-
-      // Use a transaction to ensure all operations succeed or fail together
+   async createPatients(patients: IPatient[]) {
       return prisma.$transaction(
-         patients.map(({nextOfKin, id: __, addedBy: _, addresses, medicalRecord, account, ...patient}) =>
-            prisma.patient.create({
+         patients.map((patient) => {
+            const { addresses, nextOfKin, medicalRecord } = patient;
+
+            return prisma.patient.create({
                data: {
-                  ...patient,
-                  user: {
-                     connect: {
-                        id: usersIds[Math.floor(Math.random() * usersIds.length)] || 0,
-                     }
-                  },
+                  name: patient.name,
+                  dateOfBirth: new Date(patient.dateOfBirth),
+                  gender: patient.gender,
+                  maritalStatus: patient.maritalStatus,
+                  prefix: patient.prefix || null,
+                  primaryLanguage: patient.primaryLanguage || null,
+                  religion: patient.religion || null,
+                  suffix: patient.suffix || null,
+                  mobile: patient.mobile || null,
+                  email: patient.email || null,
+                  healthTelephone: patient.healthTelephone || null,
+                  addedBy: patient.addedBy,
+                  patientId: patient.patientId || null,
                   addresses: addresses?.length
                      ? {
                         create: addresses.map((address) => ({
                            house: address.house,
-                           city: address.city,
-                           state: address.state,
+                           city: {
+                              connect: {
+                                 id: +address.cityId,
+                              },
+                           },
+                           country: {
+                              connect: {
+                                 iso2: address.countryIso2,
+                              },
+                           },
                         })),
                      }
                      : undefined,
-                  nextOfKin: nextOfKin?.name && nextOfKin?.telephone
+                  nextOfKin: nextOfKin?.name && nextOfKin?.telephone && nextOfKin?.relationship
                      ? {
                         create: {
                            name: nextOfKin.name,
+                           relationship: nextOfKin.relationship,
                            telephone: nextOfKin.telephone,
                         },
                      }
@@ -86,32 +143,18 @@ export class PatientService {
                            medicalAidNumber: medicalRecord.medicalAidNumber,
                            notes: medicalRecord.notes,
                            bloodPressure: medicalRecord.bloodPressure,
-                           lastVisit: medicalRecord.lastVisit,
+                           lastVisit: new Date(medicalRecord.lastVisit),
                            physician: {
                               connect: {
-                                 id: medicalRecord?.physicianId || 0,
-                              }
-                           }
-                        },
-                     }
-                     : undefined,
-                  account: account
-                     ? {
-                        create: {
-                           balance: account.balance,
-                           status: account.status,
+                                 id: medicalRecord.physicianId,
+                              },
+                           },
                         },
                      }
                      : undefined,
                },
-               include: {
-                  addresses: true,
-                  nextOfKin: true,
-                  medicalRecord: true,
-                  account: true,
-               },
-            })
-         )
+            });
+         })
       );
    }
 

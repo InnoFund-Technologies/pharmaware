@@ -41,6 +41,7 @@ const Login = () => {
    const [showPassword, setShowPassword] = React.useState(false);
    const dispatch = useAppDispatch();
    const snackbar = useSnackbar();
+   const [open, setOpen] = React.useState(false);
    const {loading, error} = useAppSelector((state) => state.auth);
    const [authError, setAuthError] = React.useState<AuthError>({
       email: '',
@@ -54,8 +55,8 @@ const Login = () => {
    const {from} = location.state as LocationState;
 
    useEffect(() => {
-      if (status !== loadingState.succeeded) dispatch(fetchUsers());
-   }, [dispatch]);
+      if (open && status !== loadingState.succeeded) dispatch(fetchUsers());
+   }, [open, dispatch]);
 
    useEffect(() => {
       if (error?.message) {
@@ -148,10 +149,15 @@ const Login = () => {
             {/* user select */}
             <Autocomplete
                options={users}
+               open={open}
+               onOpen={() => setOpen(true)}
                disableClearable
                noOptionsText="User not found!"
                openOnFocus
-               onClose={() => passwordRef.current?.focus()}
+               onClose={() => {
+                  setOpen(false)
+                  passwordRef.current?.focus()
+               }}
                onInputChange={() => {
                   setAuthError(prev => ({
                      ...prev,

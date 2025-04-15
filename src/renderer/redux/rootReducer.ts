@@ -14,6 +14,9 @@ import manufacturersReducer from "@redux/slices/drugs/manufacturersSlice";
 import unitsReducer from "@redux/slices/drugs/unitsSlice";
 import drugReducer from "@redux/slices/drugs/drugSlice";
 import dosageReducer from "@redux/slices/drugs/dosagesSlice";
+import physiciansReducer from "@redux/slices/patients/physiciansSlice";
+import countriesReducer from "@redux/slices/worldCities/countriesSlice";
+import citiesReducer from "@redux/slices/worldCities/citiesSlice";
 
 const rootReducer = combineReducers({
    users: usersReducer,
@@ -28,7 +31,10 @@ const rootReducer = combineReducers({
    categories: categoriesReducer,
    manufacturers: manufacturersReducer,
    modal: modalReducer,
-   units: unitsReducer
+   units: unitsReducer,
+   physicians: physiciansReducer,
+   countries: countriesReducer,
+   cities: citiesReducer
 });
 
 export default rootReducer;

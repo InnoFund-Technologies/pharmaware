@@ -93,9 +93,6 @@ export class DrugService {
                   value: true,
                }
             },
-            prices: true,
-            prescriptions: true,
-            sales: true,
          }
       });
    }

@@ -27,7 +27,7 @@ type SearchResult = {
 };
 
 export default function MainSearch() {
-   const {addToHistory} = useSearchHistory();
+   const {addToHistory} = useSearchHistory(['drugs', 'patients', 'pages'], 3);
    const {drugs, status: drugsStatus} = useAppSelector((state) => state.drugs);
    const {patients, status: patientsStatus} = useAppSelector((state) => state.patients);
 

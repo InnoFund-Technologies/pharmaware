@@ -1,6 +1,6 @@
 import prisma from "@server/lib/prisma";
-import {TDosageForm} from "@features/drugs/middleware/dosageMiddleware";
 import {Prisma} from "@prisma/client";
+import {IDosageForm} from "@src/types";
 
 export class DosageService {
    // Delete a dosage
@@ -18,7 +18,7 @@ export class DosageService {
    // Update dosage all dosages
    async updateDosage(
       id: number,
-      data: TDosageForm
+      data: IDosageForm
    ) {
 
       return prisma.dosage.update({
@@ -40,14 +40,14 @@ export class DosageService {
    }
 
    // Create a new dosage
-   async createDosage(data: TDosageForm) {
+   async createDosage(data: IDosageForm) {
       return prisma.dosage.create({
          data,
       });
    }
 
    // Create a new dosages
-   async createDosages(data: TDosageForm[]) {
+   async createDosages(data: IDosageForm[]) {
       return prisma.dosage.createMany({
          data,
       });

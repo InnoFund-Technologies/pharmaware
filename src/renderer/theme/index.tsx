@@ -2,6 +2,7 @@ import * as React from "react";
 import {Link as RouterLink, LinkProps as RouterLinkProps,} from "react-router-dom";
 import {LinkProps} from "@mui/material/Link";
 import {createTheme, CssBaseline, GlobalStyles, PaletteMode, ThemeProvider, useMediaQuery,} from "@mui/material";
+import ImageIcon from '@mui/icons-material/Image';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import InterTTF from '@src/assets/fonts/Inter-VariableFont_opsz,wght.ttf';
@@ -115,6 +116,12 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                       }
                     `,
                },
+               MuiTextField: {
+                  defaultProps: {
+                     margin: "dense",
+                     fullWidth: true,
+                  }
+               },
                MuiLink: {
                   defaultProps: {
                      component: LinkBehavior,
@@ -147,19 +154,29 @@ const Theme = ({children}: { children: React.ReactNode }) => {
                      }
                   }
                },
+               MuiMenuItem: {
+                  styleOverrides: {
+                     root: {
+                        padding: '8px 16px',
+                     }
+                  }
+               },
                MuiAutocomplete: {
                   defaultProps: {
-                     filterSelectedOptions: true,
                      autoHighlight: true,
-                     autoComplete: true,
+                     autoSelect: true,
+                     slotProps: {
+                        paper: {
+                           elevation: 4,
+                        },
+                     },
                   },
                   styleOverrides: {
                      root: {
                         borderRadius: 8,
                      },
                      listbox: {
-                        backgroundColor: tokens.palette.background.tile,
-                        maxHeight: 300,
+                        maxHeight: 320,
                      }
                   },
                },

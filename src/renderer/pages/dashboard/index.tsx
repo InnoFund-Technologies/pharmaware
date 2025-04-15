@@ -36,7 +36,7 @@ import ActivationStatus from "@components/dashboard/notice";
 import {useAppSelector} from "@renderer/lib/redux-hooks";
 import {DashboardCard} from "@components/dashboard/card";
 import QuickLinks from "@components/dashboard/navigation";
-import {SearchType, useSearchHistory} from "@lib/hooks/useSearchHistory";
+import {useSearchHistory} from "@lib/hooks/useSearchHistory";
 
 // Tab panel component for recent searches
 function TabPanel(props: { children: React.ReactNode, value: number, index: number }) {
@@ -58,13 +58,17 @@ function TabPanel(props: { children: React.ReactNode, value: number, index: numb
 const RecentSearches = () => {
    const [tabValue, setTabValue] = useState(0);
    const theme = useTheme();
-   const {searchHistory, clearHistoryItem, clearAllHistory} = useSearchHistory();
+   const {searchHistory, clearHistoryItem, clearAllHistory} = useSearchHistory(['drugs', 'patients', 'pages']);
 
    const handleTabChange = (_: unknown, newValue: number) => {
       setTabValue(newValue);
    };
 
-   const renderSearchTiles = (searches: { id: number, timestamp: string; term: string }[], type: SearchType) => {
+   const renderSearchTiles = (searches: {
+      id: number,
+      timestamp: string;
+      term: string
+   }[], type: 'drugs' | 'patients' | 'pages') => {
       return searches.length > 0 ? (
          <Box>
             <Grid container spacing={2} sx={{px: 2, pb: 2}}>
@@ -120,7 +124,8 @@ const RecentSearches = () => {
 
    return (
       <Box sx={{width: "100%"}}>
-         <Stack direction="row" justifyContent="space-between" sx={{borderBottom: 1, height: 'fit-content',pr: 2, borderColor: "divider"}}>
+         <Stack direction="row" justifyContent="space-between"
+                sx={{borderBottom: 1, height: 'fit-content', pr: 2, borderColor: "divider"}}>
             <Tabs
                value={tabValue}
                onChange={handleTabChange}
@@ -146,7 +151,7 @@ const RecentSearches = () => {
             <Box sx={{display: "flex", alignItems: "center"}}>
                <Button
                   size="small"
-                  onClick={() => clearAllHistory((['drugs', 'patients', 'pages'] as SearchType[])[tabValue])}
+                  onClick={() => clearAllHistory((['drugs', 'patients', 'pages'] as ('drugs' | 'patients' | 'pages')[])[tabValue])}
                   startIcon={<ClearIcon/>}
                >
                   Clear All

@@ -1,13 +1,10 @@
-import {TRole} from "@features/users/validators/roleValidator";
 import prisma from "@server/lib/prisma";
+import {IRole} from "@src/types";
 
 export class RoleService {
-   createRoles(roles: TRole[]) {
+   createRoles(roles: IRole[]) {
       return prisma.role.createMany({
-         data: roles.map((role) => ({
-            name: role.name,
-            description: role.description,
-         })),
+         data: roles,
          skipDuplicates: true,
       })
    }

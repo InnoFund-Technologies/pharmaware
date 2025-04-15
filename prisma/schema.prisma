@@ -80,6 +80,10 @@ model Patient {
   email           String?        @unique
   healthTelephone String?
   addedBy         Int
+  patientId       Int?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
   user            User           @relation(fields: [addedBy], references: [id])
   medicalRecord   MedicalRecord?
   addresses       Address[]
@@ -87,9 +91,8 @@ model Patient {
   account         Account?
   prescriptions   Prescription[]
   sales           Sale[]
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  deletedAt       DateTime?
+  relatives       Patient[]      @relation("PatientRelative")
+  patient         Patient?       @relation("PatientRelative", fields: [patientId], references: [id])
 }
 
 model Address {
@@ -99,19 +102,37 @@ model Address {
   city           City          @relation(fields: [cityId], references: [id])
   countryIso2    String
   country        Country       @relation(fields: [countryIso2], references: [iso2])
-  state          String?
   patientId      Int
   patient        Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
   manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
   manufacturerId Int?
 }
 
+enum KinRelationship {
+  SPOUSE
+  PARTNER
+  PARENT
+  CHILD
+  SIBLING
+  GRANDPARENT
+  GRANDCHILD
+  AUNT
+  UNCLE
+  NIECE
+  NEPHEW
+  COUSIN
+  GUARDIAN
+  FRIEND
+  OTHER
+}
+
 model NextOfKin {
-  id        Int     @id @default(autoincrement())
-  name      String
-  telephone String
-  patientId Int     @unique
-  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  id           Int             @id @default(autoincrement())
+  name         String
+  relationship KinRelationship
+  telephone    String
+  patientId    Int             @unique
+  patient      Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
   @@unique([name, patientId])
 }
@@ -131,6 +152,8 @@ model MedicalRecord {
   bloodPressure    String
   notes            String?   @db.Text
   lastVisit        DateTime
+  lastWeightDate   DateTime  @default(now()) @updatedAt
+  lastHeightDate   DateTime  @default(now()) @updatedAt
   patientId        Int       @unique
   patient          Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
   physicianId      Int
@@ -521,7 +544,7 @@ model PrescriptionItem {
   daysSupply     Int?
   refills        Int          @default(0)
   filledQuantity Decimal      @default(0)
-  notes          String?
+  notes          String?      @db.Text
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 }

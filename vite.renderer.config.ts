@@ -14,6 +14,7 @@ export default defineConfig({
             "@components": path.join(vitePaths.rendererPath, "components"),
             "@renderer": vitePaths.rendererPath,
             "@src": vitePaths.srcPath,
+            '@': path.resolve(__dirname, './src'),
         }
     }
 });

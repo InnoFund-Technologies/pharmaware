@@ -7,8 +7,21 @@ import {
    Manufacturer,
    PrescriptionDrug,
    Prisma,
-   SaleDrug
 } from "@prisma/client";
+import {z} from "zod";
+import {manufacturerSchema} from "@features/drugs/middleware/manufacturerMiddleware";
+import {drugDosageSchema} from "@features/drugs/middleware/dosageMiddleware";
+import {
+   addressSchema,
+   medicalRecordSchema,
+   nextOfKinSchema,
+   patientSchema
+} from "@features/patients/middleware/patientMiddleware";
+import {roleSchema} from "@features/users/validators/roleValidator";
+import {physicianMiddleware} from "@features/patients/middleware/physicianMiddleware";
+import {userSchema} from "@features/users/validators/userValidator";
+import {countrySchema} from "@features/worldcities/middleware/countryMiddleware";
+import {citySchema} from "@features/worldcities/middleware/cityMiddleware";
 
 /* eslint-disable @typescript-eslint/no-namespace */
 declare global {
@@ -50,16 +63,8 @@ declare global {
 
 export type ISafeUser = Omit<IUser, "password" | "salt">
 
-export type IUser = Prisma.UserGetPayload<{
-   include: {
-      role: true;
-   };
-}>;
-
-
 export interface IDrugForm extends DrugForm {
    drugPrice?: DrugPrice[]
-   saleDrug?: SaleDrug[]
 }
 
 export interface IDrugStrength extends Omit<DrugStrength, 'createdAt' | 'updatedAt' | 'drugId'> {
@@ -78,7 +83,6 @@ export interface IDrug extends Omit<Drug, 'quantity'> {
    prices?: IDrugPrice[]
    manufacturers?: Manufacturer[]
    strength?: IDrugStrength[]
-   sales?: SaleDrug[]
    category?: DrugCategory;
    quantity: number;
    forms?: DrugForm[]
@@ -92,23 +96,18 @@ export type IUnit = Prisma.UnitGetPayload<any>;
 
 export type IDrugDosage = Prisma.DosageGetPayload<any>;
 
-export type INextOfKin = Prisma.NextOfKinGetPayload<any>;
-
 export type IPrescription = Prisma.PrescriptionGetPayload<any>;
 
 export type ISale = Prisma.SaleGetPayload<any>;
 
-export type IMedicalRecord = Prisma.MedicalRecordGetPayload<any>;
-
-export type IPatient = Prisma.PatientGetPayload<any> & {
-   nextOfKin?: INextOfKin;
-   medicalRecord: IMedicalRecord;
-   prescriptions?: IPrescription;
-   sales?: ISale[];
-};
-
-export type IManufacturer = Prisma.ManufacturerGetPayload<{
-   include: {
-      _count: true;
-   };
-}>
+export type IManufacturer = z.infer<typeof manufacturerSchema>
+export type IDosageForm = z.infer<typeof drugDosageSchema>
+export type IPatient = z.infer<typeof patientSchema>;
+export type IAddress = z.infer<typeof addressSchema>;
+export type INextOfKin = z.infer<typeof nextOfKinSchema>;
+export type IMedicalRecord = z.infer<typeof medicalRecordSchema>;
+export type IRole = z.infer<typeof roleSchema>
+export type IPhysician = z.infer<typeof physicianMiddleware>
+export type IUser = z.infer<typeof userSchema>
+export type ICountry = z.infer<typeof countrySchema>;
+export type ICity = z.infer<typeof citySchema>;

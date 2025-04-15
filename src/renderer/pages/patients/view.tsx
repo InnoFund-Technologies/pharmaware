@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {
    Box,
    Checkbox,
@@ -16,6 +16,7 @@ import {
    TableHead,
    TableRow,
    Tabs,
+   Tooltip,
    Typography
 } from '@mui/material';
 import {Add, ExpandMore, Fullscreen, KeyboardArrowLeft, KeyboardArrowRight, Print, Save} from '@mui/icons-material';
@@ -33,6 +34,10 @@ import {
    timelineItemClasses,
    TimelineSeparator
 } from "@mui/lab";
+import {calculateBMI} from "@renderer/pages/patients/utilities/calculateBMI";
+import Divider from "@mui/material/Divider";
+import {parseBP} from "@renderer/pages/patients/utilities/parseBP";
+import {blue, grey, purple} from "@mui/material/colors";
 
 const MedicalDashboard = () => {
    const {patientId} = useParams();
@@ -42,10 +47,29 @@ const MedicalDashboard = () => {
 
    useEffect(() => {
       if (!patientId) return;
-      if (patient.id !== +patientId || status === 'idle') {
+      if (patient?.id !== +patientId || status === 'idle') {
          dispatch(fetchPatient(+patientId))
       }
    }, [patientId])
+
+   const weight = useMemo(() => patient?.medicalRecord?.weight ?? 0, [patient?.medicalRecord?.weight])
+   const height = useMemo(() => patient?.medicalRecord?.height ?? 0, [patient?.medicalRecord?.height])
+   const age = useMemo(() => dayjs().diff(patient?.dateOfBirth, 'year'), [patient?.dateOfBirth])
+   const bmi = useMemo(() => {
+      if (!patient) {
+         return {value: 0, healthyRange: '--', category: {color: '#fff', label: 'Not calculated'}}
+      }
+      return calculateBMI({
+         weight,
+         height,
+         age,
+         gender: patient?.gender
+      })
+   }, [patient])
+
+   const bp = useMemo(() => parseBP(patient?.medicalRecord?.bloodPressure), [patient])
+
+   console.log(bmi)
 
    const [value, setValue] = useState(0);
    const [labTabValue, setLabTabValue] = useState(0);
@@ -63,20 +87,6 @@ const MedicalDashboard = () => {
    const handleAssessmentTabChange = (_: unknown, newValue: number) => {
       setAssessmentTabValue(newValue);
    };
-
-   // Function to calculate BMI
-   function calculateBMI(weightKg?: number, heightCm?: number) {
-      if (!weightKg || !heightCm) return;
-
-      // Convert height from cm to meters
-      const heightM = heightCm / 100;
-
-      // Calculate BMI
-      const bmi = weightKg / (heightM * heightM);
-
-      // Round the result to 2 decimal places
-      return Math.round(bmi * 100) / 100;
-   }
 
    // Example data
    const patients = ['Jane Smith', 'Cameron Whitney', 'Shiloh Douglas'];
@@ -140,15 +150,26 @@ const MedicalDashboard = () => {
                            onClick={() => setSelectedPatient(patient)}
                         />
                      ))}
-                     <IconButton size="small" sx={{ml: 1, color: 'white'}}>
-                        <Add fontSize="small"/>
-                     </IconButton>
+                     <Tab
+                        disableRipple
+                        component="div"
+                        sx={{
+                           p: 0,
+                           minWidth: 30,
+                        }}
+                        label={
+                           <Tooltip title="Add relative">
+                              <IconButton size="small" sx={{ml: 1, color: 'white'}}>
+                                 <Add fontSize="small"/>
+                              </IconButton>
+                           </Tooltip>
+                        }/>
                   </Tabs>
 
                   {/* Patient info */}
                   <Stack direction="row" justifyContent="space-between">
                      <Box>
-                        <Typography sx={{pt: 2, pl: 2}} variant="h4">{patient?.name}</Typography>
+                        <Typography sx={{pt: 2, pl: 2}} fontWeight={600} variant="h4">{patient?.name}</Typography>
                         {/* Patient details */}
                         <Stack gap={1} direction="row" sx={{p: 2}}>
                            <Typography variant="body2" color="text.secondary">{patient?.gender}</Typography>
@@ -158,65 +179,237 @@ const MedicalDashboard = () => {
                            <Typography
                               variant="body2"
                               color="text.secondary">
-                              {dayjs(patient?.dateOfBirth).format('D MMMM YYYY')} ({dayjs().diff(patient?.dateOfBirth, 'year')}{" "}years)
+                              {age}{" "}years
                            </Typography>
                         </Stack>
 
-
                         {/* Patient metrics */}
                         <Stack direction="row" sx={{px: 2}} gap={3}>
-                           <Box sx={{
-                              textAlign: 'center',
-                              width: 150,
-                              p: 1,
-                              borderRadius: 4,
-                              border: (theme) => `1px dashed ${theme.palette.divider}`
-                           }}>
-                              <Typography variant="h5"
-                                          fontWeight="bold">{calculateBMI(patient?.medicalRecord?.weight, patient?.medicalRecord?.height)}</Typography>
-                              <Typography variant="body2" color="text.secondary"
-                                          sx={{textTransform: 'initial'}}>kg/m<sup>2</sup></Typography>
-                              <Typography variant="body2" color="text.secondary">BMI</Typography>
-                           </Box>
+                           <Paper
+                              elevation={4}
+                              sx={{
+                                 textAlign: 'center',
+                                 width: 180,
+                                 p: 2,
+                                 borderRadius: 2,
+                                 boxShadow: 2,
+                                 position: 'relative',
+                                 overflow: 'hidden',
+                                 '&::before': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '4px',
+                                    bgcolor: bmi?.category.color || 'grey.300'
+                                 }
+                              }}
+                           >
+                              <Box sx={{mb: 1}}>
+                                 <Typography
+                                    color={bmi?.category.color}
+                                    variant="h4"
+                                    fontWeight="bold"
+                                 >
+                                    {bmi?.value || '--'}
+                                 </Typography>
+                                 <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{textTransform: 'initial'}}
+                                 >
+                                    kg/m<sup>2</sup>
+                                 </Typography>
+                              </Box>
 
-                           <Box sx={{
-                              textAlign: 'center',
-                              width: 150,
-                              p: 1,
-                              borderRadius: 4,
-                              border: (theme) => `1px dashed ${theme.palette.divider}`
-                           }}>
-                              <Typography variant="h5" fontWeight="bold">{patient?.medicalRecord?.weight}</Typography>
-                              <Typography variant="body2" color="text.secondary"
-                                          sx={{textTransform: 'initial'}}>kg</Typography>
-                              <Typography variant="body2" color="text.secondary">Weight</Typography>
-                           </Box>
+                              <Divider sx={{my: 1}}/>
 
-                           <Box sx={{
-                              textAlign: 'center',
-                              width: 150,
-                              p: 1,
-                              borderRadius: 4,
-                              border: (theme) => `1px dashed ${theme.palette.divider}`
-                           }}>
-                              <Typography variant="h5" fontWeight="bold">{patient?.medicalRecord?.height}</Typography>
-                              <Typography variant="body2" color="text.secondary"
-                                          sx={{textTransform: 'initial'}}>cm</Typography>
-                              <Typography variant="body2" color="text.secondary">Height</Typography>
-                           </Box>
+                              <Typography
+                                 variant="body1"
+                                 fontWeight="medium"
+                                 color={bmi?.category.color || 'text.primary'}
+                              >
+                                 {bmi?.category?.label}
+                              </Typography>
 
-                           <Box sx={{
-                              textAlign: 'center',
-                              width: 150,
-                              p: 1,
-                              borderRadius: 4,
-                              border: (theme) => `1px dashed ${theme.palette.divider}`
-                           }}>
-                              <Typography variant="h5" fontWeight="bold">124/80</Typography>
-                              <Typography variant="body2" color="text.secondary"
-                                          sx={{textTransform: 'initial'}}>mmHg</Typography>
-                              <Typography variant="body2" color="text.secondary">Blood pressure</Typography>
-                           </Box>
+                              <Typography
+                                 variant="caption"
+                                 color="text.secondary"
+                                 sx={{display: 'block', mt: 0.5}}
+                              >
+                                 Healthy range: {bmi?.healthyRange}
+                              </Typography>
+                           </Paper>
+
+                           <Paper
+                              elevation={4}
+                              sx={{
+                                 textAlign: 'center',
+                                 width: 180,
+                                 p: 2,
+                                 borderRadius: 2,
+                                 boxShadow: 2,
+                                 position: 'relative',
+                                 overflow: 'hidden',
+                                 '&::before': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '4px',
+                                    bgcolor: bp?.category?.color || 'grey.300'
+                                 }
+                              }}
+                           >
+                              <Box sx={{mb: 1}}>
+                                 <Typography
+                                    color={bp?.category?.color}
+                                    variant="h4"
+                                    fontWeight="bold"
+                                 >
+                                    {`${bp?.systolic}/${bp?.diastolic}` || '--/--'}
+                                 </Typography>
+                                 <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{textTransform: 'initial'}}
+                                 >
+                                    mmHg
+                                 </Typography>
+                              </Box>
+
+                              <Divider sx={{my: 1}}/>
+
+                              <Typography
+                                 variant="body1"
+                                 fontWeight="medium"
+                                 color={bp?.category?.color || 'text.primary'}
+                              >
+                                 {bp?.category?.label || 'Not measured'}
+                              </Typography>
+
+                              <Typography
+                                 variant="caption"
+                                 color="text.secondary"
+                                 sx={{display: 'block', mt: 0.5}}
+                              >
+                                 Healthy range: 120/80
+                              </Typography>
+                           </Paper>
+
+                           <Paper
+                              elevation={4}
+                              sx={{
+                                 textAlign: 'center',
+                                 width: 180,
+                                 p: 2,
+                                 borderRadius: 2,
+                                 boxShadow: 2,
+                                 position: 'relative',
+                                 overflow: 'hidden',
+                                 '&::before': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '4px',
+                                    bgcolor: grey[400]
+                                 }
+                              }}
+                           >
+                              <Box sx={{mb: 1}}>
+                                 <Typography
+                                    color={grey[400]}
+                                    variant="h4"
+                                    fontWeight="bold"
+                                 >
+                                    {patient?.medicalRecord?.weight || '--'}
+                                 </Typography>
+                                 <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{textTransform: 'initial'}}
+                                 >
+                                    kg
+                                 </Typography>
+                              </Box>
+
+                              <Divider sx={{my: 1}}/>
+
+                              <Typography
+                                 variant="body1"
+                                 fontWeight="medium"
+                              >
+                                 Weight
+                              </Typography>
+
+                              <Typography
+                                 variant="caption"
+                                 color="text.secondary"
+                                 sx={{display: 'block', mt: 0.5}}
+                              >
+                                 Last updated: {patient?.medicalRecord?.lastWeightDate || 'Not recorded'}
+                              </Typography>
+                           </Paper>
+
+                           <Paper
+                              elevation={4}
+                              sx={{
+                                 textAlign: 'center',
+                                 width: 180,
+                                 p: 2,
+                                 borderRadius: 2,
+                                 boxShadow: 2,
+                                 position: 'relative',
+                                 overflow: 'hidden',
+                                 '&::before': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '4px',
+                                    bgcolor: grey[400]
+                                 }
+                              }}
+                           >
+                              <Box sx={{mb: 1}}>
+                                 <Typography
+                                    color={grey[400]}
+                                    variant="h4"
+                                    fontWeight="bold"
+                                 >
+                                    {patient?.medicalRecord?.height || '--'}
+                                 </Typography>
+                                 <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{textTransform: 'initial'}}
+                                 >
+                                    cm
+                                 </Typography>
+                              </Box>
+
+                              <Divider sx={{my: 1}}/>
+
+                              <Typography
+                                 variant="body1"
+                                 fontWeight="medium"
+                              >
+                                 Height
+                              </Typography>
+
+                              <Typography
+                                 variant="caption"
+                                 color="text.secondary"
+                                 sx={{display: 'block', mt: 0.5}}
+                              >
+                                 Last updated: {patient?.medicalRecord?.lastHeightDate || 'Not recorded'}
+                              </Typography>
+                           </Paper>
                         </Stack>
                      </Box>
 
@@ -337,7 +530,7 @@ const MedicalDashboard = () => {
                   {/* Allergy section */}
 
                   <Box sx={{p: 2, borderTop: '1px solid #333'}}>
-                     <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1}} onClick={()=> setOpen('All')}>
+                     <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1}} onClick={() => setOpen('All')}>
                         <Typography variant="subtitle1">Allergy</Typography>
                         <IconButton size="small" sx={{color: 'white'}}>
                            <ExpandMore fontSize="small"/>
