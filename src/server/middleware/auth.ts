@@ -42,7 +42,7 @@ export async function verifyToken(
 
 }
 
-export function generateToken(user: Omit<ISafeUser, "role">, expiresIn: SignOptions['expiresIn'] = '1m'): string {
+export function generateToken(user: Omit<ISafeUser, "role">, expiresIn: SignOptions['expiresIn'] = '1h'): string {
    // Create a token with the user's ID and other data
    return jwt.sign(
       {

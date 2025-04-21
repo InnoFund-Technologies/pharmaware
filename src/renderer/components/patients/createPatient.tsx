@@ -413,6 +413,7 @@ const CreatePatient = (props: Props) => {
                   <Grid size={{md: 4, xs: 12}}>
                      <PhoneNumber
                         name="mobile"
+                        label="Mobile number"
                         error={!!errors.mobile}
                         helperText={errors.mobile as string}
                         onChange={handleChange('mobile')}

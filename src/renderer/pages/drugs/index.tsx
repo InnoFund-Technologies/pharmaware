@@ -193,7 +193,7 @@ export default function Drugs() {
                />
             </Box>
 
-            <Box sx={{height: 'calc(100% - 80px)', width: '100%'}}>
+            <Box sx={{height: 'calc(100% - 100px)', width: '100%'}}>
                <DataGrid
                   rows={displayDrugs}
                   sx={{

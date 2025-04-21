@@ -55,8 +55,8 @@ const Login = () => {
    const {from} = location.state as LocationState;
 
    useEffect(() => {
-      if (users.length === 0) dispatch(fetchUsers());
-   }, [status]);
+      if (users.length === 0 || error) dispatch(fetchUsers());
+   }, [open, users]);
 
    useEffect(() => {
       if (error?.message) {

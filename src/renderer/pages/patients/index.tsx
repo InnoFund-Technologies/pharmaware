@@ -1,11 +1,18 @@
-import {Box, Container, IconButton, InputAdornment, Paper, TextField, Zoom} from "@mui/material";
+import {
+   Box,
+   Container,
+   IconButton,
+   InputAdornment,
+   Paper,
+   TextField,
+   Typography,
+   Zoom
+} from "@mui/material";
 import * as React from 'react';
 import {useCallback, useEffect, useMemo} from 'react';
-import {DataGrid, GridColDef} from '@mui/x-data-grid';
 import {IPatient} from "@src/types";
 import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import Modal from "@src/renderer/components/ui/modal";
-import {useNavigate} from "react-router-dom";
 import AddIcon from "@mui/icons-material/Add";
 import PageHeader from "@components/ui/pageHeader";
 import PersonIcon from "@mui/icons-material/Person";
@@ -18,31 +25,35 @@ import Fuse, {FuseResult} from "fuse.js";
 import {loadingState} from "@redux/types";
 import {modalAction} from "@redux/appActions/modalSlice";
 import {fetchPatients} from "@redux/slices/patients/patientsSlice";
+import DataGrid, {GridColDef} from "@components/ui/table";
+import {capitalize} from "lodash";
 
 const columns: GridColDef<IPatient>[] = [
    {
       field: 'id',
       headerName: 'ID',
-      width: 70,
+      width: 100,
    }, {
       field: 'name',
       headerName: 'Name',
-      width: 200
+      width: 200,
+
    }, {
       field: 'dateOfBirth',
       headerName: 'D.O.B',
-      valueGetter: (value) => dayjs(value).format('D MMM YYYY'),
+      valueFormatter: (value) => dayjs(value.dateOfBirth).format('D MMM YYYY'),
    }, {
       field: 'gender',
       headerName: 'Gender',
-      width: 100
+      width: 130,
+      valueGetter: (value) => capitalize(value.gender)
    }, {
       field: 'mobile',
       headerName: 'Contact',
       type: 'number',
       width: 150
    }, {
-      field: 'medicalAidNumber',
+      field: 'medicalRecord',
       headerName: 'Medical Aid',
    }, {
       field: 'primaryLanguage',
@@ -56,39 +67,45 @@ const columns: GridColDef<IPatient>[] = [
    }, {
       field: 'nextOfKin',
       headerName: 'Next of kin',
-      width: 150
+      sx: {
+         py: 1
+      },
+      valueGetter: (value) => (
+         <>
+            <Typography color="textDisabled" variant="body2">{value.nextOfKin?.relationship}</Typography>
+            {value?.nextOfKin?.name}
+         </>
+      ),
+
    }, {
       field: 'nextOfKinTelephone',
-      headerName: 'Kin contact',
-   },
+      headerName: 'Next of kin',
+      valueGetter: (row) => row.nextOfKin?.telephone || ''
+   }
 ];
 
 export default function Patients() {
-   const navigate = useNavigate();
    const dispatch = useAppDispatch();
    const {openModal} = useDispatchAction();
-   const [paginationModel, setPaginationModel] = React.useState<{ pageSize: number, page: number }>({
-      page: 0,
-      pageSize: 2
-   });
-   const {patients, patientsStatus} = useAppSelector((state) => state.patients);
+
+   const {patients, status} = useAppSelector((state) => state.patients);
    const [filteredPatients, setFilteredPatients] = React.useState<FuseResult<IPatient>[]>([]);
    const [searchText, setSearchText] = React.useState('');
 
-   const options = {
+   const options = useMemo(() => ({
       keys: ["name", "medicalAidNumber", "nextOfKinTelephone", 'mobile'],
       threshold: 0.4,
-   }
+   }), [])
 
    useEffect(() => {
       if (patients.length === 0) {
-         dispatch(fetchPatients({limit: paginationModel.pageSize}));
+         dispatch(fetchPatients({limit: 30}));
       }
    }, [open, patients]);
 
-   const patientsIndexes = useMemo(() => Fuse.createIndex(options.keys, patients), [])
+   const patientsIndexes = useMemo(() => Fuse.createIndex(options.keys, patients), [options])
 
-   const patientFuse = useMemo(() => new Fuse(patients, options, patientsIndexes), [patients])
+   const patientFuse = useMemo(() => new Fuse(patients, options, patientsIndexes), [patients, patientsIndexes, options])
 
    const displayPatients = useMemo(() => searchText ? filteredPatients.map(result => result.item) : patients, [filteredPatients, patients, searchText])
 
@@ -97,9 +114,10 @@ export default function Patients() {
       setSearchText(searchValue);
       if (searchValue) {
          const drugResults = patientFuse.search(searchValue);
+         console.log('drugResults', drugResults)
          setFilteredPatients(drugResults);
       }
-   }, []);
+   }, [patientFuse]);
 
    const handleSubmit = (patient: IPatient) => {
       return dispatch(createPatient(patient)).unwrap()
@@ -115,7 +133,7 @@ export default function Patients() {
                startIcon: <AddIcon/>,
                cb: () => openModal(modalAction.CREATE_PATIENT)
             }}/>
-         <Paper sx={{width: '100%', overflow: 'hidden'}}>
+         <Paper sx={{height: '100%', width: '100%', overflow: 'hidden'}}>
             <Box sx={{
                p: 2,
                position: 'sticky',
@@ -152,24 +170,24 @@ export default function Patients() {
                />
             </Box>
 
-            <Box sx={{height: 'calc(100% - 80px)', width: '100%'}}>
+            <Box sx={{height: 'calc(100% - 100px)', width: '100%'}}>
                <DataGrid
                   rows={displayPatients}
-                  sx={{
-                     border: 0,
-                  }}
-                  loading={patientsStatus === loadingState.loading}
+                  loading={status === loadingState.loading}
                   columns={columns}
-                  onPaginationModelChange={setPaginationModel}
-                  initialState={{
-                     pagination: {
-                        paginationModel,
-                     },
-                  }}
+                  // onPaginationModelChange={setPaginationModel}
+                  // paginationModel={paginationModel}
+                  // pagination={false}
+                  // paginationMode="server"
+                  // rowCount={pagination.total}
                   onRowDoubleClick={(params) => {
-                     navigate(`/dispensing/patients/${params.id}`)
+                     // navigate(`/dispensing/patients/${params.id}`)
+                     console.log('onRowDoubleClick')
                   }}
-                  pageSizeOptions={[2, 50, 100]}
+                  onRowClick={(params) => {
+                     // navigate(`/dispensing/patients/${params.id}`)
+                     console.log('onRowClick')
+                  }}
                />
             </Box>
          </Paper>

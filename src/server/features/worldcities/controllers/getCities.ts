@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
 import {WorldCities} from "@features/worldcities/service";
-import {Prisma} from "@prisma/client";
+import {Prisma} from "@src/prisma/client";
 
 export default async function getCities(req: Request, res: Response) {
    const {countryIso2, query, limit = 10} = req.query;

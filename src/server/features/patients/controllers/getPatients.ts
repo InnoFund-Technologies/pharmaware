@@ -21,7 +21,7 @@ export default async function getPatients(req: Request, res: Response): Promise<
    }
 
    // Calculate skip for pagination
-   const take = Math.min(parsedLimit, 100); // Cap limit to prevent abuse
+   const take = Math.min(parsedLimit, 100);
    const skip = (parsedPage - 1) * take;
 
    // Construct Prisma search parameters
@@ -37,6 +37,7 @@ export default async function getPatients(req: Request, res: Response): Promise<
             {name: {contains: String(query), mode: 'insensitive'}},
             {email: {contains: String(query), mode: 'insensitive'}},
             {mobile: {contains: String(query), mode: 'insensitive'}},
+            {medicalRecord: {medicalAidNumber: {contains: String(query), mode: 'insensitive'}},}
          ],
       };
    }

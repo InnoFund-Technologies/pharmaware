@@ -1,5 +1,5 @@
-import {Prisma} from "@prisma/client";
-import prisma from "@server/lib/prisma";
+import {Prisma} from "@src/prisma/client";
+import prisma from "@src/prisma";
 import {IPatient} from "@src/types";
 
 export class PatientService {
@@ -30,13 +30,16 @@ export class PatientService {
          cursor: searchParams?.cursor,
          take,
          skip,
+         include:{
+            nextOfKin: true
+         }
       });
 
       // Count total patients for pagination (exclude take/skip for total count)
       const total = await prisma.patient.count({
          where: searchParams?.where,
       });
-
+      console.log(total)
       return {
          data: patients as IPatient[],
          pagination: take || skip

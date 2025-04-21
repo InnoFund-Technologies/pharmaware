@@ -1,4 +1,4 @@
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {CityInput} from "@features/worldcities/middleware/cityMiddleware";
 import {CountryInput} from "@features/worldcities/middleware/countryMiddleware";
 

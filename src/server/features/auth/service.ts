@@ -1,7 +1,7 @@
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import {EmailService} from '@features/email/service';
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {ISafeUser} from "@src/types";
 import {UserService} from "@features/users/services/userService";
 

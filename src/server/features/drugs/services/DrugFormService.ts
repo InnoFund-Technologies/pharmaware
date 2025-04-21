@@ -1,4 +1,4 @@
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {TDrugForm} from "../middleware/formMiddleware";
 import {IDrugForm} from "@src/types";
 

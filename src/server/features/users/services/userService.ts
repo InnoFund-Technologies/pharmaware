@@ -1,4 +1,4 @@
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {ISafeUser, IUser} from "@src/types";
 import * as bcrypt from "bcryptjs";
 

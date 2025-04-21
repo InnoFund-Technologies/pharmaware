@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
 import {ServiceFactory} from "@features/drugs/services";
-import {Prisma} from "@prisma/client";
+import {Prisma} from "@src/prisma/client";
 
 export async function createDrug(req: Request, res: Response) {
    const service = ServiceFactory.getInstance()

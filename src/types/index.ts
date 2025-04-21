@@ -7,7 +7,7 @@ import {
    Manufacturer,
    PrescriptionDrug,
    Prisma,
-} from "@prisma/client";
+} from "@src/prisma/client";
 import {z} from "zod";
 import {manufacturerSchema} from "@features/drugs/middleware/manufacturerMiddleware";
 import {drugDosageSchema} from "@features/drugs/middleware/dosageMiddleware";

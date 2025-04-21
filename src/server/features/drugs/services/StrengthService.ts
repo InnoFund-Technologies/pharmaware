@@ -1,4 +1,4 @@
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {TUnit} from "../middleware/strengthMiddleware";
 
 export class StrengthService {

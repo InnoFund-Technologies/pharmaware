@@ -94,3 +94,6 @@ out/
 # Documentation
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Prisma
+/src/prisma/client

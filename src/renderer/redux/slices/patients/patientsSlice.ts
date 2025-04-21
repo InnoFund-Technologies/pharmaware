@@ -1,55 +1,58 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { IPatient } from "@src/types";
-import api from "@lib/api";
-import { loadingState } from "@redux/types";
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { IPatient } from '@src/types';
+import api from '@lib/api';
+import { loadingState } from '@redux/types';
 
 interface SearchParams {
    limit?: number;
-   page?: number;
+   cursor?: { id: number };
 }
 
 export const fetchPatients = createAsyncThunk(
-   "patients/fetchPatients",
+   'patients/fetchPatients',
    async (params: SearchParams, { rejectWithValue }) => {
       const searchParams = new URLSearchParams({
-         limit: `${params?.limit ?? "10"}`,
-         page: `${params?.page ?? "1"}`,
+         limit: `${params?.limit ?? '10'}`,
+         ...(params.cursor && { cursor: `${params.cursor.id}` })
       });
 
       const response = await api.get(`patients?${searchParams.toString()}`);
 
       if (!response.ok) {
-         return rejectWithValue("Failed to fetch patients");
+         return rejectWithValue('Failed to fetch patients');
       }
 
       return response.json();
    }
 );
 
-const initialState: {
+interface PatientsState {
    patients: IPatient[];
    status: loadingState;
    error?: string | null;
    patientIds: Record<string, true>;
    pagination: {
-      page: number;
       limit: number;
       total: number;
+      nextCursor?: { id: number };
+      hasMore: boolean;
    };
-} = {
+}
+
+const initialState: PatientsState = {
    patients: [],
    status: loadingState.idle,
    patientIds: {},
-   error: "",
+   error: null,
    pagination: {
-      page: 1,
       limit: 10,
       total: 0,
+      hasMore: true,
    },
 };
 
 const patientsSlice = createSlice({
-   name: "patients",
+   name: 'patients',
    initialState,
    reducers: {
       addPatients: (state, action: PayloadAction<IPatient | IPatient[]>) => {
@@ -60,7 +63,15 @@ const patientsSlice = createSlice({
             state.patientIds[id] = true;
             return true;
          });
-         state.patients = [...state.patients, ...newPatients];
+         state.patients.push(...newPatients);
+      },
+      resetPatients: (state) => {
+         state.patients = [];
+         state.patientIds = {};
+         state.pagination.nextCursor = undefined;
+         state.pagination.hasMore = true;
+         state.pagination.total = 0; // Reset total
+         state.status = loadingState.idle;
       },
    },
    extraReducers: (builder) => {
@@ -70,29 +81,37 @@ const patientsSlice = createSlice({
          })
          .addCase(fetchPatients.fulfilled, (state, action) => {
             state.status = loadingState.succeeded;
-            const newPatients = action.payload.data || action.payload;
+            const newPatients = action.payload.data || [];
             const uniquePatients = newPatients.filter((patient: IPatient) => {
                const id = `${patient.id}`;
-               if (state.patientIds[id]) return false; // Already exists
+               if (state.patientIds[id]) return false;
                state.patientIds[id] = true;
                return true;
             });
-            state.patients = [...state.patients, ...uniquePatients];
+            state.patients.push(...uniquePatients);
 
-            if (action.payload.pagination) {
-               state.pagination = {
-                  page: action.payload.pagination.page,
-                  limit: action.payload.pagination.limit,
-                  total: action.payload.pagination.total,
-               };
-            }
+            state.pagination = {
+               limit: action.payload.pagination.limit,
+               total: action.payload.pagination.total ?? state.pagination.total, // Fallback to current total
+               nextCursor: action.payload.pagination.nextCursor,
+               hasMore: !!action.payload.pagination.nextCursor,
+            };
+
+            // Debug log
+            console.log('Patients updated:', {
+               patientCount: state.patients.length,
+               total: state.pagination.total,
+               hasMore: state.pagination.hasMore,
+               nextCursor: state.pagination.nextCursor,
+            });
          })
          .addCase(fetchPatients.rejected, (state, action) => {
             state.status = loadingState.failed;
             state.error = action.error.message ?? null;
+            console.error('Fetch patients failed:', action.error.message);
          });
    },
 });
 
-export const { addPatients } = patientsSlice.actions;
+export const { addPatients, resetPatients } = patientsSlice.actions;
 export default patientsSlice.reducer;

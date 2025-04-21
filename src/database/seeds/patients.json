@@ -1,129 +1,1000 @@
 [
   {
-    "prefix": "Mr",
-    "name": "John Doe",
-    "dateOfBirth": "1985-03-15T00:00:00Z",
+    "name": "Kwame Boateng",
+    "dateOfBirth": "1985-03-12T22:00:00.000Z",
     "gender": "MALE",
     "maritalStatus": "MARRIED",
-    "primaryLanguage": "English",
+    "prefix": "Mr",
+    "primaryLanguage": "Twi",
     "religion": "Christianity",
-    "suffix": null,
-    "mobile": "+1234567890",
-    "email": "john.doe@example.com",
-    "healthTelephone": "+1234509876",
+    "mobile": "+233201234567",
+    "email": "kwame.boateng@example.com",
+    "healthTelephone": "0301234567",
     "addedBy": 1,
-    "deletedAt": null,
     "addresses": [
       {
-        "house": "123 Main St",
-        "city": "New York",
-        "state": "NY"
+        "house": "12 Accra Street",
+        "cityId": 2,
+        "countryIso2": "ID"
       }
     ],
     "nextOfKin": {
-      "name": "Jane Doe",
-      "telephone": "+1234567891"
+      "name": "Akosua Boateng",
+      "relationship": "SPOUSE",
+      "telephone": "+233201234568"
+    },
+    "medicalRecord": {
+      "weight": 80,
+      "height": 178,
+      "medicalAidNumber": "MA-10001",
+      "bloodPressure": "125/80",
+      "notes": "Hypertension managed with lifestyle changes. Regular monitoring advised.",
+      "lastVisit": "2025-04-10T22:00:00.000Z",
+      "physicianId": 1
     }
   },
   {
-    "prefix": "Ms",
-    "name": "Alice Smith",
-    "dateOfBirth": "1990-07-22T00:00:00Z",
+    "name": "Elena Petrova",
+    "dateOfBirth": "1990-07-25T22:00:00.000Z",
     "gender": "FEMALE",
     "maritalStatus": "SINGLE",
-    "primaryLanguage": "Spanish",
-    "religion": "None",
-    "suffix": null,
-    "mobile": "+1987654321",
-    "email": "alice.smith@example.com",
-    "healthTelephone": "+1987605432",
+    "prefix": "Ms",
+    "primaryLanguage": "Russian",
+    "religion": "Orthodox Christianity",
+    "mobile": "+79161234567",
+    "email": "elena.petrova@example.com",
+    "healthTelephone": "0495123456",
     "addedBy": 2,
-    "deletedAt": null,
     "addresses": [
       {
-        "house": "456 Oak Ave",
-        "city": "Los Angeles",
-        "state": "CA"
+        "house": "15 Tverskaya Street, Apt 3",
+        "cityId": 2,
+        "countryIso2": "ID"
       }
     ],
     "nextOfKin": {
-      "name": "Bob Smith",
-      "telephone": "+1987654322"
+      "name": "Ivan Petrov",
+      "relationship": "PARENT",
+      "telephone": "+79161234568"
+    },
+    "medicalRecord": {
+      "weight": 60,
+      "height": 165,
+      "bloodPressure": "110/70",
+      "notes": "Seasonal allergies, prescribed antihistamines. Avoid pollen exposure.",
+      "lastVisit": "2025-04-08T22:00:00.000Z",
+      "physicianId": 2
     }
   },
   {
-    "prefix": "Dr",
-    "name": "Robert Johnson",
-    "dateOfBirth": "1975-11-30T00:00:00Z",
-    "gender": "MALE",
-    "maritalStatus": "DIVORCED",
-    "primaryLanguage": "English",
-    "religion": "Judaism",
-    "suffix": "PhD",
-    "mobile": "+1444555666",
-    "email": "robert.j@example.com",
-    "healthTelephone": "+1444505666",
-    "addedBy": 1,
-    "deletedAt": null,
-    "addresses": [
-      {
-        "house": "789 Pine Rd",
-        "city": "Chicago",
-        "state": "IL"
-      }
-    ],
-    "nextOfKin": null
-  },
-  {
-    "prefix": "Mrs",
-    "name": "Emily Brown",
-    "dateOfBirth": "1965-02-10T00:00:00Z",
-    "gender": "FEMALE",
-    "maritalStatus": "WIDOWED",
-    "primaryLanguage": "English",
-    "religion": "Christianity",
-    "suffix": null,
-    "mobile": "+1777888999",
-    "email": "emily.brown@example.com",
-    "healthTelephone": "+1777808999",
-    "addedBy": 3,
-    "deletedAt": null,
-    "addresses": [
-      {
-        "house": "321 Elm St",
-        "city": "Houston",
-        "state": "TX"
-      }
-    ],
-    "nextOfKin": {
-      "name": "Mark Brown",
-      "telephone": "+1777888000"
-    }
-  },
-  {
-    "prefix": "Mr",
-    "name": "Carlos Rivera",
-    "dateOfBirth": "1988-09-05T00:00:00Z",
+    "name": "Hiroshi Tanaka",
+    "dateOfBirth": "1978-11-03T22:00:00.000Z",
     "gender": "MALE",
     "maritalStatus": "MARRIED",
-    "primaryLanguage": "Spanish",
-    "religion": "Catholicism",
-    "suffix": null,
-    "mobile": "+1555666777",
-    "email": "carlos.rivera@example.com",
-    "healthTelephone": "+1555606777",
-    "addedBy": 2,
-    "deletedAt": null,
+    "prefix": "Mr",
+    "primaryLanguage": "Japanese",
+    "religion": "Buddhism",
+    "mobile": "+818012345678",
+    "email": "hiroshi.tanaka@example.com",
+    "healthTelephone": "0312345679",
+    "addedBy": 3,
     "addresses": [
       {
-        "house": "654 Cedar Ln",
-        "city": "Miami",
-        "state": "FL"
+        "house": "3-5-7 Shibuya",
+        "cityId": 2,
+        "countryIso2": "ID"
       }
     ],
     "nextOfKin": {
-      "name": "Maria Rivera",
-      "telephone": "+1555666888"
+      "name": "Aiko Tanaka",
+      "relationship": "SPOUSE",
+      "telephone": "+818012345679"
+    },
+    "medicalRecord": {
+      "weight": 70,
+      "height": 172,
+      "medicalAidNumber": "MA-10002",
+      "bloodPressure": "130/85",
+      "notes": "Type 2 diabetes, on metformin. Regular A1C checks recommended.",
+      "lastVisit": "2025-04-07T22:00:00.000Z",
+      "physicianId": 3
+    }
+  },
+  {
+    "name": "Fatima Zahra",
+    "dateOfBirth": "1995-04-18T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Ms",
+    "primaryLanguage": "Arabic",
+    "religion": "Islam",
+    "mobile": "+212612345678",
+    "email": "fatima.zahra@example.com",
+    "healthTelephone": "0522345678",
+    "addedBy": 4,
+    "addresses": [
+      {
+        "house": "45 Avenue Hassan II",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Mohammed Zahra",
+      "relationship": "PARENT",
+      "telephone": "+212612345679"
+    },
+    "medicalRecord": {
+      "weight": 55,
+      "height": 160,
+      "bloodPressure": "115/75",
+      "notes": "Mild asthma, uses inhaler as needed. Avoid smoke and dust.",
+      "lastVisit": "2025-04-06T22:00:00.000Z",
+      "physicianId": 4
+    }
+  },
+  {
+    "name": "Carlos Mendes",
+    "dateOfBirth": "1982-09-10T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "DIVORCED",
+    "prefix": "Mr",
+    "primaryLanguage": "Portuguese",
+    "religion": "Catholicism",
+    "mobile": "+351911234567",
+    "email": "carlos.mendes@example.com",
+    "healthTelephone": "0212345678",
+    "addedBy": 5,
+    "addresses": [
+      {
+        "house": "Rua Augusta 123, 2A",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Ana Mendes",
+      "relationship": "SIBLING",
+      "telephone": "+351911234568"
+    },
+    "medicalRecord": {
+      "weight": 78,
+      "height": 175,
+      "bloodPressure": "128/82",
+      "notes": "Chronic back pain, physical therapy ongoing. Pain management discussed.",
+      "lastVisit": "2025-04-05T22:00:00.000Z",
+      "physicianId": 5
+    }
+  },
+  {
+    "name": "Amara Diop",
+    "dateOfBirth": "2000-01-15T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Ms",
+    "primaryLanguage": "Wolof",
+    "religion": "Islam",
+    "mobile": "+221771234567",
+    "email": "amara.diop@example.com",
+    "healthTelephone": "3381234567",
+    "addedBy": 1,
+    "addresses": [
+      {
+        "house": "Villa 30, Yoff",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Moustapha Diop",
+      "relationship": "PARENT",
+      "telephone": "+221771234568"
+    },
+    "medicalRecord": {
+      "weight": 50,
+      "height": 158,
+      "bloodPressure": "105/65",
+      "notes": "Iron deficiency anemia, prescribed supplements. Follow-up in 3 months.",
+      "lastVisit": "2025-04-04T22:00:00.000Z",
+      "physicianId": 1
+    }
+  },
+  {
+    "name": "Liam O’Connor",
+    "dateOfBirth": "1970-06-22T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "English",
+    "religion": "Catholicism",
+    "mobile": "+353871234567",
+    "email": "liam.oconnor@example.com",
+    "healthTelephone": "0123456789",
+    "addedBy": 2,
+    "addresses": [
+      {
+        "house": "14 Grafton Street",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Mary O’Connor",
+      "relationship": "SPOUSE",
+      "telephone": "+353871234568"
+    },
+    "medicalRecord": {
+      "weight": 85,
+      "height": 180,
+      "medicalAidNumber": "MA-10003",
+      "bloodPressure": "135/88",
+      "notes": "Hypertension, prescribed ACE inhibitors. Lifestyle counseling provided.",
+      "lastVisit": "2025-04-03T22:00:00.000Z",
+      "physicianId": 2
+    }
+  },
+  {
+    "name": "Priya Sharma",
+    "dateOfBirth": "1993-12-05T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mrs",
+    "primaryLanguage": "Hindi",
+    "religion": "Hinduism",
+    "mobile": "+919123456789",
+    "email": "priya.sharma@example.com",
+    "healthTelephone": "01123456789",
+    "addedBy": 3,
+    "addresses": [
+      {
+        "house": "Flat 502, Lotus Towers, Vasant Kunj",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Vikram Sharma",
+      "relationship": "SPOUSE",
+      "telephone": "+919123456790"
+    },
+    "medicalRecord": {
+      "weight": 58,
+      "height": 162,
+      "bloodPressure": "118/76",
+      "notes": "Gestational diabetes history. Regular glucose monitoring advised.",
+      "lastVisit": "2025-04-02T22:00:00.000Z",
+      "physicianId": 3
+    }
+  },
+  {
+    "name": "Omar Farooq",
+    "dateOfBirth": "1988-02-28T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Mr",
+    "primaryLanguage": "Urdu",
+    "religion": "Islam",
+    "mobile": "+923001234567",
+    "email": "omar.farooq@example.com",
+    "healthTelephone": "0512345678",
+    "addedBy": 4,
+    "addresses": [
+      {
+        "house": "House 25, Sector F-7",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Ayesha Farooq",
+      "relationship": "SIBLING",
+      "telephone": "+923001234568"
+    },
+    "medicalRecord": {
+      "weight": 72,
+      "height": 175,
+      "bloodPressure": "120/80",
+      "notes": "Allergic rhinitis, prescribed nasal spray. Avoid dust and pollen.",
+      "lastVisit": "2025-04-01T22:00:00.000Z",
+      "physicianId": 4
+    }
+  },
+  {
+    "name": "Isabella Costa",
+    "dateOfBirth": "1997-08-14T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Ms",
+    "primaryLanguage": "Italian",
+    "religion": "Catholicism",
+    "mobile": "+393291234567",
+    "email": "isabella.costa@example.com",
+    "healthTelephone": "0612345679",
+    "addedBy": 5,
+    "addresses": [
+      {
+        "house": "Via Veneto 45, Int 3",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Giovanni Costa",
+      "relationship": "PARENT",
+      "telephone": "+393291234568"
+    },
+    "medicalRecord": {
+      "weight": 52,
+      "height": 160,
+      "bloodPressure": "108/68",
+      "notes": "Mild eczema, prescribed topical corticosteroids. Moisturizer use advised.",
+      "lastVisit": "2025-03-31T22:00:00.000Z",
+      "physicianId": 5
+    }
+  },
+  {
+    "name": "Nguyen Van Minh",
+    "dateOfBirth": "1980-05-20T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Vietnamese",
+    "religion": "Buddhism",
+    "mobile": "+84912345678",
+    "email": "minh.nguyen@example.com",
+    "healthTelephone": "0281234567",
+    "addedBy": 1,
+    "addresses": [
+      {
+        "house": "123 Nguyen Hue Street",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Thi Nguyen",
+      "relationship": "SPOUSE",
+      "telephone": "+84912345679"
+    },
+    "medicalRecord": {
+      "weight": 65,
+      "height": 170,
+      "medicalAidNumber": "MA-10004",
+      "bloodPressure": "122/78",
+      "notes": "Gastritis, prescribed proton pump inhibitors. Avoid spicy foods.",
+      "lastVisit": "2025-03-30T22:00:00.000Z",
+      "physicianId": 1
+    }
+  },
+  {
+    "name": "Sophie Müller",
+    "dateOfBirth": "1992-10-30T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "DIVORCED",
+    "prefix": "Ms",
+    "primaryLanguage": "German",
+    "religion": "Protestant",
+    "mobile": "+4915112345678",
+    "email": "sophie.muller@example.com",
+    "healthTelephone": "03012345678",
+    "addedBy": 2,
+    "addresses": [
+      {
+        "house": "Schillerstraße 10",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Hans Müller",
+      "relationship": "PARENT",
+      "telephone": "+4915112345679"
+    },
+    "medicalRecord": {
+      "weight": 62,
+      "height": 168,
+      "bloodPressure": "115/75",
+      "notes": "Hypothyroidism, on levothyroxine. Annual thyroid tests recommended.",
+      "lastVisit": "2025-03-29T22:00:00.000Z",
+      "physicianId": 2
+    }
+  },
+  {
+    "name": "Eduardo Vargas",
+    "dateOfBirth": "1975-03-08T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Spanish",
+    "religion": "Catholicism",
+    "mobile": "+56912345678",
+    "email": "eduardo.vargas@example.com",
+    "healthTelephone": "0221234567",
+    "addedBy": 3,
+    "addresses": [
+      {
+        "house": "Avenida Apoquindo 3000, Depto 405",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Clara Vargas",
+      "relationship": "SPOUSE",
+      "telephone": "+56912345679"
+    },
+    "medicalRecord": {
+      "weight": 82,
+      "height": 178,
+      "medicalAidNumber": "MA-10005",
+      "bloodPressure": "138/88",
+      "notes": "Hyperlipidemia, on statins. Dietary counseling provided.",
+      "lastVisit": "2025-03-28T22:00:00.000Z",
+      "physicianId": 3
+    }
+  },
+  {
+    "name": "Zainab Ibrahim",
+    "dateOfBirth": "1987-06-12T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mrs",
+    "primaryLanguage": "Arabic",
+    "religion": "Islam",
+    "mobile": "+96512345678",
+    "email": "zainab.ibrahim@example.com",
+    "healthTelephone": "0223456789",
+    "addedBy": 4,
+    "addresses": [
+      {
+        "house": "Block 4, Street 12, House 8",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Ali Ibrahim",
+      "relationship": "SPOUSE",
+      "telephone": "+96512345679"
+    },
+    "medicalRecord": {
+      "weight": 68,
+      "height": 165,
+      "bloodPressure": "120/78",
+      "notes": "Gestational diabetes in previous pregnancy. Regular screening advised.",
+      "lastVisit": "2025-03-27T22:00:00.000Z",
+      "physicianId": 4
+    }
+  },
+  {
+    "name": "Mateo López",
+    "dateOfBirth": "1998-04-25T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Mr",
+    "primaryLanguage": "Spanish",
+    "religion": "Catholicism",
+    "mobile": "+573101234567",
+    "email": "mateo.lopez@example.com",
+    "healthTelephone": "0312345678",
+    "addedBy": 5,
+    "addresses": [
+      {
+        "house": "Carrera 7 #123-45",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Sofia López",
+      "relationship": "PARENT",
+      "telephone": "+573101234568"
+    },
+    "medicalRecord": {
+      "weight": 70,
+      "height": 174,
+      "bloodPressure": "118/76",
+      "notes": "Recent ankle sprain, prescribed rest and physical therapy.",
+      "lastVisit": "2025-03-26T22:00:00.000Z",
+      "physicianId": 5
+    }
+  },
+  {
+    "name": "Amina Yusuf",
+    "dateOfBirth": "2005-09-17T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Miss",
+    "primaryLanguage": "Swahili",
+    "religion": "Islam",
+    "mobile": "+254712345678",
+    "email": "amina.yusuf@example.com",
+    "healthTelephone": "0201234567",
+    "addedBy": 1,
+    "addresses": [
+      {
+        "house": "12 Moi Avenue",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Hassan Yusuf",
+      "relationship": "PARENT",
+      "telephone": "+254712345679"
+    },
+    "medicalRecord": {
+      "weight": 45,
+      "height": 155,
+      "bloodPressure": "100/65",
+      "notes": "Pediatric checkup, vaccinations up to date. Healthy growth parameters.",
+      "lastVisit": "2025-03-25T22:00:00.000Z",
+      "physicianId": 1
+    }
+  },
+  {
+    "name": "Lucas Ferreira",
+    "dateOfBirth": "1965-12-01T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "WIDOWED",
+    "prefix": "Mr",
+    "primaryLanguage": "Portuguese",
+    "religion": "Catholicism",
+    "mobile": "+5521987654321",
+    "email": "lucas.ferreira@example.com",
+    "healthTelephone": "0212345678",
+    "addedBy": 2,
+    "addresses": [
+      {
+        "house": "Rua Copacabana 456, Apto 702",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Beatriz Ferreira",
+      "relationship": "CHILD",
+      "telephone": "+5521987654322"
+    },
+    "medicalRecord": {
+      "weight": 88,
+      "height": 180,
+      "medicalAidNumber": "MA-10006",
+      "bloodPressure": "140/90",
+      "notes": "Hypertension and osteoarthritis. On beta-blockers and NSAIDs. Regular follow-up advised.",
+      "lastVisit": "2025-03-24T22:00:00.000Z",
+      "physicianId": 2
+    }
+  },
+  {
+    "name": "Chloe Dubois",
+    "dateOfBirth": "1994-02-14T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Ms",
+    "primaryLanguage": "French",
+    "religion": "None",
+    "mobile": "+336987654321",
+    "email": "chloe.dubois@example.com",
+    "healthTelephone": "0151234567",
+    "addedBy": 3,
+    "addresses": [
+      {
+        "house": "12 Boulevard Saint-Michel",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Jean Dubois",
+      "relationship": "PARENT",
+      "telephone": "+336987654322"
+    },
+    "medicalRecord": {
+      "weight": 56,
+      "height": 164,
+      "bloodPressure": "112/72",
+      "notes": "Celiac disease, strict gluten-free diet. Annual nutritional check advised.",
+      "lastVisit": "2025-03-23T22:00:00.000Z",
+      "physicianId": 3
+    }
+  },
+  {
+    "name": "Tunde Adebayo",
+    "dateOfBirth": "1983-07-07T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Yoruba",
+    "religion": "Christianity",
+    "mobile": "+2348023456789",
+    "email": "tunde.adebayo@example.com",
+    "healthTelephone": "0123456789",
+    "addedBy": 4,
+    "addresses": [
+      {
+        "house": "25 Victoria Island Lane",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Bisi Adebayo",
+      "relationship": "SPOUSE",
+      "telephone": "+2348023456790"
+    },
+    "medicalRecord": {
+      "weight": 78,
+      "height": 176,
+      "bloodPressure": "126/82",
+      "notes": "Sickle cell trait, advised on hydration and avoiding extreme stress.",
+      "lastVisit": "2025-03-22T22:00:00.000Z",
+      "physicianId": 4
+    }
+  },
+  {
+    "name": "Mei Chen",
+    "dateOfBirth": "1989-11-22T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mrs",
+    "primaryLanguage": "Mandarin",
+    "religion": "Buddhism",
+    "mobile": "+8613912345678",
+    "email": "mei.chen@example.com",
+    "healthTelephone": "02123456789",
+    "addedBy": 5,
+    "addresses": [
+      {
+        "house": "Building 10, Unit 1203, Pudong",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Li Wei",
+      "relationship": "SPOUSE",
+      "telephone": "+8613912345679"
+    },
+    "medicalRecord": {
+      "weight": 54,
+      "height": 158,
+      "bloodPressure": "110/70",
+      "notes": "Family history of breast cancer. Regular screenings advised.",
+      "lastVisit": "2025-03-21T22:00:00.000Z",
+      "physicianId": 5
+    }
+  },
+  {
+    "name": "Elias Abdi",
+    "dateOfBirth": "1978-01-09T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Somali",
+    "religion": "Islam",
+    "mobile": "+252612345678",
+    "email": "elias.abdi@example.com",
+    "healthTelephone": "0612345678",
+    "addedBy": 1,
+    "addresses": [
+      {
+        "house": "House 15, Wadajir District",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Hawa Abdi",
+      "relationship": "SPOUSE",
+      "telephone": "+252612345679"
+    },
+    "medicalRecord": {
+      "weight": 74,
+      "height": 177,
+      "medicalAidNumber": "MA-10007",
+      "bloodPressure": "124/80",
+      "notes": "History of malaria, prescribed prophylactics. Mosquito net use advised.",
+      "lastVisit": "2025-03-20T22:00:00.000Z",
+      "physicianId": 1
+    }
+  },
+  {
+    "name": "Sofia Almeida",
+    "dateOfBirth": "1991-05-03T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Ms",
+    "primaryLanguage": "Portuguese",
+    "religion": "Catholicism",
+    "mobile": "+244912345678",
+    "email": "sofia.almeida@example.com",
+    "healthTelephone": "0221234567",
+    "addedBy": 2,
+    "addresses": [
+      {
+        "house": "Rua 17, Bairro Azul",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "João Almeida",
+      "relationship": "PARENT",
+      "telephone": "+244912345679"
+    },
+    "medicalRecord": {
+      "weight": 59,
+      "height": 163,
+      "bloodPressure": "113/73",
+      "notes": "Vitamin D deficiency, prescribed supplements. Sun exposure advised.",
+      "lastVisit": "2025-03-19T22:00:00.000Z",
+      "physicianId": 2
+    }
+  },
+  {
+    "name": "Ahmed Said",
+    "dateOfBirth": "1984-08-27T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Arabic",
+    "religion": "Islam",
+    "mobile": "+974551234567",
+    "email": "ahmed.said@example.com",
+    "healthTelephone": "0441234567",
+    "addedBy": 3,
+    "addresses": [
+      {
+        "house": "Villa 22, Al Rayyan",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Noor Said",
+      "relationship": "SPOUSE",
+      "telephone": "+974551234568"
+    },
+    "medicalRecord": {
+      "weight": 79,
+      "height": 176,
+      "bloodPressure": "128/82",
+      "notes": "Type 2 diabetes, well-controlled with diet. Regular eye exams advised.",
+      "lastVisit": "2025-03-18T22:00:00.000Z",
+      "physicianId": 3
+    }
+  },
+  {
+    "name": "Anna Kowalska",
+    "dateOfBirth": "1986-03-19T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "DIVORCED",
+    "prefix": "Ms",
+    "primaryLanguage": "Polish",
+    "religion": "Catholicism",
+    "mobile": "+48601234567",
+    "email": "anna.kowalska@example.com",
+    "healthTelephone": "0221234567",
+    "addedBy": 4,
+    "addresses": [
+      {
+        "house": "ul. Marszałkowska 50",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Tomasz Kowalski",
+      "relationship": "SIBLING",
+      "telephone": "+48601234568"
+    },
+    "medicalRecord": {
+      "weight": 57,
+      "height": 166,
+      "bloodPressure": "116/74",
+      "notes": "Migraines, prescribed triptans. Stress management techniques discussed.",
+      "lastVisit": "2025-03-17T22:00:00.000Z",
+      "physicianId": 4
+    }
+  },
+  {
+    "name": "James Ngugi",
+    "dateOfBirth": "1972-10-11T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Swahili",
+    "religion": "Christianity",
+    "mobile": "+255712345678",
+    "email": "james.ngugi@example.com",
+    "healthTelephone": "0221234567",
+    "addedBy": 5,
+    "addresses": [
+      {
+        "house": "Plot 45, Mikocheni",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Esther Ngugi",
+      "relationship": "SPOUSE",
+      "telephone": "+255712345679"
+    },
+    "medicalRecord": {
+      "weight": 83,
+      "height": 179,
+      "medicalAidNumber": "MA-10008",
+      "bloodPressure": "132/86",
+      "notes": "Chronic knee pain, referred to physiotherapy. Weight management advised.",
+      "lastVisit": "2025-03-16T22:00:00.000Z",
+      "physicianId": 5
+    }
+  },
+  {
+    "name": "Layla Hassan",
+    "dateOfBirth": "1990-06-05T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mrs",
+    "primaryLanguage": "Arabic",
+    "religion": "Islam",
+    "mobile": "+962791234567",
+    "email": "layla.hassan@example.com",
+    "healthTelephone": "0612345678",
+    "addedBy": 1,
+    "addresses": [
+      {
+        "house": "Apartment 12, Jabal Amman",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Khaled Hassan",
+      "relationship": "SPOUSE",
+      "telephone": "+962791234568"
+    },
+    "medicalRecord": {
+      "weight": 64,
+      "height": 167,
+      "bloodPressure": "119/77",
+      "notes": "Second trimester of pregnancy. Prenatal vitamins prescribed. Regular check-ups scheduled.",
+      "lastVisit": "2025-03-15T22:00:00.000Z",
+      "physicianId": 1
+    }
+  },
+  {
+    "name": "Diego Morales",
+    "dateOfBirth": "1981-04-29T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Spanish",
+    "religion": "Catholicism",
+    "mobile": "+541112345678",
+    "email": "diego.morales@example.com",
+    "healthTelephone": "0112345678",
+    "addedBy": 2,
+    "addresses": [
+      {
+        "house": "Avenida Corrientes 1234, Piso 5",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Lucia Morales",
+      "relationship": "SPOUSE",
+      "telephone": "+541112345679"
+    },
+    "medicalRecord": {
+      "weight": 77,
+      "height": 175,
+      "bloodPressure": "124/80",
+      "notes": "Mild psoriasis, prescribed topical treatments. Stress management discussed.",
+      "lastVisit": "2025-03-14T22:00:00.000Z",
+      "physicianId": 2
+    }
+  },
+  {
+    "name": "Nia Thomas",
+    "dateOfBirth": "1996-09-23T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Ms",
+    "primaryLanguage": "English",
+    "religion": "Christianity",
+    "mobile": "+12025550123",
+    "email": "nia.thomas@example.com",
+    "healthTelephone": "2025550123",
+    "addedBy": 3,
+    "addresses": [
+      {
+        "house": "1234 5th Avenue, Apt 6B",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Michael Thomas",
+      "relationship": "PARENT",
+      "telephone": "+12025550124"
+    },
+    "medicalRecord": {
+      "weight": 60,
+      "height": 170,
+      "bloodPressure": "114/74",
+      "notes": "Anxiety disorder, prescribed SSRIs. Therapy sessions recommended.",
+      "lastVisit": "2025-03-13T22:00:00.000Z",
+      "physicianId": 3
+    }
+  },
+  {
+    "name": "Arjun Reddy",
+    "dateOfBirth": "1985-12-12T22:00:00.000Z",
+    "gender": "MALE",
+    "maritalStatus": "MARRIED",
+    "prefix": "Mr",
+    "primaryLanguage": "Telugu",
+    "religion": "Hinduism",
+    "mobile": "+919876543210",
+    "email": "arjun.reddy@example.com",
+    "healthTelephone": "04012345678",
+    "addedBy": 4,
+    "addresses": [
+      {
+        "house": "Plot 56, Banjara Hills",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Lakshmi Reddy",
+      "relationship": "SPOUSE",
+      "telephone": "+919876543211"
+    },
+    "medicalRecord": {
+      "weight": 76,
+      "height": 174,
+      "bloodPressure": "126/82",
+      "notes": "Hypercholesterolemia, prescribed statins. Dietary changes recommended.",
+      "lastVisit": "2025-03-12T22:00:00.000Z",
+      "physicianId": 4
+    }
+  },
+  {
+    "name": "Grace Kimani",
+    "dateOfBirth": "2002-07-18T22:00:00.000Z",
+    "gender": "FEMALE",
+    "maritalStatus": "SINGLE",
+    "prefix": "Miss",
+    "primaryLanguage": "Swahili",
+    "religion": "Christianity",
+    "mobile": "+254723456789",
+    "email": "grace.kimani@example.com",
+    "healthTelephone": "0201234568",
+    "addedBy": 5,
+    "addresses": [
+      {
+        "house": "House 78, Westlands",
+        "cityId": 2,
+        "countryIso2": "ID"
+      }
+    ],
+    "nextOfKin": {
+      "name": "Joseph Kimani",
+      "relationship": "PARENT",
+      "telephone": "+254723456790"
+    },
+    "medicalRecord": {
+      "weight": 48,
+      "height": 157,
+      "bloodPressure": "102/64",
+      "notes": "Adolescent checkup, healthy. Advised balanced diet and regular exercise.",
+      "lastVisit": "2025-03-11T22:00:00.000Z",
+      "physicianId": 5
     }
   }
 ]

@@ -1,10 +1,5 @@
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {TCreateDrug, TUpdateDrug} from "@features/drugs/middleware/drugMiddleware";
-import {DosageService} from "./DosageService";
-import {DrugFormService} from "./DrugFormService";
-import {DrugCategoryService} from "./DrugCategoryService";
-import {ManufacturerService} from "./ManufacturerService";
-import {StrengthService} from "./StrengthService";
 import chalk from "chalk";
 import {chunk} from 'lodash';
 
@@ -37,20 +32,6 @@ interface SeedResult {
 }
 
 export class DrugService {
-   private dosageService: DosageService;
-   private formService: DrugFormService;
-   private categoryService: DrugCategoryService;
-   private strengthService: StrengthService;
-   private manufacturerService: ManufacturerService;
-
-   constructor() {
-      this.dosageService = new DosageService();
-      this.formService = new DrugFormService();
-      this.categoryService = new DrugCategoryService();
-      this.manufacturerService = new ManufacturerService();
-      this.strengthService = new StrengthService()
-   }
-
    // Get all drugs
    async getDrugs() {
       return prisma.drug.findMany({

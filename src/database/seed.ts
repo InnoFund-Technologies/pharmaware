@@ -10,7 +10,7 @@ import countries from "@database/seeds/countries.json"
 import cities from "@database/seeds/cities.json"
 import roles from "@database/seeds/roles.json"
 import drugCategories from "@database/seeds/drugCategories.json"
-import prisma from "@server/lib/prisma";
+import prisma from "@src/prisma";
 import {AuthService} from "@features/auth/service";
 import {ServiceFactory} from "@features/drugs/services";
 import {PatientService} from "@features/patients/services/patientService";
