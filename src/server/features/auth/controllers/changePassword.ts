@@ -19,6 +19,7 @@ export async function changePassword(req: Request, res: Response) {
         res.status(400).json({
           message: "Current password is incorrect",
         });
+        return;
       }
 
       // Update password

@@ -1,4 +1,5 @@
 import { getAuthToken } from "@main/getAuthToken";
+import { refreshToken } from "@main/auth";
 
 const cleanUrl = (baseUrl: string, url: string): string => {
    // Ensure baseUrl ends with a single slash and url starts without a slash
@@ -18,24 +19,30 @@ function headersToPlainObject(headers: Headers): Record<string, string> {
    return headersObj;
 }
 
-export default async function fetchApi(_: unknown, url: string, options?: RequestInit) {
-   const baseUrl = `http://localhost:3000/api`;
-   const fullUrl = cleanUrl(baseUrl, url);
-   const token = await getAuthToken(baseUrl);
-
+function buildOptions(token: string | null, options?: RequestInit): RequestInit {
    const defaultHeaders = {
       'Content-Type': 'application/json',
       ...(token ? {'Authorization': `Bearer ${token}`} : {})
    }
-   const headers = {...defaultHeaders, ...options?.headers};
 
-   const fetchOptions: RequestInit = {
+   return {
       method: options?.method || 'GET',
-      headers,
+      headers: {...defaultHeaders, ...options?.headers},
       body: options?.body as string | null | undefined
    };
+}
 
-   const response = await fetch(fullUrl, fetchOptions);
+export default async function fetchApi(_: unknown, url: string, options?: RequestInit) {
+   const baseUrl = `http://localhost:3000/api`;
+   const fullUrl = cleanUrl(baseUrl, url);
+   const send = async () => fetch(fullUrl, buildOptions(await getAuthToken(baseUrl), options));
+
+   let response = await send();
+
+   // The access token is short-lived: renew it once and try again
+   if (response.status === 401 && (await refreshToken()).valid) {
+      response = await send();
+   }
 
    // Return response data in a format that can be serialized through IPC
    return {

@@ -1,12 +1,13 @@
 import * as React from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MemoryRouter } from "react-router-dom";
 import Frame from "@renderer/layout/Frame";
 import Theme from "@renderer/theme";
 import Spinner from "@components/spinner";
 import Router from "@renderer/routes";
 import Navigation from "@components/layout/navigation";
-import { useAppSelector } from "@lib/redux-hooks";
+import { useAppDispatch, useAppSelector } from "@lib/redux-hooks";
+import { initSessionMonitoring } from "@redux/slices/authSlice";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import ErrorBoundary from "@components/errorBoundary";
@@ -21,6 +22,11 @@ const Dispenser = () => {
    renderCount.current++;
 
    const { user } = useAppSelector((state) => state.auth);
+
+   const dispatch = useAppDispatch();
+
+   // Watches for inactivity for as long as the app is open
+   useEffect(() => dispatch(initSessionMonitoring()), [dispatch]);
 
    // Log renderCount (optional: you can conditionally log or use useEffect)
    console.log("renderCount", renderCount.current);

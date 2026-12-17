@@ -15,10 +15,11 @@ export class AuthService extends UserService {
 
    // User creation and validation methods
 
-   async validateUser(email: string, password: string): Promise<ISafeUser | null> {
-      // Find the user by email
+   async validateUser(identifier: string, password: string): Promise<ISafeUser | null> {
+      // Find the user by email, or by username when there is no "@"
+      const login = identifier.toLowerCase();
       const user = await prisma.user.findUnique({
-         where: {email: email.toLowerCase()},
+         where: login.includes('@') ? {email: login} : {username: login},
          omit: {
             salt: true
          }
@@ -57,14 +58,17 @@ export class AuthService extends UserService {
       const salt = await bcrypt.genSalt(12);
       const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-      // Update the user's password in the database
-      await prisma.user.update({
-         where: {id: userId},
-         data: {
-            password: hashedPassword,
-            salt: salt,
-         },
-      });
+      // Update the password and end every existing session
+      await prisma.$transaction([
+         prisma.user.update({
+            where: {id: userId},
+            data: {
+               password: hashedPassword,
+               salt: salt,
+            },
+         }),
+         prisma.refreshToken.deleteMany({where: {userId}}),
+      ]);
    }
 
    // Password reset flow methods
@@ -140,18 +144,15 @@ export class AuthService extends UserService {
             where: {id: resetRecord.id},
             data: {used: true},
          }),
+         prisma.refreshToken.deleteMany({where: {userId: resetRecord.userId}}),
       ]);
 
       return true;
    }
 
    // Token management methods
-   async invalidateToken(userId: number): Promise<void> {
-      // Add token to blacklist or revoke refresh tokens
-      await prisma.refreshToken.updateMany({
-         where: {userId},
-         data: {},
-      });
+   async revokeRefreshToken(token: string): Promise<void> {
+      await prisma.refreshToken.deleteMany({where: {token}});
    }
 
    // Session management methods
@@ -160,7 +161,7 @@ export class AuthService extends UserService {
          data: {
             token: refreshToken,
             userId,
-            expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
          },
       });
    }

@@ -2,28 +2,28 @@ import express from "express";
 import {z} from 'zod';
 
 // Define the schema for creating a user
-const userSchema = z.object({
+const newUserSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),
   firstName: z.string().min(1, { message: "First name is required" }),
   lastName: z.string().min(1, { message: "Last name is required" }),
-  roleId: z.string().min(1, { message: "Role ID is required" }),
+  // Optional; "@" is reserved so a username can never be mistaken for an email
+  username: z.string().trim().min(3).regex(/^[^@\s]+$/, { message: "Username cannot contain spaces or @" }).optional(),
+  roleId: z.coerce.number({ message: "Role ID is required" }).int().positive({ message: "Role ID is required" }),
   password: z.string().min(8, { message: "Password must be at least 8 characters long" }),
 });
 
-export const validateUser = async (
+// Passwords are changed through /auth/change-password, never here
+const updateUserSchema = newUserSchema.omit({ password: true }).partial();
+
+export type TUpdateUser = z.infer<typeof updateUserSchema>;
+
+const validate = (schema: z.ZodTypeAny) => async (
   req: express.Request,
   res: express.Response,
   next: express.NextFunction
 ) => {
   try {
-    // Check if the request body is an array
-    if (Array.isArray(req.body)) {
-      // Validate as an array of drugs
-      req.body = userSchema.parse(req.body);
-    } else {
-      // Validate as a single drug
-      req.body = userSchema.parse(req.body);
-    }
+    req.body = schema.parse(req.body);
     next();
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -41,3 +41,6 @@ export const validateUser = async (
     }
   }
 };
+
+export const validateUser = validate(newUserSchema);
+export const validateUserUpdate = validate(updateUserSchema);

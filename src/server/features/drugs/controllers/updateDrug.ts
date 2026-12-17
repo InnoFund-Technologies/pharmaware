@@ -1,4 +1,5 @@
 import {Request, Response} from "express";
+import {sendWriteError} from "@server/lib/sendWriteError";
 import {ServiceFactory} from "@features/drugs/services";
 
 export async function updateDrug(req: Request, res: Response) {
@@ -17,10 +18,6 @@ export async function updateDrug(req: Request, res: Response) {
       });
     }
   } catch (error) {
-    console.error("Error updating drug:", error);
-    res.status(500).json({
-      message: "Failed to update drug",
-      error
-    });
+    sendWriteError(res, error, "drug");
   }
 }

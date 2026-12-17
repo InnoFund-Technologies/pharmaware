@@ -1,5 +1,5 @@
 import prisma from "@server/lib/prisma";
-import {TCreateDrug, TUpdateDrug} from "@features/drugs/middleware/drugMiddleware";
+import {TCreateDrug, TSeedDrug, TUpdateDrug} from "@features/drugs/middleware/drugMiddleware";
 import {DosageService} from "./DosageService";
 import {DrugFormService} from "./DrugFormService";
 import {DrugCategoryService} from "./DrugCategoryService";
@@ -109,15 +109,10 @@ export class DrugService {
 
    // Single drug creation method
    async createDrug(drug: TCreateDrug) {
-      const category = await prisma.drugCategory.findUnique({
-         where: {
-            id: drug.category as unknown as number
-         }
-      })
-
       return prisma.drug.create({
          data: {
             registrationNo: drug.registrationNo,
+            qrCode: drug.qrCode,
             tradeName: drug.tradeName,
             genericName: drug.genericName,
             dateRegistered: drug.dateRegistered,
@@ -128,18 +123,16 @@ export class DrugService {
             applicantName: drug.applicantName,
             principalName: drug.principalName,
             forms: {
-               connect: drug.formIds?.map((id) => ({id}))
+               connect: drug.forms.map((id) => ({id}))
             },
             category: {
-               connect: category ? {
-                  id: category?.id
-               } : undefined
+               connect: {id: drug.categoryId}
             },
             manufacturers: {
-               connect: drug.manufacturerIds?.map((id) => ({id}))
+               connect: drug.manufacturers.map((id) => ({id}))
             },
             strength: {
-               create: drug.strengths?.map(strength => ({
+               create: drug.strengths.map(strength => ({
                   value: strength.value,
                   isPrimary: strength.isPrimary,
                   description: strength.description,
@@ -202,7 +195,8 @@ export class DrugService {
       });
    }
 
-   async seedDrugs(drugData: TCreateDrug[]) {
+   async seedDrugs(drugData: TSeedDrug[]) {
+      let loadingInterval: ReturnType<typeof setInterval> | undefined;
       try {
          // Simple loading spinner implementation
          const spinner = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
@@ -211,7 +205,7 @@ export class DrugService {
          const totalDrugs = drugData.length;
 
          // Start loading indicator
-         const loadingInterval = setInterval(() => {
+         loadingInterval = setInterval(() => {
             process.stdout.write(
                `\r${spinner[spinnerIndex++ % spinner.length]} Seeding drugs: ${totalProcessed}/${totalDrugs}`
             );
@@ -317,11 +311,11 @@ export class DrugService {
 
             totalProcessed++; // Increment progress counter
          }
-
-         // Clear loading interval and print completion message
-         clearInterval(loadingInterval);
       } catch (error) {
          console.error('Error seeding drugs:', error);
+         throw error;
+      } finally {
+         clearInterval(loadingInterval);
       }
    }
 

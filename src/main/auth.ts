@@ -1,6 +1,7 @@
 import {safeStorage, session} from 'electron';
 import Store from 'electron-store';
 import {getAuthToken} from '@main/getAuthToken';
+import type {ISafeUser} from '@src/types';
 
 // Define the store schema
 interface StoreSchema {
@@ -16,6 +17,33 @@ const store = new Store<StoreSchema>() as unknown as {
 
 // Base URL for API
 const API_BASE_URL = 'http://localhost:3000';
+
+const saveSession = async (tokens: { token: string; refreshToken: string }) => {
+   // Store access token as HTTP-only cookie
+   await session.defaultSession.cookies.set({
+      url: API_BASE_URL,
+      name: 'jwtToken',
+      value: tokens.token,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      expirationDate: Math.floor(Date.now() / 1000) + 1800, // 30 minutes
+   });
+
+   // Store refresh token encrypted
+   if (safeStorage.isEncryptionAvailable()) {
+      store.set('refreshToken', safeStorage.encryptString(tokens.refreshToken).toString('base64'));
+   } else {
+      store.set('refreshToken', tokens.refreshToken);
+   }
+};
+
+const readRefreshToken = (): string | null => {
+   const saved = store.get('refreshToken');
+   if (!saved) return null;
+   return safeStorage.isEncryptionAvailable()
+      ? safeStorage.decryptString(Buffer.from(saved, 'base64'))
+      : saved;
+};
 
 // Sign-in function
 export const signIn = async (credentials: { email: string; password: string }) => {
@@ -36,23 +64,7 @@ export const signIn = async (credentials: { email: string; password: string }) =
       const data = await response.json();
 
       if (data.user && data.token && data.refreshToken) {
-         // Store access token as HTTP-only cookie
-         await session.defaultSession.cookies.set({
-            url: API_BASE_URL,
-            name: 'jwtToken',
-            value: data.token,
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            expirationDate: Math.floor(Date.now() / 1000) + 1800, // 30 minutes
-         });
-
-         // Store refresh token encrypted
-         if (safeStorage.isEncryptionAvailable()) {
-            const encrypted = safeStorage.encryptString(data.refreshToken);
-            store.set('refreshToken', encrypted.toString('base64'));
-         } else {
-            store.set('refreshToken', data.refreshToken);
-         }
+         await saveSession(data);
 
          return {user: data.user};
       }
@@ -68,8 +80,11 @@ export const signIn = async (credentials: { email: string; password: string }) =
 export const verifyToken = async () => {
    try {
       const token = await getAuthToken(API_BASE_URL);
-      if (!token) {
-         return {valid: false, error: 'No token found'};
+
+      // Renew when the access token is gone or has less than 10 minutes left
+      const expiryTime = token ? JSON.parse(atob(token.split('.')[1])).exp * 1000 : 0;
+      if (!token || expiryTime - Date.now() < 10 * 60 * 1000) {
+         return await refreshToken();
       }
 
       const response = await fetch(`${API_BASE_URL}/api/auth/verify`, {
@@ -88,18 +103,6 @@ export const verifyToken = async () => {
          return {valid: false, error: 'No user data in response'};
       }
 
-      // Check token expiry and refresh if needed
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const expiryTime = payload.exp * 1000;
-      const currentTime = Date.now();
-
-      if (expiryTime - currentTime < 10 * 60 * 1000) { // Less than 10 minutes remaining
-         const refreshed = await refreshToken();
-         if (!refreshed.valid) {
-            return {valid: false, error: 'Token refresh failed'};
-         }
-      }
-
       return {valid: true, user: data.user};
    } catch (error) {
       console.error('Token verification failed:', error);
@@ -107,23 +110,23 @@ export const verifyToken = async () => {
    }
 };
 
-// Refresh token function
-export const refreshToken = async () => {
+type RefreshResult = { valid: boolean; user?: ISafeUser; error?: string };
+
+let pendingRefresh: Promise<RefreshResult> | null = null;
+
+// Each refresh token works once, so requests that need a new session at the same time share one refresh
+export const refreshToken = (): Promise<RefreshResult> => {
+   pendingRefresh ??= requestRefresh().finally(() => {
+      pendingRefresh = null;
+   });
+   return pendingRefresh;
+};
+
+const requestRefresh = async (): Promise<RefreshResult> => {
    try {
-      const token = await getAuthToken(API_BASE_URL);
-      if (!token) {
+      const currentToken = readRefreshToken();
+      if (!currentToken) {
          return {valid: false, error: 'Session expired'};
-      }
-
-      // Retrieve refresh token
-      let refreshToken: string | null = store.get('refreshToken') || null;
-      if (refreshToken && safeStorage.isEncryptionAvailable()) {
-         const buffer = Buffer.from(refreshToken, 'base64');
-         refreshToken = safeStorage.decryptString(buffer);
-      }
-
-      if (!refreshToken) {
-         return {valid: false, error: 'No refresh token found'};
       }
 
       const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
@@ -131,48 +134,49 @@ export const refreshToken = async () => {
          headers: {
             'Content-Type': 'application/json',
          },
-         body: JSON.stringify({refreshToken}), // Send refresh token in body
+         body: JSON.stringify({refreshToken: currentToken}),
       });
 
       if (!response.ok) {
          return {valid: false, error: 'Refresh request failed'};
       }
 
-      const refreshData = await response.json();
-      if (!refreshData.token || !refreshData.refreshToken) {
+      const data = await response.json();
+      if (!data.token || !data.refreshToken) {
          return {valid: false, error: 'Invalid refresh response'};
       }
 
-      // Update access token in cookie
-      await session.defaultSession.cookies.set({
-         url: API_BASE_URL,
-         name: 'jwtToken',
-         value: refreshData.token,
-         httpOnly: true,
-         secure: process.env.NODE_ENV === 'production',
-         expirationDate: Math.floor(Date.now() / 1000) + 1800, // 30 minutes
-      });
-
-      // Update refresh token in store
-      if (safeStorage.isEncryptionAvailable()) {
-         const encrypted = safeStorage.encryptString(refreshData.refreshToken);
-         store.set('refreshToken', encrypted.toString('base64'));
-      } else {
-         store.set('refreshToken', refreshData.refreshToken);
+      // Signed out while the request was in flight: do not bring the session back
+      if (readRefreshToken() !== currentToken) {
+         await revoke(data.refreshToken);
+         return {valid: false, error: 'Signed out'};
       }
 
-      return {valid: true};
+      await saveSession(data);
+      return {valid: true, user: data.user};
    } catch (error) {
       console.error('Token refresh failed:', error);
       return {valid: false, error: error instanceof Error ? error.message : 'Unknown error'};
    }
 };
 
-// Clear token function
+const revoke = (token: string) => fetch(`${API_BASE_URL}/api/auth/sign-out`, {
+   method: 'POST',
+   headers: {
+      'Content-Type': 'application/json',
+   },
+   body: JSON.stringify({refreshToken: token}),
+});
+
+// Sign out on this computer, then end the session on the server
 export const clearToken = async () => {
    try {
-      await session.defaultSession.cookies.remove(API_BASE_URL, 'jwtToken');
+      const currentToken = readRefreshToken();
       store.delete('refreshToken');
+      await session.defaultSession.cookies.remove(API_BASE_URL, 'jwtToken');
+      if (currentToken) {
+         await revoke(currentToken);
+      }
       return {success: true};
    } catch (error) {
       console.error('Failed to clear token:', error);

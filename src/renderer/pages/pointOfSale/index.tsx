@@ -186,7 +186,7 @@ export default function PointOfSale() {
             icon={<PointOfSaleIcon/>}
             action={{
                startIcon: <ShoppingBagIcon/>,
-               disabled: cartItems.length > 0,
+               disabled: cartItems.length === 0,
                label: 'Process Transaction',
                cb: () => setPaymentDialogOpen(true)
             }}

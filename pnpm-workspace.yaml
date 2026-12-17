@@ -1,0 +1,21 @@
+# Electron Forge needs a flat node_modules layout when used with pnpm
+nodeLinker: hoisted
+
+overrides:
+  # @electron/rebuild pulls this fork from git, which pnpm blocks by default.
+  # Use the upstream npm release rather than disabling blockExoticSubdeps.
+  '@electron/node-gyp': npm:node-gyp@^10.3.0
+  # yauzl 2.x stops after one file on recent Node 24 releases, which leaves
+  # Electron only partly unpacked while its installer still reports success.
+  'extract-zip>yauzl': ^3.4.0
+
+# Packages allowed (true) or not needed (false) to run install scripts
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@sentry/cli': false
+  core-js-pure: false
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  prisma: true

@@ -27,7 +27,7 @@ export default function DrugForm(
    const isNewDrug = !drug;
    const snackbar = useSnackbar();
 
-   const [formData, setFormData] = useState<IDrug | null>(drug ? {...drug} as IDrug : null);
+   const [formData, setFormData] = useState<IDrug | null>({...drug} as IDrug);
    const [originalData, setOriginalData] = useState<IDrug | null>(drug ? {...drug} as IDrug : null);
    const [modifiedFields, setModifiedFields] = useState<Set<string>>(new Set());
    const [errors, setErrors] = useState<Record<keyof IDrug, string>>()
@@ -36,11 +36,43 @@ export default function DrugForm(
    const [prices, setPrices] = useState<IDrugPrice[]>(drug?.prices || []);
    const [isPricesModified, setIsPricesModified] = useState(false);
 
+   const showErrors = (error: { message?: string; details?: { message: string; field: string }[] }) => {
+      snackbar.error(error.message ?? error.details?.[0]?.message ?? 'The drug could not be saved.');
+      setErrors(error.details?.reduce((acc, detail) => ({
+         ...acc,
+         [detail.field]: detail.message,
+      }), {} as Record<keyof IDrug, string>));
+   };
+
+   const submitNewDrug = ({forms, manufacturers, ...data}: IDrug) => {
+      onSubmit({
+         ...data,
+         forms: forms?.map(({id}) => id),
+         manufacturers: manufacturers?.map(({id}) => id),
+         strengths: strength.map(({value, unitId, isPrimary, description}) => ({
+            value,
+            unitId,
+            isPrimary,
+            description: description ?? undefined,
+         })),
+      } as unknown as Partial<IDrug>)
+         .then(() => {
+            snackbar.success('Drug added successfully.');
+            onCancel();
+         })
+         .catch(showErrors);
+   };
+
    // Submit form with only modified fields
    const handleSubmit = (e: FormEvent) => {
       e.preventDefault();
 
       if (!formData) return;
+
+      if (isNewDrug) {
+         submitNewDrug(formData);
+         return;
+      }
 
       // Create partial data object with only modified fields
       let updatedData: IDrug = {} as IDrug;
@@ -98,18 +130,7 @@ export default function DrugForm(
                   }
                }
             })
-            .catch((error) => {
-               if (error.message) {
-                  snackbar.error(error.message);
-               }
-               setErrors(error.details?.reduce((acc: { [x: string]: string; }, error: {
-                  message: string;
-                  field: string
-               }) => {
-                  acc[error.field] = error.message;
-                  return acc;
-               }, {}));
-            });
+            .catch(showErrors);
       } else {
          // No changes made
          snackbar.info('No changes detected, skipping submit');
@@ -149,7 +170,7 @@ export default function DrugForm(
                   setErrors={setErrors}
                   setModifiedFields={setModifiedFields}
                   errors={errors}
-                  isNewDrug={!!drug}
+                  isNewDrug={isNewDrug}
                />
             </Grid>
             {/* Right Column */}

@@ -1,4 +1,5 @@
 import {Request, Response} from "express";
+import {sendWriteError} from "@server/lib/sendWriteError";
 import {PatientFactory} from "@features/patients/services";
 
 export async function deletePatient(req: Request, res: Response) {
@@ -11,10 +12,6 @@ export async function deletePatient(req: Request, res: Response) {
       await patientService.deletePatient(+id);
       res.status(204).send();
    } catch (error) {
-      console.error("Error deleting patient:", error);
-      res.status(500).json({
-         message: "Failed to delete patient",
-         error
-      });
+      sendWriteError(res, error, "patient");
    }
 }

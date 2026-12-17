@@ -1,5 +1,6 @@
 import {Request, Response} from "express";
 import {UserService} from "../services/userService";
+import {sendWriteError} from "@server/lib/sendWriteError";
 
 export async function updateUser(req: Request, res: Response) {
   const {id} = req.params;
@@ -14,10 +15,6 @@ export async function updateUser(req: Request, res: Response) {
       });
     }
   } catch (error) {
-    console.error("Error updating user:", error);
-    res.status(500).json({
-      message: "Failed to update user",
-      error
-    });
+    sendWriteError(res, error, "user");
   }
 }

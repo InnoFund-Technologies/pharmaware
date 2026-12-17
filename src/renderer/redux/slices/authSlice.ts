@@ -121,9 +121,9 @@ const authSlice = createSlice({
          }
       },
       refreshSession(state, action: { payload: ISafeUser }) {
+         // Checking a session is not activity, so lastActivity is left alone
          state.user = action.payload;
          state.error = null;
-         state.lastActivity = Date.now();
          state.monitoring = true;
       },
       sessionCheckStarted(state) {
@@ -292,9 +292,9 @@ export const activityMiddleware: Middleware =
                "auth/startMonitoring",
                "auth/stopMonitoring",
                "auth/markSessionInitialized",
-               "auth/refreshSessionThunk/pending",
-               "auth/refreshSessionThunk/fulfilled",
-               "auth/refreshSessionThunk/rejected",
+               "auth/refreshSession/pending",
+               "auth/refreshSession/fulfilled",
+               "auth/refreshSession/rejected",
                "auth/initializeSession/pending",
                "auth/initializeSession/fulfilled",
                "auth/initializeSession/rejected"

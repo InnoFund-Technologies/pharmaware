@@ -10,12 +10,12 @@ export async function signIn(req: Request, res: Response): Promise<void> {
       const user = await service.validateUser(email, password);
 
       if (!user) {
-         res.status(401).json({ error: "Invalid email or password" });
+         res.status(401).json({ error: "Invalid username or password" });
          return;
       }
 
-      const token = generateToken(user, '30m');
-      const refreshToken = generateToken(user, '1d');
+      const token = generateToken(user, 'access');
+      const refreshToken = generateToken(user, 'refresh');
 
       await service.createToken(user.id, refreshToken);
 

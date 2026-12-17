@@ -1,7 +1,7 @@
 import express, {Application, json, urlencoded} from "express";
 import {createServer} from "http";
 import cors from "cors";
-// import helmet from "helmet";
+import helmet from "helmet";
 import {registerRoutes} from "./routes";
 import {errorHandler} from "./middleware/errorHandler";
 import {requestLogger} from "./middleware/requestLogger";
@@ -76,12 +76,18 @@ export class ExpressServer implements IExpressServer {
 
   private setupMiddleware(): void {
     this.app.use(cors());
+    // The VitePress docs rely on inline scripts, which the default policy blocks
+    this.app.use("/docs", helmet({contentSecurityPolicy: false}));
+    this.app.use(["/api", "/reset-password"], helmet({
+      // The API is served over plain HTTP, so it must not ask browsers for HTTPS
+      strictTransportSecurity: false,
+      contentSecurityPolicy: {directives: {upgradeInsecureRequests: null}},
+    }));
     this.app.set("strict routing", true);
     this.app.set("case sensitive routing", true);
 
     // Body parser middleware
     this.app.use(urlencoded({extended: true}));
-    // this.app.use(helmet());
     this.app.use(json());
     this.app.use(requestLogger);
   }
