@@ -1,7 +1,7 @@
 import { Request, Response } from "express"; 
 import { AuthService } from "../service";
 
-export async function resetPassword(req: Request, res: Response) {
+export async function resetPassword(req: Request<{ token: string }>, res: Response) {
     const service = new AuthService()
     try {
       const { token } = req.params;

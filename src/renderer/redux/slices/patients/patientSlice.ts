@@ -32,7 +32,7 @@ export const updatePatient = createAsyncThunk(
    async (data: Partial<IPatient>, {rejectWithValue}) => {
       const {id, ...patient} = data;
       try {
-         const response = await api.post(`patient/${id}`, patient)
+         const response = await api.patch(`patients/${id}`, patient)
          return response.json()
       } catch (error) {
          console.error(error);

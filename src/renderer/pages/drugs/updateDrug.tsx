@@ -1,6 +1,8 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useEffect} from 'react';
 import {useAppDispatch, useAppSelector, useDispatchAction} from "@lib/redux-hooks";
 import {createDrug, updateDrug} from "@redux/slices/drugs/drugSlice";
+import {fetchDrugs} from "@redux/slices/drugs/drugsSlice";
+import {fetchUnits} from "@redux/slices/drugs/unitsSlice";
 import {useNavigate} from "react-router-dom";
 import DrugForm from "@components/drugs/drugForm";
 import {IFormData} from "@components/drugs/types";
@@ -18,13 +20,19 @@ export default function UpdateDrug(props: Props) {
    const navigate = useNavigate();
 
    // Get data from Redux store
-   const {units} = useAppSelector((state) => state.units);
+   const {units, status} = useAppSelector((state) => state.units);
+
+   useEffect(() => {
+      if (status === 'idle') dispatch(fetchUnits());
+   }, [dispatch, status]);
 
    const handleSubmit = useCallback(async (formData: IFormData) => {
       const data = await dispatch(
          drug ? updateDrug({id: drug.id, ...formData}) :
             createDrug(formData)
       ).unwrap()
+
+      dispatch(fetchDrugs());
 
       return {
          status: data ? 200 : 400,

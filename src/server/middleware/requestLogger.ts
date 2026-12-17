@@ -66,7 +66,8 @@ function createLogEntry(
     return {
         timestamp,
         method: req.method,
-        url: req.originalUrl || req.url,
+        // Password reset links carry their token in the URL
+        url: (req.originalUrl || req.url).replace(/(reset-password(?:\/|\?token=))[^/?&]+/, "$1[REDACTED]"),
         status: res.statusCode,
         responseTime: `${responseTime}ms`,
         userAgent: req.headers["user-agent"] || "unknown",
@@ -101,17 +102,18 @@ function getClientIp(req: Request): string {
 }
 
 function shouldLogBody(req: Request): boolean {
-    return req.method !== "GET" && Object.keys(req.body).length > 0;
+    return req.method !== "GET" && Object.keys(req.body ?? {}).length > 0;
 }
 
 function sanitizeRequestBody(body: unknown): Record<string, unknown> | undefined {
     if (!body || typeof body !== "object" || Array.isArray(body)) return undefined;
 
     const sanitized: Record<string, unknown> = {...body};
-    const sensitiveFields = ["password", "token", "secret", "authorization"];
+    // Matches variants too, such as currentPassword and refreshToken
+    const sensitive = /password|token|secret|authorization/i;
 
-    sensitiveFields.forEach((field) => {
-        if (field in sanitized) {
+    Object.keys(sanitized).forEach((field) => {
+        if (sensitive.test(field)) {
             sanitized[field] = "[REDACTED]";
         }
     });

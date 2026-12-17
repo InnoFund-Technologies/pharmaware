@@ -103,20 +103,18 @@ export const patientFormSchema = patientSchema.omit({
 
 const patientArraySchema = z.array(patientFormSchema);
 
-export const validatePatient = async (
+// Who registered a patient is set once, from the signed-in user
+const patientUpdateSchema = patientFormSchema.omit({addedBy: true}).partial();
+
+export type TUpdatePatient = z.infer<typeof patientUpdateSchema>;
+
+const validate = (schemaFor: (body: unknown) => z.ZodTypeAny) => async (
    req: express.Request,
    res: express.Response,
    next: express.NextFunction
 ) => {
    try {
-      // Check if the request body is an array
-      if (Array.isArray(req.body)) {
-         // Validate as an array of drugs
-         req.body = patientArraySchema.parse(req.body);
-      } else {
-         // Validate as a single drug
-         req.body = patientFormSchema.parse(req.body);
-      }
+      req.body = schemaFor(req.body).parse(req.body);
       next();
    } catch (error) {
       if (error instanceof z.ZodError) {
@@ -134,3 +132,6 @@ export const validatePatient = async (
       }
    }
 };
+
+export const validatePatient = validate((body) => Array.isArray(body) ? patientArraySchema : patientFormSchema);
+export const validatePatientUpdate = validate(() => patientUpdateSchema);

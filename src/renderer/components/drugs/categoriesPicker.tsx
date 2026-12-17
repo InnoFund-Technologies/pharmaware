@@ -27,7 +27,7 @@ export default function CategoriesPicker(props: Props) {
    }, []);
 
 
-   const category = useMemo(() => categories.find((category) => category.id === value) ?? null, [value]);
+   const category = useMemo(() => categories.find((category) => category.id === value) ?? null, [categories, value]);
 
    return (
       <Autocomplete

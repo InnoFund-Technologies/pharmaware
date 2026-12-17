@@ -1,5 +1,6 @@
 import prisma from "@server/lib/prisma";
 import {ISafeUser, IUser} from "@src/types";
+import {TUpdateUser} from "@features/users/middleware";
 import * as bcrypt from "bcryptjs";
 
 export class UserService {
@@ -12,6 +13,23 @@ export class UserService {
             salt: true,
             password: !includePassword
          }
+      });
+   }
+
+   async getUserWithRole(id: number): Promise<ISafeUser | null> {
+      const user = await prisma.user.findUnique({
+         where: {id},
+         omit: {salt: true, password: true},
+         include: {role: {select: {name: true}}},
+      });
+      return user && {...user, role: user.role.name};
+   }
+
+   /** The few fields the sign-in screen needs, as it runs before anyone is signed in. */
+   getSignInOptions() {
+      return prisma.user.findMany({
+         select: {id: true, email: true, username: true, firstName: true, lastName: true},
+         orderBy: {firstName: 'asc'},
       });
    }
 
@@ -30,19 +48,17 @@ export class UserService {
       const salt = await bcrypt.genSalt(12);
       const hashedPassword = await bcrypt.hash(user.password, salt);
 
-      const roles = await prisma.role.findMany()
-      const roleIds = roles.map((role) => role.id)
-
       return prisma.user.create({
          data: {
             email: user.email.toLowerCase(),
+            username: user.username?.toLowerCase(),
             password: hashedPassword,
             firstName: user.firstName,
             lastName: user.lastName,
             salt,
             role: {
                connect: {
-                  id: roleIds[Math.floor(Math.random() * roleIds.length)],
+                  id: user.roleId,
                }
             }
          },
@@ -68,17 +84,19 @@ export class UserService {
       });
    }
 
-   async updateUser(id: number, data: IUser) {
-
-      return prisma.drug.update({
+   async updateUser(id: number, data: TUpdateUser): Promise<ISafeUser> {
+      return prisma.user.update({
          where: {id},
-         data,
-         select: Object.keys(data).reduce((acc, key) => ({
-            ...acc,
-            [key]: true
-         }), {})
+         data: {
+            ...data,
+            email: data.email?.toLowerCase(),
+            username: data.username?.toLowerCase(),
+         },
+         omit: {
+            salt: true,
+            password: true,
+         }
       });
-
    }
 
 }

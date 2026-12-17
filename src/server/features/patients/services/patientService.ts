@@ -1,5 +1,6 @@
 import prisma from "@server/lib/prisma";
 import {IPatient} from "@src/types";
+import {TUpdatePatient} from "@features/patients/middleware/patientMiddleware";
 
 export class PatientService {
    getPatient(id: number) {
@@ -87,6 +88,44 @@ export class PatientService {
             } : undefined,
          }
       })
+   }
+
+   // Only the parts that are sent change. Addresses are replaced as a set.
+   async updatePatient(id: number, patient: TUpdatePatient) {
+      const {addresses, nextOfKin, medicalRecord, patientId, ...data} = patient;
+
+      const record = medicalRecord && {
+         weight: medicalRecord.weight,
+         height: medicalRecord.height,
+         medicalAidNumber: medicalRecord.medicalAidNumber,
+         notes: medicalRecord.notes,
+         bloodPressure: medicalRecord.bloodPressure,
+         lastVisit: medicalRecord.lastVisit,
+         physician: {connect: {id: medicalRecord.physicianId}},
+      };
+
+      return prisma.patient.update({
+         where: {id},
+         data: {
+            ...data,
+            patient: patientId ? {connect: {id: patientId}} : undefined,
+            addresses: addresses && {
+               deleteMany: {},
+               create: addresses.map(({house, cityId, countryIso2}) => ({
+                  house,
+                  city: {connect: {id: cityId}},
+                  country: {connect: {iso2: countryIso2}},
+               })),
+            },
+            nextOfKin: nextOfKin && {upsert: {create: nextOfKin, update: nextOfKin}},
+            medicalRecord: record && {upsert: {create: record, update: record}},
+         },
+         include: {
+            medicalRecord: true,
+            addresses: true,
+            nextOfKin: true,
+         },
+      });
    }
 
    async createPatients(patients: IPatient[]) {

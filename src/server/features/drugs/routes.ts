@@ -13,13 +13,16 @@ import getCategories from "@features/drugs/controllers/getCategories";
 import getManufacturers from "@features/drugs/controllers/getManufacturers";
 import getUnits from "@features/drugs/controllers/getUnits";
 import getForms from "@features/drugs/controllers/getForms";
+import {requireRole} from "@server/middleware/auth";
 
 const router = Router();
 
-router.post("/dosages/", createDosage);
+const canManageStock = requireRole("Pharmacist", "Manager", "Admin");
+
+router.post("/dosages/", canManageStock, createDosage);
 router.get("/dosages/", getDosages);
-router.patch("/dosages/:id", validateDrugInput('drugDosageSchema'), updateDosage);
-router.delete("/dosages/:id", deleteDosage);
+router.patch("/dosages/:id", canManageStock, validateDrugInput('drugDosageSchema'), updateDosage);
+router.delete("/dosages/:id", canManageStock, deleteDosage);
 
 router.get("/categories", getCategories);
 
@@ -29,10 +32,10 @@ router.get("/units", getUnits);
 
 router.get("/forms", getForms);
 
-router.post("/", validateDrugInput('drugCreateSchema'), createDrug);
+router.post("/", canManageStock, validateDrugInput('drugCreateSchema'), createDrug);
 router.get('/', getDrugs);
 router.get("/:id", getDrugById);
-router.patch("/:id", validateDrugInput('drugUpdateSchema'), updateDrug);
-router.delete("/:id", deleteDrug);
+router.patch("/:id", canManageStock, validateDrugInput('drugUpdateSchema'), updateDrug);
+router.delete("/:id", canManageStock, deleteDrug);
 
 export const drugRoutes = router;

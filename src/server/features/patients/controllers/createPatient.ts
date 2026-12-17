@@ -1,35 +1,25 @@
 import {Request, Response} from "express";
+import {sendWriteError} from "@server/lib/sendWriteError";
+import {IPatient} from "@src/types";
 import {PatientService} from "../services/patientService";
 
 export async function createPatient(req: Request, res: Response) {
    const service = new PatientService();
+   // Taken from the token, so a patient cannot be registered in someone else's name
+   const withAuthor = (patient: IPatient) => ({...patient, addedBy: req.user.id});
 
-   console.log(req.body.addedBy, req.user.id);
    try {
-      // if (req.body.addedBy !== req.user.id) {
-      //    res.status(401).send({
-      //       message: 'You are authorized to perform this action',
-      //    })
-      // } else {
-         // Check if the request body is an array
-         if (Array.isArray(req.body)) {
-            // Bulk creation for multiple patients
-            const newPatients = await service.createPatients(req.body);
-            res.status(201).json(newPatients);
-         } else {
-            // Single patient creation
-            const patient = await service.createPatient(req.body);
-            res.status(201).json({
-               message: 'Patient added successfully.',
-               patient
-            });
-         }
-      // }
+      if (Array.isArray(req.body)) {
+         const newPatients = await service.createPatients(req.body.map(withAuthor));
+         res.status(201).json(newPatients);
+      } else {
+         const patient = await service.createPatient(withAuthor(req.body));
+         res.status(201).json({
+            message: 'Patient added successfully.',
+            patient
+         });
+      }
    } catch (error) {
-      console.error("Error creating patient:", error);
-      res.status(500).json({
-         message: "Failed to create patient",
-         error
-      });
+      sendWriteError(res, error, "patient");
    }
 }

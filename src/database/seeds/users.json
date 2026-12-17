@@ -3,35 +3,35 @@
     "email": "john.doe@example.com",
     "firstName": "John",
     "lastName": "Doe",
-    "roleId": 1,
+    "role": "Pharmacist",
     "password": "123"
   },
   {
     "email": "jane.smith@example.com",
     "firstName": "Jane",
     "lastName": "Smith",
-    "roleId": 2,
+    "role": "Technician",
     "password": "123"
   },
   {
     "email": "alice.johnson@example.com",
     "firstName": "Alice",
     "lastName": "Johnson",
-    "roleId": 1,
+    "role": "Pharmacist",
     "password": "123"
   },
   {
     "email": "robert.brown@example.com",
     "firstName": "Robert",
     "lastName": "Brown",
-    "roleId": 2,
+    "role": "Technician",
     "password": "123"
   },
   {
     "email": "emily.davis@example.com",
     "firstName": "Emily",
     "lastName": "Davis",
-    "roleId": 1,
+    "role": "Admin",
     "password": "123"
   }
 ]

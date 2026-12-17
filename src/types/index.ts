@@ -27,7 +27,7 @@ import {citySchema} from "@features/worldcities/middleware/cityMiddleware";
 declare global {
    namespace Express {
       interface Request {
-         user: Omit<ISafeUser, "role">
+         user: ISafeUser
       }
    }
 

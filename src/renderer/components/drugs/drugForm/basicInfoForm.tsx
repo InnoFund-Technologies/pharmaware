@@ -147,7 +147,7 @@ export default function BasicInfoForm(
             </Grid>
             <Grid size={{xs: 12, md: 6}}>
                <CategoriesPicker
-                  error={errors?.category}
+                  error={errors?.categoryId}
                   value={formData?.categoryId}
                   onChange={(category) => {
                      setFormData((prev) => prev && {...prev, categoryId: category?.id})

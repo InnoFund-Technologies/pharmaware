@@ -23,8 +23,7 @@ import {signIn} from "@redux/slices/authSlice";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import {loadingState} from "@redux/types";
-import {fetchUsers} from "@redux/slices/userSlice";
+import {fetchSignInOptions} from "@redux/slices/userSlice";
 import {useSnackbar} from "@components/ui/snackbar";
 
 interface LocationState {
@@ -48,14 +47,14 @@ const Login = () => {
       password: '',
    });
    const passwordRef = React.useRef<HTMLInputElement>(null);
-   const {users, status} = useAppSelector((state) => state.users);
+   const {users} = useAppSelector((state) => state.users);
    const location = useLocation();
    const navigate = useNavigate();
 
    const {from} = location.state as LocationState;
 
    useEffect(() => {
-      if (open && status !== loadingState.succeeded) dispatch(fetchUsers());
+      if (open) dispatch(fetchSignInOptions());
    }, [open, dispatch]);
 
    useEffect(() => {
@@ -104,11 +103,6 @@ const Login = () => {
       setShowPassword(!showPassword);
    };
 
-   const isLockedOut =
-      error &&
-      'message' in error &&
-      error.message.includes('attempts');
-
    return (
       <Paper
          component="form"
@@ -152,6 +146,7 @@ const Login = () => {
                open={open}
                onOpen={() => setOpen(true)}
                disableClearable
+               freeSolo
                noOptionsText="User not found!"
                openOnFocus
                onClose={() => {
@@ -164,12 +159,12 @@ const Login = () => {
                      email: '',
                   }));
                }}
-               getOptionLabel={(option) => option.email}
+               getOptionLabel={(option) => typeof option === 'string' ? option : option.username ?? option.email}
                renderOption={(props, option) => (
                   <ListItem {...props} key={option.id}>
                      <ListItemText
                         primary={`${option.firstName} ${option.lastName}`}
-                        secondary={option.email}
+                        secondary={option.username ?? option.email}
                      />
                   </ListItem>
                )}
@@ -180,7 +175,7 @@ const Login = () => {
                      variant="outlined"
                      name="email"
                      id="email"
-                     label="Email"
+                     label="Email or username"
                      helperText={authError?.email}
                   />
                )}
@@ -222,7 +217,7 @@ const Login = () => {
             <Button
                type="submit"
                variant="contained"
-               disabled={loading || !!isLockedOut}
+               disabled={loading}
                sx={{my: 3, px: 4}}
                color="primary"
             >

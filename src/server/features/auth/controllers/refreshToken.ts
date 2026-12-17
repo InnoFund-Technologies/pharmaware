@@ -19,23 +19,24 @@ export async function refreshUserToken(req: Request, res: Response): Promise<voi
       }
 
       // Get the user
-      const user = await service.getUserById(session.userId);
+      const user = await service.getUserWithRole(session.userId);
       if (!user) {
          res.status(404).json({error: "User not found"});
          return;
       }
 
       // Generate new access and refresh tokens
-      const newAccessToken = generateToken(user, '1m');
-      const newRefreshToken = generateToken(user, '1d');
+      const newAccessToken = generateToken(user, 'access');
+      const newRefreshToken = generateToken(user, 'refresh');
 
       // Rotate the refresh token: delete the old one and store the new one
-      await service.refreshToken(user.id, refreshToken, newRefreshToken); // Fix the arguments here (see below)
+      await service.refreshToken(user.id, refreshToken, newRefreshToken);
 
       // Send both new tokens to the client
       res.json({
          token: newAccessToken,
          refreshToken: newRefreshToken,
+         user,
       });
    } catch (error) {
       console.error("Token refresh error:", error);
